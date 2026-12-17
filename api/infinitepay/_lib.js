@@ -36,7 +36,7 @@ export function origin(req) {
 // Valida oferta/livro e devolve preço do servidor. O front nunca manda preço.
 export function resolveCart(bookIds) {
   const ids=[...new Set((Array.isArray(bookIds)?bookIds:[]).map(Number))].filter(id=>BOOKS[id]);
-  if(ids.length<2||ids.length>31) return null;
+  if(ids.length<2||ids.length>51) return null;
   const items=ids.map(id=>({quantity:1,price:2990,description:`${BOOKS[id].title} — Série AppFácil (livro digital)`}));
   return {id:'carrinho',title:`${ids.length} livros da Série AppFácil`,book_id:null,book_ids:ids,price_cents:items.reduce((a,i)=>a+i.price,0),items,description:ids.map(id=>BOOKS[id].title).join(' + ')};
 }
@@ -99,7 +99,7 @@ export async function insertOrder(row) {
   } catch { return false; }
 }
 
-const COLLECTIONS = new Set(['vendas', 'gestao', 'tecnologia', 'desenvolvimento']);
+const COLLECTIONS = new Set(['vendas', 'gestao', 'tecnologia', 'desenvolvimento', 'fe-vida-sucesso']);
 const validEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim().toLowerCase());
 const uniqueBookIds = (value) => [...new Set((Array.isArray(value) ? value : []).map(Number))]
   .filter((id) => Number.isInteger(id) && id > 0);
