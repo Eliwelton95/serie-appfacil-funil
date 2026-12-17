@@ -3,7 +3,7 @@ import catalogo from './catalogo.json';
 import { BookCover } from './BookCover.jsx';
 import {
   supabaseConfigured, sendMagicLink, getCustomerSession, saveCustomerSession, clearCustomerSession,
-  fetchMyEmail, fetchMyEntitlements, consumeMagicLinkSession, parseAuthCallback, fetchChapters, saveProgress, localProgress, fetchMyProgress, entitledBookIds, track,
+  fetchMyEmail, fetchMyEntitlements, consumeMagicLinkSession, ensureFreshCustomerSession, parseAuthCallback, fetchChapters, saveProgress, localProgress, fetchMyProgress, entitledBookIds, track,
 } from './lib.js';
 
 const waLink = (t) => `https://wa.me/${catalogo.whatsapp}?text=${encodeURIComponent(t)}`;
@@ -37,6 +37,7 @@ function useCustomer() {
       })
       .catch(() => { /* mensagem de link expirado aparece ao pedir novo link */ });
   }, []); // eslint-disable-line
+  useEffect(() => { ensureFreshCustomerSession(session).then(s=>{ if(s&&s!==session){setSession(s); if(s.email)setEmail(s.email);} if(!s&&session?.access_token){setSession(null);setEmail('');} }); }, []); // eslint-disable-line
   useEffect(() => {
     if (session?.access_token && !session.email && supabaseConfigured) {
       fetchMyEmail(session.access_token).then((em) => {
@@ -156,7 +157,7 @@ export function Leitor({ bookId }) {
       setLiberado(ids.has(book.id));
     }).catch(() => setLiberado(false));
     fetchChapters(book.id, session?.access_token).then((rows) => {
-      setConteudoReal(Boolean(rows)); setChapters(rows ? rows.map((r) => ({ title: r.title, body: r.body })) : demoChapters(book));
+      setConteudoReal(Boolean(rows)); setChapters(rows ? rows.map((r) => ({ title: r.title, body: r.body })) : (!supabaseConfigured ? demoChapters(book) : []));
     });
     const p = localProgress(email, book.id);
     if (p) setIdx(p.chapter || 0);
@@ -181,31 +182,32 @@ export function Leitor({ bookId }) {
       <a className="btn btn-gold" href={waLink(`Olá! Comprei o livro "${book.title}" e quero liberar meu acesso na Minha Biblioteca. Meu e-mail: ${email}`)} target="_blank" rel="noreferrer">💬 Pedir liberação no WhatsApp</a>
     </div></section></div>
   );
-  if (!chapters) return <div className="page"><section className="section"><p className="section-sub">Abrindo seu livro...</p></section></div>;
+  if (liberado === null || !chapters) return <div className="page"><section className="section"><p className="section-sub">Abrindo seu livro...</p></section></div>;
 
-  const cap = chapters[Math.min(idx, chapters.length - 1)];
+  if (chapters.length===0) return <div className="page"><section className="section"><div className="quiz-box"><h2>Conteúdo em preparação</h2><p className="section-sub">Seu acesso está liberado, mas os capítulos não carregaram agora. Recarregue ou chame no WhatsApp.</p></div></section></div>;
+  const idxSeguro=Math.max(0,Math.min(idx,chapters.length-1)); const cap = chapters[idxSeguro];
   const bloquear = (e) => e.preventDefault();
   return (
     <div className="page reader-page">
       <header className="topbar">
         <a className="btn btn-ghost btn-small" href="/minha-biblioteca">← Minha Biblioteca</a>
-        <span className="book-meta">Vol. {book.id} · {idx + 1}/{chapters.length}{conteudoReal ? " · livro completo" : " · demonstração"}</span>
+        <span className="book-meta">Vol. {book.id} · {idxSeguro + 1}/{chapters.length}{conteudoReal ? " · livro completo" : " · demonstração"}</span>
       </header>
-      <div className="quiz-progress"><div style={{ width: `${((idx + 1) / chapters.length) * 100}%` }} /></div>
+      <div className="quiz-progress"><div style={{ width: `${((idxSeguro + 1) / chapters.length) * 100}%` }} /></div>
       <article className="reader" onCopy={bloquear} onCut={bloquear} onContextMenu={bloquear} onDragStart={bloquear} onSelect={bloquear}>
         <div className="watermark" aria-hidden="true">{Array.from({ length: 12 }).map((_, i) => <span key={i}>{email}</span>)}</div>
         <p className="badge">{book.collection_name}</p>
         <h2>{cap.title}</h2>
-        {idx === 0 && <BookCover book={book} className="reader-cover" loading="eager" alt={`Capa de ${book.title}`} />}
+        {idxSeguro === 0 && <BookCover book={book} className="reader-cover" loading="eager" alt={`Capa de ${book.title}`} />}
         {String(cap.body).split('\n').filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}
         <p className="fineprint">Leitura pessoal de {email}. Este conteúdo é protegido e não deve ser copiado ou compartilhado.</p>
       </article>
       <nav className="reader-nav">
-        <button className="btn btn-ghost" disabled={idx === 0} onClick={() => setIdx(idx - 1)}>← Anterior</button>
-        <select value={idx} onChange={(e) => setIdx(Number(e.target.value))} aria-label="Capítulos">
+        <button className="btn btn-ghost" disabled={idxSeguro === 0} onClick={() => {setIdx(idxSeguro - 1);window.scrollTo({top:0});}}>← Anterior</button>
+        <select value={idxSeguro} onChange={(e) => {setIdx(Number(e.target.value));window.scrollTo({top:0});}} aria-label="Capítulos">
           {chapters.map((c, i) => <option key={i} value={i}>{i + 1}. {c.title}</option>)}
         </select>
-        <button className="btn btn-gold" disabled={idx >= chapters.length - 1} onClick={() => setIdx(idx + 1)}>Próximo →</button>
+        <button className="btn btn-gold" disabled={idxSeguro >= chapters.length - 1} onClick={() => {setIdx(idxSeguro + 1);window.scrollTo({top:0});}}>Próximo →</button>
       </nav>
     </div>
   );

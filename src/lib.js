@@ -193,7 +193,7 @@ export async function adminPatch(table, id, patch, token) {
 export function downloadCSV(filename, rows) {
   if (!rows.length) return;
   const cols = Object.keys(rows[0]);
-  const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const esc = (v) => { let s=String(v ?? ''); if(/^[=+\-@]/.test(s)) s="'"+s; return `"${s.replace(/"/g, '""')}"`; };
   const csv = '\uFEFF' + [cols.join(';'), ...rows.map((r) => cols.map((c) => esc(r[c])).join(';'))].join('\n');
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   const a = document.createElement('a');
@@ -218,6 +218,18 @@ export function getCustomerSession() {
 }
 export function saveCustomerSession(s) { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); }
 export function clearCustomerSession() { localStorage.removeItem(SESSION_KEY); }
+export async function ensureFreshCustomerSession(sess) {
+  if (!sess?.access_token || !supabaseConfigured) return sess || null;
+  if (!sess.expires_at || sess.expires_at * 1000 > Date.now() + 60000) return sess;
+  if (!sess.refresh_token) { clearCustomerSession(); return null; }
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, { method:'POST', headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'}, body:JSON.stringify({refresh_token:sess.refresh_token}) });
+    const data = await res.json().catch(()=>({}));
+    if (!res.ok || !data.access_token) { clearCustomerSession(); return null; }
+    const nova = { ...sess, ...data, email: data.user?.email || sess.email };
+    saveCustomerSession(nova); return nova;
+  } catch { return sess; }
+}
 
 // Intenção do link (admin/biblioteca) + último envio, p/ retorno cair na tela
 // certa mesmo se o Supabase voltar para a raiz (redirect fora da allowlist) e

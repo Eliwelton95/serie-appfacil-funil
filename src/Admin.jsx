@@ -127,7 +127,7 @@ export default function Admin() {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [senha2, setSenha2] = useState('');
-  const [modoAuth, setModoAuth] = useState('criar'); // criar uma única vez | entrar depois
+  const [modoAuth, setModoAuth] = useState('entrar'); // criar uma única vez | entrar depois
   const [erro, setErro] = useState('');
   const [mensagemLink, setMensagemLink] = useState('');
   const [entrando, setEntrando] = useState(false);
