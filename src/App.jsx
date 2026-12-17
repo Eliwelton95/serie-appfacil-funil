@@ -32,11 +32,12 @@ function StoreHeader({busca,setBusca,onCategoria,cartCount,onCart}){
  </div>
 }
 function CartDrawer({open,onClose,onCheckout}){
+ useEffect(()=>{const f=(e)=>e.key==='Escape'&&onClose();window.addEventListener('keydown',f);return()=>window.removeEventListener('keydown',f)},[onClose]);
  const ids=useCart(); const items=ids.map(id=>catalogo.books.find(b=>b.id===id)).filter(Boolean); const total=items.reduce((a,b)=>a+Number(b.price),0);
  if(!open)return null;
- return <div className="modal-backdrop" onClick={onClose}><aside className="cart-drawer" onClick={e=>e.stopPropagation()} aria-label="Carrinho">
-  <button className="modal-close" onClick={onClose}>✕</button><h2>Seu carrinho</h2>
-  {items.length===0?<p className="section-sub">Seu carrinho está vazio. Escolha um livro para começar.</p>:<>
+ return <div className="modal-backdrop" onClick={onClose}><aside className="cart-drawer" onClick={e=>e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Carrinho">
+  <button className="modal-close" onClick={onClose} aria-label="Fechar carrinho">✕</button><h2>Seu carrinho</h2>
+  {items.length===0?<div className="cart-empty"><span className="empty-icon" aria-hidden="true">🛒</span><h3>Seu carrinho está vazio</h3><p className="section-sub">Escolha um livro para começar sua biblioteca.</p><button className="btn btn-gold" onClick={onClose}>Ver os livros</button></div>:<>
   {items.map(b=><div className="cart-item" key={b.id}><img src={coverSrc(b)} onError={coverFallback} alt=""/><div><strong>{b.title}</strong><span>Vol. {b.id} · {b.collection_name}</span><b>{fmtBRL(b.price)}</b></div><button onClick={()=>writeCart(ids.filter(x=>x!==b.id))}>Remover</button></div>)}
   <p className="checkout-total"><span>Subtotal ({items.length} {items.length===1?'livro':'livros'})</span><strong>{fmtBRL(total)}</strong></p>
   <p className="fineprint">Dica: coleções e catálogo completo têm desconto maior na área de ofertas.</p>
@@ -44,8 +45,9 @@ function CartDrawer({open,onClose,onCheckout}){
  </aside></div>
 }
 function Shelf({titulo,sub,books,onBuy,onCartAdd}){
- return <section className="shelf"><div className="shelf-head"><div><h2>{titulo}</h2>{sub&&<p>{sub}</p>}</div><a href="#catalogo">Ver todos</a></div>
- <div className="shelf-row">{books.map(b=><article className="shelf-card" key={b.id}>
+ const rowRef=useRef(null); const rolar=(d)=>rowRef.current?.scrollBy({left:d*460,behavior:'smooth'});
+ return <section className="shelf"><div className="shelf-head"><div><h2>{titulo}</h2>{sub&&<p>{sub}</p>}</div><div className="shelf-nav"><a href="#catalogo">Ver todos</a><button className="shelf-arrow" onClick={()=>rolar(-1)} aria-label={'Voltar prateleira '+titulo}>‹</button><button className="shelf-arrow" onClick={()=>rolar(1)} aria-label={'Avançar prateleira '+titulo}>›</button></div></div>
+ <div className="shelf-row" ref={rowRef}>{books.map(b=><article className="shelf-card" key={b.id}>
   <a href={`/livro/${b.id}`}><span className="seal">Destaque Série AppFácil</span><img src={coverSrc(b)} onError={coverFallback} alt={`Capa de ${b.title}`} loading="lazy"/>
   <h3>{b.title}</h3></a><p className="stars" aria-label="Selo de qualidade Série AppFácil">★★★★★ <span>Série AppFácil</span></p>
   <p className="book-meta">Vol. {b.id} · {b.pages} páginas · digital</p>
@@ -165,6 +167,7 @@ function Funil() {
 
   return (
     <div className="page">
+      <a className="skip-link" href="#catalogo">Pular para o catálogo</a>
       <StoreHeader busca={busca} setBusca={setBusca} cartCount={cartIds.length} onCart={()=>setCartOpen(true)} onCategoria={(id)=>{setFiltro(id);document.getElementById('catalogo')?.scrollIntoView({behavior:'smooth'})}} />
       {/* ---------- HERO ---------- */}
       <section className="hero store-hero">
@@ -189,7 +192,7 @@ function Funil() {
           <div><strong>{fmtBRL(bundle.price)}</strong><span>catálogo todo</span></div>
         </div>
         <div className="hero-offer" key={heroIdx}><span>{['OFERTA EM DESTAQUE','COLEÇÃO DE VENDAS','GESTÃO E LUCRO','TECNOLOGIA E IA'][heroIdx]}</span><strong>{[bundle.title,...catalogo.collections.slice(0,3).map(c=>c.nome)][heroIdx]}</strong><em>{[fmtBRL(bundle.price)+' · de '+fmtBRL(bundle.compare_at),...catalogo.collections.slice(0,3).map(c=>fmtBRL(offerById('colecao-'+c.id)?.price||0))][heroIdx]}</em></div>
-        <div className="hero-dots">{[0,1,2,3].map(i=><button key={i} className={i===heroIdx?'active':''} onClick={()=>setHeroIdx(i)} aria-label={'Oferta '+(i+1)} />)}</div>
+        <div className="hero-dots">{[0,1,2,3].map(i=><button key={i} className={i===heroIdx?'active':''} onClick={()=>setHeroIdx(i)} aria-label={'Oferta '+(i+1)} aria-current={i===heroIdx?'true':undefined} />)}</div>
         <div className="fan" aria-hidden="true">
           {fanBooks.map((b, i) => (
             <img key={b.id} src={coverSrc(b)} alt="" className="fan-cover"
@@ -227,7 +230,8 @@ function Funil() {
         <h2>Catálogo completo</h2>
         <p className="section-sub">Busque pelo assunto ou filtre por coleção. Toque num livro para ver os detalhes.</p>
         <div className="catalog-tools">
-          <input className="search" type="search" placeholder="🔎 Buscar: WhatsApp, lucro, Instagram, IA..."
+          <label className="sr-only" htmlFor="busca-catalogo">Buscar no catálogo</label>
+          <input id="busca-catalogo" className="search" type="search" placeholder="🔎 Buscar: WhatsApp, lucro, Instagram, IA..."
                  value={busca} onChange={(e) => setBusca(e.target.value)} />
           <div className="chips">
             <button className={filtro === 'todas' ? 'chip active' : 'chip'} onClick={() => setFiltro('todas')}>Todas (31)</button>
@@ -238,12 +242,13 @@ function Funil() {
             ))}
           </div>
         </div>
-        {livrosFiltrados.length === 0 && <p className="empty">Nenhum livro encontrado com esse termo. Tente outra palavra 🙂</p>}
+        {livrosFiltrados.length > 0 && <p className="results-count" role="status">{livrosFiltrados.length} {livrosFiltrados.length===1?'livro encontrado':'livros encontrados'}{busca.trim()?` para “${busca.trim()}”`:''}</p>}
+        {livrosFiltrados.length === 0 && <div className="empty-state"><span className="empty-icon" aria-hidden="true">🔎</span><h3>Nenhum livro encontrado</h3><p>Não achamos nada com esse termo nessa coleção. Tente outra palavra ou limpe a busca para ver os 31 livros.</p><button className="btn btn-gold" onClick={()=>{setBusca('');setFiltro('todas')}}>Limpar busca e ver tudo</button></div>}
         <div className="grid grid-books">
           {livrosFiltrados.map((b) => (
             <article key={b.id} className="card book-card">
               <a className="book-card-link" href={`/livro/${b.id}`} onClick={() => track('book_view', { book_id: b.id, collection: b.collection })}>
-                <img src={coverSrc(b)} alt={`Capa do livro ${b.title}`} loading="lazy" onError={coverFallback} />
+                <img src={coverSrc(b)} alt={`Capa do livro ${b.title}`} loading="lazy" decoding="async" onError={coverFallback} />
                 <div className="book-info">
                   <span className="book-collection">{colecaoInfo(b.collection)?.icone} {b.collection_name}</span>
                   <h3>{b.title}</h3>
@@ -324,7 +329,7 @@ function Funil() {
          target="_blank" rel="noreferrer" aria-label="Falar no WhatsApp"
          onClick={() => track('whatsapp_click', { source: 'flutuante' })}>💬</a>
 
-      {aviso && <div className="toast">{aviso}</div>}
+      {aviso && <div className="toast" role="status" aria-live="polite">{aviso}</div>}
 
       {cartOpen&&<CartDrawer open onClose={()=>setCartOpen(false)} onCheckout={(items,total)=>{setCartOpen(false); if(items.length===1)abrirPedido({...avulso,price:Number(items[0].price)},items[0]); else setPedido({offer:{id:'carrinho',title:items.length+' livros da Série AppFácil',price:total},book:null,books:items});}} />}
       {pedido && (
@@ -453,7 +458,7 @@ function BookPage({ bookId }) {
             {relacionados.map((b) => (
               <article key={b.id} className="card book-card">
                 <a className="book-card-link" href={`/livro/${b.id}`}>
-                  <img src={coverSrc(b)} alt={`Capa do livro ${b.title}`} loading="lazy" onError={coverFallback} />
+                  <img src={coverSrc(b)} alt={`Capa do livro ${b.title}`} loading="lazy" decoding="async" onError={coverFallback} />
                   <div className="book-info">
                     <span className="book-collection">{colecao?.icone} {b.collection_name}</span>
                     <h3>{b.title}</h3>
@@ -475,7 +480,7 @@ function BookPage({ bookId }) {
         <p className="fineprint">Pagamento pela InfinitePay (Pix ou cartão em até 12x) e leitura na Minha Biblioteca.</p>
       </footer>
       <a className="whats-float" href={waLink(`Olá! Quero o livro "${book.title}" (Vol. ${book.id}).`)} target="_blank" rel="noreferrer" aria-label="Falar no WhatsApp">💬</a>
-      {aviso && <div className="toast">{aviso}</div>}
+      {aviso && <div className="toast" role="status" aria-live="polite">{aviso}</div>}
       {cartOpen&&<CartDrawer open onClose={()=>setCartOpen(false)} onCheckout={(items,total)=>{setCartOpen(false); if(items.length===1)setPedido({offer:{...avulso,price:Number(items[0].price)},book:items[0]}); else setPedido({offer:{id:'carrinho',title:items.length+' livros da Série AppFácil',price:total},book:null,books:items});}} />}
       {pedido && <OrderModal pedido={pedido} onClose={() => setPedido(null)} mostrarAviso={mostrarAviso} />}
     </div>
@@ -491,6 +496,7 @@ function OrderModal({ pedido, onClose, mostrarAviso }) {
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState('');
   const titulo = book ? `"${book.title}" (Vol. ${book.id})` : offer.title;
+  useEffect(()=>{const f=(e)=>e.key==='Escape'&&onClose();window.addEventListener('keydown',f);return()=>window.removeEventListener('keydown',f)},[onClose]);
 
   const enviar = async (e) => {
     e.preventDefault();
@@ -522,7 +528,7 @@ function OrderModal({ pedido, onClose, mostrarAviso }) {
         <p className="checkout-total"><span>Total</span><strong>{fmtBRL(offer.price)}</strong></p>
         <p className="section-sub">Pague com <strong>Pix</strong> ou <strong>cartão em até 12x</strong> na InfinitePay. Leitura liberada na Minha Biblioteca após a confirmação do pagamento — sem baixar arquivo.</p>
         <form onSubmit={enviar} className="form">
-          <label>Seu nome *<input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Maria Silva" required autoComplete="name" /></label>
+          <label>Seu nome *<input autoFocus value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Maria Silva" required autoComplete="name" /></label>
           <label>E-mail de acesso *<input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" type="email" required autoComplete="email" /></label>
           <label>Seu WhatsApp<input value={whats} onChange={(e) => setWhats(e.target.value)} placeholder="(81) 99999-9999" inputMode="tel" autoComplete="tel" /></label>
           {erro && <p className="fineprint" role="alert">⚠️ {erro}</p>}
@@ -553,7 +559,7 @@ function PagamentoConcluido() {
   return (
     <div className="page"><section className="section"><div className="quiz-box">
       <img className="footer-logo" src="/logo-appfacil.png" alt="Série AppFácil" />
-      {estado === 'verificando' && <><h2>Confirmando seu pagamento...</h2><p className="section-sub">Só um instante, estamos conferindo com a InfinitePay.</p></>}
+      {estado === 'verificando' && <><div className="spinner" aria-hidden="true" /><h2>Confirmando seu pagamento...</h2><p className="section-sub">Só um instante, estamos conferindo com a InfinitePay.</p><div className="loading-lines" aria-hidden="true"><div className="skeleton" /><div className="skeleton" /><div className="skeleton" /></div></>}
       {estado === 'pago' && <><div className="success-icon">🎉</div><h2>Pagamento confirmado!</h2>
         <p className="section-sub">Obrigado! Seu acesso será liberado na Minha Biblioteca no e-mail informado na compra. Se ainda não aparecer, chame no WhatsApp com o comprovante.</p></>}
       {estado === 'pendente' && <><h2>Pagamento ainda não confirmado</h2>
