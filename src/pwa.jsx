@@ -95,7 +95,7 @@ export function InstallBanner() {
   if (updateReady) {
     return (
       <div className="install-banner" role="dialog" aria-label="Nova versão do aplicativo">
-        <img src="/icons/icon-192.png" alt="" />
+        <img draggable={false} src="/icons/icon-192.png" alt="" />
         <div className="install-banner-text">
           <strong>Nova versão disponível</strong>
           <span>Atualize para ver as novidades da loja.</span>
@@ -110,7 +110,7 @@ export function InstallBanner() {
 
   return (
     <div className="install-banner" role="dialog" aria-label="Baixar o aplicativo AppFácil Livros">
-      <img src="/icons/icon-192.png" alt="" />
+      <img draggable={false} src="/icons/icon-192.png" alt="" />
       <div className="install-banner-text">
         <strong>Baixe o aplicativo AppFácil Livros</strong>
         {ios ? (

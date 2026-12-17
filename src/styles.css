@@ -707,3 +707,57 @@ img,video,canvas,svg{max-width:100%}
 @media(max-width:360px){
   .store-brand img{height:32px;max-width:40vw}
 }
+
+/* ===== Proteção de imagens contra cópia/plágio casual =====
+   Capas, logomarca, ícones e leitor: sem arrastar, sem selecionar,
+   sem long-press (iOS/Android) e sem clique direto na imagem.
+   pointer-events:none faz o toque/clique passar para o link/botão pai,
+   então comprar, navegar, carrinho e galeria continuam funcionando.
+   Não impede screenshot — é barreira contra cópia casual, não DRM. */
+img{
+  -webkit-user-drag:none;
+  user-drag:none;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+  pointer-events:none;
+}
+.reader,.gallery-main,.gallery-thumbs,.book-cover-wrap,.fan,.brand,.menu-logo,
+.shelf-card a,.book-card,.book-card-link,.cart-item,.trail li,.install-banner{
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+}
+/* Overlay transparente sobre capas/logo: camada invisível acima da imagem,
+   sem bloquear cliques de compra/navegação (pointer-events:none). */
+.shelf-card a,.book-card-link,.gallery-main,.brand,.menu-logo,.cart-item,.trail li{
+  position:relative;
+}
+.shelf-card a::after,.book-card-link::after,.gallery-main::after,
+.brand::after,.menu-logo::after,.cart-item::after,.trail li::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:2;
+  background:transparent;
+  pointer-events:none;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+}
+.shelf-card a{display:block}
+.footer{-webkit-touch-callout:none} /* logo sem long-press; texto do rodapé segue copiável */
+/* Leitor reforçado (já tinha user-select:none + marca d'água) */
+.reader{-webkit-touch-callout:none}
+.reader img{pointer-events:none}
+/* Leque cinematográfico: hover no conjunto, já que a capa não recebe ponteiro */
+@media(hover:hover){.fan:hover .fan-cover{box-shadow:0 24px 44px rgba(23,55,110,.30)}}
+.copyright-note{opacity:.85}
+/* Imprimir: sem capas, logo nem conteúdo do leitor — só o aviso */
+@media print{
+  img,.reader,.reader-nav,.fan,.gallery-main,.gallery-thumbs,.install-banner,.whats-float{display:none!important}
+  body::after{
+    content:"© AppFácil Livros — capas, logomarca e conteúdo protegidos por direitos autorais. Reprodução sem autorização é proibida.";
+    display:block;padding:24px;font:14px/1.5 sans-serif;color:#333;
+  }
+}

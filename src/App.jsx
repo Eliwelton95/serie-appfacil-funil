@@ -66,7 +66,7 @@ function StoreHeader({busca,setBusca,onCategoria,cartCount,onCart}){
  };
  return <div className="store-head-wrap"><header className="store-head">
   <button ref={menuBtnRef} type="button" className="menu-btn" onClick={()=>setMenuOpen(true)} aria-label="Abrir menu de seções e categorias" aria-expanded={menuOpen} aria-controls="menu-lateral"><span aria-hidden="true">☰</span><span className="menu-btn-text">Menu</span></button>
-  <a className="brand store-brand" href="/" aria-label="AppFácil Livros — loja especialista em livros"><img src="/logo-appfacil-livros.png" alt="AppFácil Livros"/></a>
+  <a className="brand store-brand" href="/" aria-label="AppFácil Livros — loja especialista em livros"><img draggable={false} src="/logo-appfacil-livros.png" alt="AppFácil Livros"/></a>
   <div className="deliver-box"><span>Entrega digital</span><strong>Na Minha Biblioteca</strong></div>
   <form className="store-search" onSubmit={submit} role="search">
     <select aria-label="Categoria" onChange={(e)=>onCategoria&&onCategoria(e.target.value)} defaultValue="todas"><option value="todas">Todos</option>{catalogo.collections.map(c=><option key={c.id} value={c.id}>{c.nome}</option>)}</select>
@@ -86,7 +86,7 @@ function StoreHeader({busca,setBusca,onCategoria,cartCount,onCart}){
       <div><span>Olá, leitor 👋</span><strong>Seções e categorias</strong></div>
       <button ref={closeBtnRef} type="button" className="menu-close" onClick={closeMenu} aria-label="Fechar menu">✕</button>
     </div>
-    <a className="menu-logo" href="/" onClick={()=>setMenuOpen(false)} aria-label="AppFácil Livros — início"><img src="/logo-appfacil-livros.png" alt="AppFácil Livros"/></a>
+    <a className="menu-logo" href="/" onClick={()=>setMenuOpen(false)} aria-label="AppFácil Livros — início"><img draggable={false} src="/logo-appfacil-livros.png" alt="AppFácil Livros"/></a>
     <nav className="menu-nav" aria-label="Seções da loja">
       <a href="/" onClick={()=>setMenuOpen(false)}><span>🏠 Início</span><span aria-hidden="true">›</span></a>
       <button type="button" onClick={()=>goSection('catalogo')}><span>📚 Catálogo completo</span><em>{catalogo.books.length} livros</em></button>
@@ -113,7 +113,7 @@ function CartDrawer({open,onClose,onCheckout}){
  return <div className="modal-backdrop" onClick={onClose}><aside className="cart-drawer" onClick={e=>e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Carrinho">
   <button className="modal-close" onClick={onClose} aria-label="Fechar carrinho">✕</button><h2>Seu carrinho</h2>
   {items.length===0?<div className="cart-empty"><span className="empty-icon" aria-hidden="true">🛒</span><h3>Seu carrinho está vazio</h3><p className="section-sub">Escolha um livro para começar sua biblioteca.</p><button className="btn btn-gold" onClick={onClose}>Ver os livros</button></div>:<>
-  {items.map(b=><div className="cart-item" key={b.id}><img src={coverSrc(b)} onError={coverFallback} alt=""/><div><strong>{b.title}</strong><span>Vol. {b.id} · {b.collection_name}</span><b>{fmtBRL(b.price)}</b></div><button onClick={()=>writeCart(ids.filter(x=>x!==b.id))}>Remover</button></div>)}
+  {items.map(b=><div className="cart-item" key={b.id}><img draggable={false} src={coverSrc(b)} onError={coverFallback} alt=""/><div><strong>{b.title}</strong><span>Vol. {b.id} · {b.collection_name}</span><b>{fmtBRL(b.price)}</b></div><button onClick={()=>writeCart(ids.filter(x=>x!==b.id))}>Remover</button></div>)}
   <p className="checkout-total"><span>Subtotal ({items.length} {items.length===1?'livro':'livros'})</span><strong>{fmtBRL(total)}</strong></p>
   <p className="fineprint">Dica: coleções e catálogo completo têm desconto maior na área de ofertas.</p>
   <button className="btn btn-gold btn-big" onClick={()=>onCheckout(items,total)}>Fechar pedido · InfinitePay</button></>}
@@ -123,7 +123,7 @@ function Shelf({titulo,sub,books,onBuy,onCartAdd}){
  const rowRef=useRef(null); const rolar=(d)=>rowRef.current?.scrollBy({left:d*460,behavior:'smooth'});
  return <section className="shelf"><div className="shelf-head"><div className="shelf-title"><h2>{titulo}</h2>{sub&&<p>{sub}</p>}</div><div className="shelf-nav"><a href="#catalogo">Ver todos</a><button className="shelf-arrow" onClick={()=>rolar(-1)} aria-label={'Voltar prateleira '+titulo}>‹</button><button className="shelf-arrow" onClick={()=>rolar(1)} aria-label={'Avançar prateleira '+titulo}>›</button></div></div>
  <div className="shelf-row" ref={rowRef}>{books.map(b=><article className="shelf-card" key={b.id}>
-  <a href={`/livro/${b.id}`}><img src={coverSrc(b)} onError={coverFallback} alt={`Capa de ${b.title}`} loading="lazy"/>
+  <a href={`/livro/${b.id}`}><img draggable={false} src={coverSrc(b)} onError={coverFallback} alt={`Capa de ${b.title}`} loading="lazy"/>
   <h3>{b.title}</h3></a>
   <p className="book-meta">Vol. {b.id} · {b.pages} páginas</p>
   <p className="price-store"><small>R$</small>{Number(b.price).toFixed(2).replace('.',',')}</p>
@@ -274,7 +274,7 @@ function Funil() {
         <div className="hero-dots">{[0,1,2,3].map(i=><button key={i} className={i===heroIdx?'active':''} onClick={()=>setHeroIdx(i)} aria-label={'Oferta '+(i+1)} aria-current={i===heroIdx?'true':undefined} />)}</div>
         <div className="fan" aria-hidden="true">
           {fanBooks.map((b, i) => (
-            <img key={b.id} src={coverSrc(b)} alt="" className="fan-cover"
+            <img draggable={false} key={b.id} src={coverSrc(b)} alt="" className="fan-cover"
                  style={{ transform: `rotate(${(i - 3) * 7}deg) translateY(${Math.abs(i - 3) * 10}px)`, zIndex: 10 - Math.abs(i - 3) }}  onError={coverFallback} />
           ))}
         </div>
@@ -327,7 +327,7 @@ function Funil() {
           {livrosFiltrados.map((b) => (
             <article key={b.id} className="card book-card">
               <a className="book-card-link" href={`/livro/${b.id}`} onClick={() => track('book_view', { book_id: b.id, collection: b.collection })}>
-                <img src={coverSrc(b)} alt={`Capa do livro ${b.title}`} loading="lazy" decoding="async" onError={coverFallback} />
+                <img draggable={false} src={coverSrc(b)} alt={`Capa do livro ${b.title}`} loading="lazy" decoding="async" onError={coverFallback} />
                 <div className="book-info">
                   <span className="book-collection">{colecaoInfo(b.collection)?.icone} {b.collection_name}</span>
                   <h3>{b.title}</h3>
@@ -399,9 +399,10 @@ function Funil() {
       </section>
 
       <footer className="footer">
-        <img className="footer-logo" src="/logo-appfacil-livros-clara.png" alt="AppFácil Livros" /><p><strong>Loja especialista em livros</strong> · Série AppFácil — Negócios Digitais na Prática</p>
+        <img draggable={false} className="footer-logo" src="/logo-appfacil-livros-clara.png" alt="AppFácil Livros" /><p><strong>Loja especialista em livros</strong> · Série AppFácil — Negócios Digitais na Prática</p>
         <p>Autor: {catalogo.autor} · WhatsApp comercial: {catalogo.whatsapp_display}</p>
         <p className="fineprint">Livros digitais com leitura na Minha Biblioteca. Pagamento pela InfinitePay (Pix ou cartão em até 12x) ou combinado pelo WhatsApp. <a href="/admin">Área do autor</a></p>
+        <p className="fineprint copyright-note">© AppFácil Livros · Capas, logomarca e conteúdo protegidos por direitos autorais. Reprodução ou uso sem autorização é proibido.</p>
       </footer>
 
       <a className="whats-float" href={waLink('Olá! Vim pela AppFácil Livros e quero saber mais sobre os livros.')}
@@ -476,8 +477,8 @@ function BookPage({ bookId }) {
 
       <section className="book-hero">
         <div className="book-cover-wrap">
-          <div className="gallery-main">{galeria===0?<img className="book-cover-big" src={coverSrc(book)} alt={`Capa do livro ${book.title}`} onError={coverFallback} />:<div className="gallery-panel"><span>📖</span><strong>{galeria===1?'Leitura na Minha Biblioteca':'Série AppFácil'}</strong><p>{galeria===1?'Acesso digital protegido, progresso salvo e leitura no celular ou computador.':'Negócios Digitais na Prática · '+book.collection_name}</p></div>}</div>
-          <div className="gallery-thumbs"><button className={galeria===0?'active':''} onClick={()=>setGaleria(0)}><img src={coverSrc(book)} onError={coverFallback} alt="Capa"/></button><button className={galeria===1?'active':''} onClick={()=>setGaleria(1)}>📖<span>Leitura</span></button><button className={galeria===2?'active':''} onClick={()=>setGaleria(2)}>✦<span>Série</span></button></div>
+          <div className="gallery-main">{galeria===0?<img draggable={false} className="book-cover-big" src={coverSrc(book)} alt={`Capa do livro ${book.title}`} onError={coverFallback} />:<div className="gallery-panel"><span>📖</span><strong>{galeria===1?'Leitura na Minha Biblioteca':'Série AppFácil'}</strong><p>{galeria===1?'Acesso digital protegido, progresso salvo e leitura no celular ou computador.':'Negócios Digitais na Prática · '+book.collection_name}</p></div>}</div>
+          <div className="gallery-thumbs"><button className={galeria===0?'active':''} onClick={()=>setGaleria(0)}><img draggable={false} src={coverSrc(book)} onError={coverFallback} alt="Capa"/></button><button className={galeria===1?'active':''} onClick={()=>setGaleria(1)}>📖<span>Leitura</span></button><button className={galeria===2?'active':''} onClick={()=>setGaleria(2)}>✦<span>Série</span></button></div>
         </div>
         <div className="book-hero-info">
           <span className="book-collection">{colecao?.icone} {book.collection_name}</span>
@@ -537,7 +538,7 @@ function BookPage({ bookId }) {
             {relacionados.map((b) => (
               <article key={b.id} className="card book-card">
                 <a className="book-card-link" href={`/livro/${b.id}`}>
-                  <img src={coverSrc(b)} alt={`Capa do livro ${b.title}`} loading="lazy" decoding="async" onError={coverFallback} />
+                  <img draggable={false} src={coverSrc(b)} alt={`Capa do livro ${b.title}`} loading="lazy" decoding="async" onError={coverFallback} />
                   <div className="book-info">
                     <span className="book-collection">{colecao?.icone} {b.collection_name}</span>
                     <h3>{b.title}</h3>
@@ -554,9 +555,10 @@ function BookPage({ bookId }) {
 
       <p style={{ textAlign: 'center', marginTop: 34 }}><a className="btn btn-ghost" href="/">← Voltar ao catálogo completo</a></p>
       <footer className="footer">
-        <img className="footer-logo" src="/logo-appfacil-livros-clara.png" alt="AppFácil Livros" />
+        <img draggable={false} className="footer-logo" src="/logo-appfacil-livros-clara.png" alt="AppFácil Livros" />
         <p><strong>Loja especialista em livros</strong> · Série AppFácil — Negócios Digitais na Prática · Autor: {catalogo.autor}</p>
         <p className="fineprint">Pagamento pela InfinitePay (Pix ou cartão em até 12x) e leitura na Minha Biblioteca.</p>
+        <p className="fineprint copyright-note">© AppFácil Livros · Capas, logomarca e conteúdo protegidos por direitos autorais. Reprodução ou uso sem autorização é proibido.</p>
       </footer>
       <a className="whats-float" href={waLink(`Olá! Quero o livro "${book.title}" (Vol. ${book.id}).`)} target="_blank" rel="noreferrer" aria-label="Falar no WhatsApp">💬</a>
       {aviso && <div className="toast" role="status" aria-live="polite">{aviso}</div>}
@@ -637,7 +639,7 @@ function PagamentoConcluido() {
   }, []);
   return (
     <div className="page"><section className="section"><div className="quiz-box">
-      <img className="footer-logo footer-logo-light" src="/logo-appfacil-livros.png" alt="AppFácil Livros" />
+      <img draggable={false} className="footer-logo footer-logo-light" src="/logo-appfacil-livros.png" alt="AppFácil Livros" />
       {estado === 'verificando' && <><div className="spinner" aria-hidden="true" /><h2>Confirmando seu pagamento...</h2><p className="section-sub">Só um instante, estamos conferindo com a InfinitePay.</p><div className="loading-lines" aria-hidden="true"><div className="skeleton" /><div className="skeleton" /><div className="skeleton" /></div></>}
       {estado === 'pago' && <><div className="success-icon">🎉</div><h2>Pagamento confirmado!</h2>
         <p className="section-sub">Obrigado! Seu acesso será liberado na Minha Biblioteca no e-mail informado na compra. Se ainda não aparecer, chame no WhatsApp com o comprovante.</p></>}
@@ -696,7 +698,7 @@ function Quiz({ books, offerById, colecaoInfo, onQueroColecao, onReceber, coverS
         <ol className="trail">
           {resultado.trilha.map((b) => (
             <li key={b.id}>
-              <img src={coverSrc(b)} alt=""  onError={coverFallback} />
+              <img draggable={false} src={coverSrc(b)} alt=""  onError={coverFallback} />
               <div><strong>{b.title}</strong><span>Vol. {b.id} · {b.pages} páginas</span></div>
             </li>
           ))}

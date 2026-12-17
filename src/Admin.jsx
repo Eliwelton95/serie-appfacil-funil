@@ -176,7 +176,7 @@ export default function Admin() {
     return (
       <div className="page admin-page">
         <div className="quiz-box admin-login">
-          <img className="footer-logo footer-logo-light" src="/logo-appfacil-livros.png" alt="AppFácil Livros" /><p className="badge">Área do autor</p>
+          <img draggable={false} className="footer-logo footer-logo-light" src="/logo-appfacil-livros.png" alt="AppFácil Livros" /><p className="badge">Área do autor</p>
           <h2>🔐 Entrar no painel</h2>
           <p className="section-sub">Use o e-mail e a senha criados no Supabase (Authentication → Users).</p>
           <form onSubmit={entrar} className="form">
@@ -200,7 +200,7 @@ export default function Admin() {
   return (
     <div className="page admin-page">
       <header className="topbar">
-        <a className="brand" href="/"><img src="/logo-appfacil-livros.png" alt="AppFácil Livros — Painel do autor" /></a>
+        <a className="brand" href="/"><img draggable={false} src="/logo-appfacil-livros.png" alt="AppFácil Livros — Painel do autor" /></a>
         <nav>
           <a className="btn btn-ghost btn-small" href="/">Ver site</a>
           {!modoLocal && <button className="btn btn-ghost btn-small" onClick={sair}>Sair</button>}

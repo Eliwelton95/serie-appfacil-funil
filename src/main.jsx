@@ -1,7 +1,12 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
+import { installImageProtection } from './protect.js';
 import './styles.css';
+
+/* Capas, logomarca e leitor protegidos contra cópia casual
+   (arrastar, clique direito, long-press, seleção, salvar/imprimir). */
+installImageProtection();
 
 /* Captura o convite de instalação o quanto antes (Android/PC),
    para o banner conseguir mostrar o botão "Instalar aplicativo". */
