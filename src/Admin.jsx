@@ -121,10 +121,10 @@ export default function Admin() {
     setTimeout(() => setAviso(''), 4000);
   };
 
-  const liberarAcesso = async ({ email, scope, book_id, collection }) => {
+  const liberarAcesso = async ({ email, scope, book_id, collection, order_id }) => {
     const row = { id: uuid(), user_email: email.trim().toLowerCase(), scope,
       book_id: scope === 'book' ? Number(book_id) : null,
-      collection: scope === 'collection' ? collection : null, active: true, source: 'admin' };
+      collection: scope === 'collection' ? collection : null, active: true, source: order_id ? 'pedido' : 'admin', order_id: order_id || null };
     try {
       const salvo = modoLocal ? row : await adminInsert('entitlements', row, session.access_token);
       const ents = [salvo, ...(dados.entitlements || [])];
@@ -133,6 +133,17 @@ export default function Admin() {
       setAviso(`✅ Acesso liberado para ${row.user_email}. Avise o cliente para entrar em /minha-biblioteca com esse e-mail.`);
     } catch { setAviso('⚠️ Não consegui liberar. Confira o e-mail e tente de novo.'); }
     setTimeout(() => setAviso(''), 6000);
+  };
+  const liberarDoPedido = async (order) => {
+    if (!order.email) { setAviso('⚠️ Este pedido não tem e-mail. Peça o e-mail do cliente e libere na aba Acessos.'); return; }
+    const offer = catalogo.offers.find((o) => o.id === order.offer_id);
+    let scope = 'catalog', book_id = null, collection = null;
+    if (offer?.kind === 'book' || order.book_id) { scope = 'book'; book_id = order.book_id; }
+    else if (offer?.kind === 'collection') { scope = 'collection'; collection = offer.collection; }
+    if (scope === 'book' && !book_id) { setAviso('⚠️ Pedido de livro sem volume identificado. Libere manualmente na aba Acessos.'); return; }
+    const ja = (dados.entitlements || []).some((e) => e.active !== false && (e.user_email || '').toLowerCase() === order.email.toLowerCase() && e.scope === scope && (scope !== 'book' || e.book_id === book_id) && (scope !== 'collection' || e.collection === collection));
+    if (ja) { setAviso('ℹ️ Esse acesso já está liberado para ' + order.email + '.'); return; }
+    await liberarAcesso({ email: order.email, scope, book_id, collection, order_id: modoLocal ? null : order.id });
   };
   const alternarAcesso = async (ent) => {
     const active = ent.active === false;
@@ -255,7 +266,7 @@ export default function Admin() {
                 <button className="btn btn-ghost btn-small" onClick={() => downloadCSV('pedidos-appfacil.csv', dados.orders)}>⬇️ Exportar CSV</button>
                 <div className="table-wrap">
                   <table className="table">
-                    <thead><tr><th>Cliente</th><th>Contato</th><th>Oferta</th><th>Valor</th><th>Status</th><th>Data</th></tr></thead>
+                    <thead><tr><th>Cliente</th><th>Contato</th><th>Oferta</th><th>Valor</th><th>Status</th><th>Entrega</th><th>Data</th></tr></thead>
                     <tbody>
                       {dados.orders.map((o) => (
                         <tr key={o.id}>
@@ -270,10 +281,13 @@ export default function Admin() {
                               </select>
                             )}
                           </td>
+                          <td>{o.status === 'pago'
+                              ? <button className="btn btn-gold btn-small" onClick={() => liberarDoPedido(o)}>🔑 Liberar acesso</button>
+                              : <span className="fineprint">marque como pago</span>}</td>
                           <td>{dataFmt(o.created_at)}</td>
                         </tr>
                       ))}
-                      {dados.orders.length === 0 && <tr><td colSpan="6">Nenhum pedido ainda.</td></tr>}
+                      {dados.orders.length === 0 && <tr><td colSpan="7">Nenhum pedido ainda.</td></tr>}
                     </tbody>
                   </table>
                 </div>

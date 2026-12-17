@@ -134,6 +134,7 @@ export function Leitor({ bookId }) {
   const [chapters, setChapters] = useState(null);
   const [idx, setIdx] = useState(0);
   const [liberado, setLiberado] = useState(null);
+  const [conteudoReal, setConteudoReal] = useState(false);
 
   useEffect(() => {
     if (!book || !email) return;
@@ -143,7 +144,7 @@ export function Leitor({ bookId }) {
       setLiberado(ids.has(book.id));
     }).catch(() => setLiberado(false));
     fetchChapters(book.id, session?.access_token).then((rows) => {
-      setChapters(rows ? rows.map((r) => ({ title: r.title, body: r.body })) : demoChapters(book));
+      setConteudoReal(Boolean(rows)); setChapters(rows ? rows.map((r) => ({ title: r.title, body: r.body })) : demoChapters(book));
     });
     const p = localProgress(email, book.id);
     if (p) setIdx(p.chapter || 0);
@@ -176,7 +177,7 @@ export function Leitor({ bookId }) {
     <div className="page reader-page">
       <header className="topbar">
         <a className="btn btn-ghost btn-small" href="/minha-biblioteca">← Minha Biblioteca</a>
-        <span className="book-meta">Vol. {book.id} · {idx + 1}/{chapters.length}</span>
+        <span className="book-meta">Vol. {book.id} · {idx + 1}/{chapters.length}{conteudoReal ? " · livro completo" : " · demonstração"}</span>
       </header>
       <div className="quiz-progress"><div style={{ width: `${((idx + 1) / chapters.length) * 100}%` }} /></div>
       <article className="reader" onCopy={bloquear} onCut={bloquear} onContextMenu={bloquear}>
