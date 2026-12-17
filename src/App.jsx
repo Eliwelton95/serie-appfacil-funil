@@ -4,7 +4,7 @@ import catalogo from './catalogo.json';
 import previas from './previas.json';
 const Admin = lazy(() => import('./Admin.jsx'));
 import { Biblioteca, Leitor } from './Library.jsx';
-import { BookCover } from './BookCover.jsx';
+import { BookBackCover, BookCover, BookShowcase3D } from './BookCover.jsx';
 import { InstallBanner } from './pwa.jsx';
 import { fmtBRL, uuid, insertRow, track, fetchCatalogFromSupabase, supabaseConfigured, getCustomerSession, fetchMyEmail, fetchMyEntitlements, entitledBookIds, mergeBooks, mergeOffers, getCachedStoreSettings, fetchStoreSettings, parseAuthCallback, authCallbackIntent } from './lib.js';
 
@@ -15,8 +15,8 @@ const waLink = (text) => `https://wa.me/${waNumber()}?text=${encodeURIComponent(
 const CART_KEY='appfacil-cart-v1';
 const LOGO_SIZE={width:1000,height:272};
 const sameJson=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-const readCart=()=>{try{return JSON.parse(localStorage.getItem(CART_KEY)||'[]')}catch{return[]}};
-const writeCart=(ids)=>{localStorage.setItem(CART_KEY,JSON.stringify([...new Set(ids)]));window.dispatchEvent(new Event('appfacil-cart'))};
+const readCart=()=>{try{const v=JSON.parse(localStorage.getItem(CART_KEY)||'[]');return Array.isArray(v)?v.filter(Number.isFinite):[]}catch{return[]}};
+const writeCart=(ids)=>{try{localStorage.setItem(CART_KEY,JSON.stringify([...new Set(ids)]))}catch{}window.dispatchEvent(new Event('appfacil-cart'))};
 const addToCart=(id)=>{writeCart([...readCart(),id]);};
 function useCart(){const [ids,setIds]=useState(readCart);useEffect(()=>{const f=()=>setIds(readCart());window.addEventListener('appfacil-cart',f);window.addEventListener('storage',f);return()=>{window.removeEventListener('appfacil-cart',f);window.removeEventListener('storage',f)}},[]);return ids}
 function StoreHeader({busca,setBusca,onCategoria,cartCount,onCart,settings}){
@@ -186,7 +186,7 @@ const QUIZ = [
 ];
 
 export default function App() {
-  const path = window.location.pathname;
+  const path = window.location.pathname.replace(/\/+$/,'') || '/';
   // Retorno do link de e-mail caindo fora da tela certa (ex.: raiz, quando o
   // redirect não estava liberado no Supabase): preserva hash/query e manda
   // para onde o link foi pedido (/admin ou /minha-biblioteca), sem perder
@@ -247,11 +247,11 @@ function Funil() {
   const livrosDaColecao = (id) => books.filter((b) => b.collection === id);
 
   const livrosFiltrados = useMemo(() => {
-    const termo = busca.trim().toLowerCase();
+    const norm=(s)=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); const termo = norm(busca.trim());
     return books.filter((b) => {
       if (filtro !== 'todas' && b.collection !== filtro) return false;
       if (!termo) return true;
-      return (b.title + ' ' + b.description + ' ' + b.collection_name).toLowerCase().includes(termo);
+      return norm(b.title+' '+b.description+' '+b.collection_name+' volume '+b.id+' '+(b.synopsis||'')).includes(termo);
     });
   }, [books, busca, filtro]);
 
@@ -513,8 +513,28 @@ function BookPage({ bookId }) {
 
       <section className="book-hero">
         <div className="book-cover-wrap">
-          <div className="gallery-main">{galeria===0?<BookCover book={book} className="book-cover-big" loading="eager" alt={`Capa do livro ${book.title}`} />:<div className="gallery-panel"><span>📖</span><strong>{galeria===1?'Leitura na Minha Biblioteca':'Série AppFácil'}</strong><p>{galeria===1?'Acesso digital protegido, progresso salvo e leitura no celular ou computador.':'Negócios Digitais na Prática · '+book.collection_name}</p></div>}</div>
-          <div className="gallery-thumbs"><button type="button" aria-label="Ver capa" aria-pressed={galeria===0} className={galeria===0?'active':''} onClick={()=>setGaleria(0)}><BookCover book={book} className="book3d-thumb" /><span className="gallery-thumb-label">Capa</span></button><button type="button" aria-label="Ver leitura" aria-pressed={galeria===1} className={galeria===1?'active':''} onClick={()=>setGaleria(1)}>📖<span>Leitura</span></button><button type="button" aria-label="Ver série" aria-pressed={galeria===2} className={galeria===2?'active':''} onClick={()=>setGaleria(2)}>✦<span>Série</span></button></div>
+          <div className="gallery-main" role="tabpanel" aria-label={galeria===0?'Capa do livro':galeria===1?'Contracapa do livro':'Leitura do livro'}>
+            {galeria===0 && <BookShowcase3D book={book} author={catalogo.autor} alt={`Capa do livro ${book.title}, em formato físico e vista de lado`} />}
+            {galeria===1 && <BookBackCover book={book} author={catalogo.autor} />}
+            {galeria===2 && (
+              <div className="gallery-reading">
+                <div className="gallery-reading-page">
+                  <span className="gallery-reading-kicker">Minha Biblioteca</span>
+                  <strong>{book.title}</strong>
+                  <small>Volume {book.id} · {book.pages} páginas</small>
+                  <i aria-hidden="true" />
+                  <p>{previas[String(book.id)]?.trechos?.[0]?.text || book.description}</p>
+                  <span className="gallery-reading-progress" aria-hidden="true"><b /></span>
+                </div>
+                <p>Acesso digital protegido, progresso salvo e leitura no celular ou computador — sem baixar arquivo.</p>
+              </div>
+            )}
+          </div>
+          <div className="gallery-thumbs gallery-tabs" role="tablist" aria-label="Ver capa, contracapa ou leitura do livro">
+            <button type="button" role="tab" aria-label="Ver capa" aria-selected={galeria===0} aria-pressed={galeria===0} className={galeria===0?'active':''} onClick={()=>setGaleria(0)}><BookCover book={book} className="book3d-thumb" /><span className="gallery-thumb-label">Capa</span></button>
+            <button type="button" role="tab" aria-label="Ver contracapa" aria-selected={galeria===1} aria-pressed={galeria===1} className={galeria===1?'active':''} onClick={()=>setGaleria(1)}><span className="gallery-back-thumb" aria-hidden="true"><b>{book.title}</b><i /><i /><i /></span><span className="gallery-thumb-label">Contracapa</span></button>
+            <button type="button" role="tab" aria-label="Ver leitura" aria-selected={galeria===2} aria-pressed={galeria===2} className={galeria===2?'active':''} onClick={()=>setGaleria(2)}><span className="gallery-reading-thumb" aria-hidden="true">📖</span><span className="gallery-thumb-label">Leitura</span></button>
+          </div>
         </div>
         <div className="book-hero-info">
           <span className="book-collection">{colecao?.icone} {book.collection_name}</span>
@@ -656,6 +676,7 @@ function OrderModal({ pedido, onClose, mostrarAviso }) {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.url) throw new Error(data.error || 'Não foi possível abrir o pagamento agora.');
+      if (data.amount_cents !== Math.round(Number(offer.price)*100)) throw new Error(`O valor atualizado é ${fmtBRL(data.amount_cents/100)}. Feche e abra a compra de novo para confirmar.`);
       track('order_created', { offer_id: offer.id, book_id: book?.id ?? null, collection: offer.collection, source: 'infinitepay' });
       window.location.href = data.url; // checkout InfinitePay: Pix ou cartão em até 12x
     } catch (err) {
@@ -694,13 +715,15 @@ function OrderModal({ pedido, onClose, mostrarAviso }) {
 
 // ---------------- Retorno do pagamento (/pagamento-concluido) ----------------
 function PagamentoConcluido() {
-  const [estado, setEstado] = useState('verificando'); // verificando | pago | pendente
+  const [estado, setEstado] = useState('verificando');
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const payload = { order_nsu: q.get('order_nsu') || '', transaction_nsu: q.get('transaction_nsu') || undefined, slug: q.get('slug') || undefined };
-    fetch('/api/infinitepay/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-      .then((r) => r.json()).then((d) => setEstado(d.paid ? 'pago' : 'pendente'))
-      .catch(() => setEstado('pendente'));
+    let tries=0, timer;
+    const check=()=>{ tries++; fetch('/api/infinitepay/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+      .then((r) => r.json()).then((d) => { if(d.paid&&d.access_released){setEstado('pago');writeCart([]);} else if(d.paid&&d.review_required)setEstado('revisao'); else if(tries<6)timer=setTimeout(check,3000); else setEstado(d.paid?'revisao':'pendente'); })
+      .catch(() => { if(tries<6)timer=setTimeout(check,3000); else setEstado('pendente'); }); };
+    check(); return ()=>clearTimeout(timer);
   }, []);
   return (
     <div className="page"><section className="section"><div className="quiz-box">
@@ -708,6 +731,7 @@ function PagamentoConcluido() {
       {estado === 'verificando' && <><div className="spinner" aria-hidden="true" /><h2>Confirmando seu pagamento...</h2><p className="section-sub">Só um instante, estamos conferindo com a InfinitePay.</p><div className="loading-lines" aria-hidden="true"><div className="skeleton" /><div className="skeleton" /><div className="skeleton" /></div></>}
       {estado === 'pago' && <><div className="success-icon">🎉</div><h2>Pagamento confirmado!</h2>
         <p className="section-sub">Obrigado! Seu acesso será liberado na Minha Biblioteca no e-mail informado na compra. Se ainda não aparecer, chame no WhatsApp com o comprovante.</p></>}
+      {estado === 'revisao' && <><h2>Pagamento confirmado, liberação em conferência</h2><p className="section-sub">Recebemos seu pagamento e estamos conferindo a liberação. Se não aparecer na biblioteca em alguns minutos, chame no WhatsApp com o comprovante.</p></>}
       {estado === 'pendente' && <><h2>Pagamento ainda não confirmado</h2>
         <p className="section-sub">Se você acabou de pagar, aguarde alguns instantes e recarregue esta página. Se pagou e continua assim, envie o comprovante no WhatsApp que liberamos seu acesso.</p></>}
       <div className="quiz-actions">
