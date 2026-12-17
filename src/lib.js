@@ -151,3 +151,89 @@ export function downloadCSV(filename, rows) {
   a.click();
   URL.revokeObjectURL(url);
 }
+
+// ---------- área do cliente: sessão, magic link, acessos e progresso ----------
+const SESSION_KEY = 'appfacil_customer_session';
+export function getCustomerSession() {
+  // Retorno do magic link: tokens vêm no hash da URL
+  if (window.location.hash.includes('access_token=')) {
+    const p = new URLSearchParams(window.location.hash.slice(1));
+    const sess = { access_token: p.get('access_token'), refresh_token: p.get('refresh_token'), email: null };
+    localStorage.setItem(SESSION_KEY, JSON.stringify(sess));
+    history.replaceState(null, '', window.location.pathname);
+    return sess;
+  }
+  try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch { return null; }
+}
+export function saveCustomerSession(s) { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); }
+export function clearCustomerSession() { localStorage.removeItem(SESSION_KEY); }
+
+export async function sendMagicLink(email) {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/otp`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, create_user: true, options: { email_redirect_to: `${window.location.origin}/minha-biblioteca` } }),
+  });
+  if (!res.ok) throw new Error('Não foi possível enviar o link agora. Confira o e-mail e tente de novo.');
+  return true;
+}
+export async function fetchMyEmail(token) {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: headers(token) });
+  if (!res.ok) return null;
+  const u = await res.json().catch(() => ({}));
+  return u.email || null;
+}
+export async function fetchMyEntitlements(email, token) {
+  if (!supabaseConfigured || !token) return readLocal('entitlements').filter(e => e.user_email === email && e.active !== false);
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/entitlements?select=*&active=eq.true&order=created_at.desc`, { headers: headers(token) });
+  if (!res.ok) throw new Error('Não foi possível carregar seus livros.');
+  return res.json();
+}
+export async function fetchChapters(bookId, token) {
+  if (!supabaseConfigured || !token) return null;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/book_chapters?select=*&book_id=eq.${bookId}&order=position.asc`, { headers: headers(token) });
+    if (!res.ok) return null;
+    const rows = await res.json();
+    return rows.length ? rows : null;
+  } catch { return null; }
+}
+export async function saveProgress(email, bookId, chapter, total, token) {
+  const row = { user_email: email, book_id: bookId, chapter, total_chapters: total, percent: total ? Math.round(((chapter + 1) / total) * 100) : 0, updated_at: new Date().toISOString() };
+  const local = readLocal('reading_progress').filter(r => !(r.user_email === email && r.book_id === bookId));
+  local.unshift(row); localStorage.setItem('appfacil_reading_progress', JSON.stringify(local.slice(0, 500)));
+  if (supabaseConfigured && token) {
+    fetch(`${SUPABASE_URL}/rest/v1/reading_progress?on_conflict=user_email,book_id`, {
+      method: 'POST', headers: { ...headers(token), Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(row),
+    }).catch(() => {});
+  }
+  return row;
+}
+export function localProgress(email, bookId) {
+  return readLocal('reading_progress').find(r => r.user_email === email && r.book_id === bookId) || null;
+}
+export async function fetchMyProgress(email, token) {
+  if (supabaseConfigured && token) {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/reading_progress?select=*`, { headers: headers(token) });
+      if (res.ok) return await res.json();
+    } catch {}
+  }
+  return readLocal('reading_progress').filter(r => r.user_email === email);
+}
+// Admin genérico
+export async function adminInsert(table, row, token) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, { method: 'POST', headers: { ...headers(token), Prefer: 'return=representation' }, body: JSON.stringify(row) });
+  if (!res.ok) throw new Error(`Erro ao salvar (${res.status})`);
+  return (await res.json())[0];
+}
+export function writeLocal(table, rows) { localStorage.setItem('appfacil_' + table, JSON.stringify(rows.slice(0, 500))); }
+export function entitledBookIds(entitlements, books) {
+  const ids = new Set();
+  (entitlements || []).filter(e => e.active !== false).forEach(e => {
+    if (e.scope === 'catalog') books.forEach(b => ids.add(b.id));
+    else if (e.scope === 'collection') books.filter(b => b.collection === e.collection).forEach(b => ids.add(b.id));
+    else if (e.book_id) ids.add(e.book_id);
+  });
+  return ids;
+}

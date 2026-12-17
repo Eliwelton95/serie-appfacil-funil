@@ -250,3 +250,19 @@ a { color: var(--gold2); }
   .fan-cover { margin: 0 -10px; }
   .topbar nav button { display: none; }
 }
+
+/* biblioteca e leitor */
+.reader { position: relative; max-width: 760px; margin: 24px auto; padding: 36px 30px; overflow: hidden;
+  background: linear-gradient(180deg, #fffaf0, #f6ecd7); color: #241d10; border-radius: 18px;
+  font-family: Georgia, 'Times New Roman', serif; font-size: 1.12rem; line-height: 1.75;
+  user-select: none; -webkit-user-select: none; box-shadow: 0 24px 60px rgba(0,0,0,.5); }
+.reader h2 { text-align: center; margin: 10px 0 20px; }
+.reader p { margin-bottom: 16px; }
+.reader .badge { display: table; margin: 0 auto; color: #8a6d1c; border-color: #c9a84c; }
+.reader-cover { display: block; width: min(280px, 70%); margin: 0 auto 24px; border-radius: 10px; box-shadow: 0 16px 40px rgba(0,0,0,.35); }
+.watermark { position: absolute; inset: 0; display: flex; flex-wrap: wrap; align-content: space-around;
+  justify-content: space-around; pointer-events: none; overflow: hidden; }
+.watermark span { transform: rotate(-24deg); color: rgba(120,90,20,.10); font-size: .95rem; font-weight: 700; padding: 34px; white-space: nowrap; }
+.reader-nav { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; max-width: 760px; margin: 0 auto; }
+.reader-nav select { padding: 12px; border-radius: 12px; background: var(--card); color: var(--text); border: 1px solid var(--border); max-width: 320px; }
+@media print { .reader, .reader-nav { display: none !important; } }

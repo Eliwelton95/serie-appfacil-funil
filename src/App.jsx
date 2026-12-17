@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import catalogo from './catalogo.json';
 import Admin from './Admin.jsx';
+import { Biblioteca, Leitor } from './Library.jsx';
 import { fmtBRL, uuid, insertRow, track, fetchCatalogFromSupabase, supabaseConfigured } from './lib.js';
 
 const WHATSAPP = catalogo.whatsapp; // 5581982680294 (número comercial AppFácil)
@@ -50,8 +51,11 @@ const QUIZ = [
 ];
 
 export default function App() {
-  const isAdmin = window.location.pathname === '/admin' || window.location.hash === '#/admin';
-  if (isAdmin) return <Admin />;
+  const path = window.location.pathname;
+  if (path === '/admin' || window.location.hash === '#/admin') return <Admin />;
+  if (path === '/minha-biblioteca') return <Biblioteca />;
+  const ler = path.match(/^\/ler\/(\d+)\/?$/);
+  if (ler) return <Leitor bookId={ler[1]} />;
   return <Funil />;
 }
 
@@ -122,6 +126,7 @@ function Funil() {
           <button onClick={() => irPara(catalogoRef)}>Livros</button>
           <button onClick={() => irPara(ofertasRef)}>Ofertas</button>
           <button onClick={() => irPara(quizRef)}>Quiz</button>
+          <a className="btn btn-ghost btn-small" href="/minha-biblioteca">📚 Minha Biblioteca</a>
           <a className="btn btn-gold btn-small" href={waLink('Olá! Quero saber mais sobre os livros da Série AppFácil.')} target="_blank" rel="noreferrer"
              onClick={() => track('whatsapp_click', { source: 'topo' })}>WhatsApp</a>
         </nav>
@@ -253,7 +258,7 @@ function Funil() {
           </div>
           <button className="btn btn-ghost" onClick={() => irPara(catalogoRef)}>Escolher meu livro</button>
         </div>
-        <p className="fineprint">Pagamento e entrega combinados pelo WhatsApp após o pedido. Preços em reais.</p>
+        <p className="fineprint">Pagamento pelo WhatsApp e leitura liberada aqui no site, na sua Minha Biblioteca — sem baixar arquivo. Preços em reais.</p>
       </section>
 
       {/* ---------- QUIZ ---------- */}
@@ -272,7 +277,7 @@ function Funil() {
       <footer className="footer">
         <p>📚 <strong>Série AppFácil — Negócios Digitais na Prática</strong></p>
         <p>Autor: {catalogo.autor} · WhatsApp comercial: {catalogo.whatsapp_display}</p>
-        <p className="fineprint">Livros digitais. Pagamento e entrega combinados pelo WhatsApp. <a href="/admin">Área do autor</a></p>
+        <p className="fineprint">Livros digitais com leitura na Minha Biblioteca. Pagamento combinado pelo WhatsApp. <a href="/admin">Área do autor</a></p>
       </footer>
 
       <a className="whats-float" href={waLink('Olá! Vim pelo site da Série AppFácil e quero saber mais sobre os livros.')}

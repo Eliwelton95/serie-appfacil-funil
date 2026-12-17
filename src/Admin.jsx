@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import catalogo from './catalogo.json';
 import {
   fmtBRL, supabaseConfigured, readLocal, signIn,
-  adminSelect, adminCount, adminPatch, downloadCSV,
+  adminSelect, adminCount, adminPatch, adminInsert, writeLocal, uuid, downloadCSV,
 } from './lib.js';
 
 const STATUS = ['novo', 'contatado', 'aguardando_pagamento', 'pago', 'cancelado'];
@@ -29,6 +29,8 @@ export default function Admin() {
       quiz: readLocal('quiz_responses'),
       orders: readLocal('orders'),
       books: catalogo.books,
+      entitlements: readLocal('entitlements'),
+      profiles: [],
       clicks: readLocal('clicks'),
       clicksCount: readLocal('clicks').length,
     });
@@ -46,15 +48,17 @@ export default function Admin() {
         setDados(null);
         return;
       }
-      const [leads, quiz, orders, books, clicks, clicksCount] = await Promise.all([
+      const [leads, quiz, orders, books, clicks, clicksCount, entitlements, profiles] = await Promise.all([
         adminSelect('leads', token),
         adminSelect('quiz_responses', token),
         adminSelect('orders', token),
         adminSelect('books', token, 'select=*&order=id.asc'),
         adminSelect('clicks', token, 'select=*&order=created_at.desc&limit=50'),
         adminCount('clicks', token),
+        adminSelect('entitlements', token).catch(() => []),
+        adminSelect('profiles', token).catch(() => []),
       ]);
-      setDados({ leads, quiz, orders, books, clicks, clicksCount: clicksCount ?? clicks.length });
+      setDados({ leads, quiz, orders, books, clicks, entitlements, profiles, clicksCount: clicksCount ?? clicks.length });
     } catch (e) {
       setErro('Não foi possível carregar os dados. Sua sessão pode ter expirado — saia e entre de novo.');
     } finally {
@@ -91,6 +95,11 @@ export default function Admin() {
   };
 
   const mudarStatus = async (order, status) => {
+    if (modoLocal) {
+      const orders = dados.orders.map((o) => (o.id === order.id ? { ...o, status } : o));
+      writeLocal('orders', orders); setDados((d) => ({ ...d, orders }));
+      setAviso('✅ Status atualizado (modo local).'); setTimeout(() => setAviso(''), 4000); return;
+    }
     try {
       await adminPatch('orders', order.id, { status, updated_at: new Date().toISOString() }, session.access_token);
       setDados((d) => ({ ...d, orders: d.orders.map((o) => (o.id === order.id ? { ...o, status } : o)) }));
@@ -111,6 +120,45 @@ export default function Admin() {
     }
     setTimeout(() => setAviso(''), 4000);
   };
+
+  const liberarAcesso = async ({ email, scope, book_id, collection }) => {
+    const row = { id: uuid(), user_email: email.trim().toLowerCase(), scope,
+      book_id: scope === 'book' ? Number(book_id) : null,
+      collection: scope === 'collection' ? collection : null, active: true, source: 'admin' };
+    try {
+      const salvo = modoLocal ? row : await adminInsert('entitlements', row, session.access_token);
+      const ents = [salvo, ...(dados.entitlements || [])];
+      if (modoLocal) writeLocal('entitlements', ents);
+      setDados((d) => ({ ...d, entitlements: ents }));
+      setAviso(`✅ Acesso liberado para ${row.user_email}. Avise o cliente para entrar em /minha-biblioteca com esse e-mail.`);
+    } catch { setAviso('⚠️ Não consegui liberar. Confira o e-mail e tente de novo.'); }
+    setTimeout(() => setAviso(''), 6000);
+  };
+  const alternarAcesso = async (ent) => {
+    const active = ent.active === false;
+    try {
+      if (!modoLocal) await adminPatch('entitlements', ent.id, { active, updated_at: new Date().toISOString() }, session.access_token);
+      const ents = dados.entitlements.map((e) => (e.id === ent.id ? { ...e, active } : e));
+      if (modoLocal) writeLocal('entitlements', ents);
+      setDados((d) => ({ ...d, entitlements: ents }));
+      setAviso(active ? '✅ Acesso reativado.' : '🚫 Acesso revogado.');
+    } catch { setAviso('⚠️ Não consegui salvar. Tente de novo.'); }
+    setTimeout(() => setAviso(''), 4000);
+  };
+  const clientes = (() => {
+    if (!dados) return [];
+    const map = new Map();
+    const add = (email, patch) => { if (!email) return; const k = email.toLowerCase();
+      map.set(k, { email: k, nome: '', whatsapp: '', pedidos: 0, pago: 0, acessos: 0, ...(map.get(k) || {}), ...patch }); };
+    dados.leads.forEach((l) => add(l.email, { nome: l.name, whatsapp: l.whatsapp || '' }));
+    (dados.profiles || []).forEach((pr) => add(pr.email, { nome: pr.name || '' }));
+    dados.orders.forEach((o) => { const c = map.get((o.email || '').toLowerCase()) || { pedidos: 0, pago: 0 };
+      add(o.email, { nome: o.customer_name, whatsapp: o.whatsapp || c.whatsapp || '', pedidos: (c.pedidos || 0) + 1,
+        pago: (c.pago || 0) + (o.status === 'pago' ? Number(o.amount || 0) : 0) }); });
+    (dados.entitlements || []).forEach((e) => { const c = map.get((e.user_email || '').toLowerCase()) || { acessos: 0 };
+      add(e.user_email, { acessos: (c.acessos || 0) + (e.active !== false ? 1 : 0) }); });
+    return [...map.values()];
+  })();
 
   // ---------- telas ----------
   if (!modoLocal && !session) {
@@ -164,7 +212,7 @@ export default function Admin() {
           <>
             <div className="chips admin-tabs">
               {[['resumo', '📊 Resumo'], ['leads', `👥 Leads (${dados.leads.length})`], ['quiz', `🧭 Quiz (${dados.quiz.length})`],
-                ['pedidos', `🛒 Pedidos (${dados.orders.length})`], ['livros', '📖 Livros']].map(([id, label]) => (
+                ['pedidos', `🛒 Pedidos (${dados.orders.length})`], ['clientes', `🧑 Clientes (${clientes.length})`], ['acessos', `🔑 Acessos (${(dados.entitlements || []).filter(e => e.active !== false).length})`], ['livros', '📖 Livros']].map(([id, label]) => (
                 <button key={id} className={aba === id ? 'chip active' : 'chip'} onClick={() => setAba(id)}>{label}</button>
               ))}
               {!modoLocal && <button className="chip" onClick={() => carregarSupabase(session)}>🔄 Atualizar</button>}
@@ -177,6 +225,8 @@ export default function Admin() {
                 <div className="card stat-card"><strong>{dados.quiz.length}</strong><span>quiz respondidos</span></div>
                 <div className="card stat-card"><strong>{dados.clicksCount}</strong><span>cliques registrados</span></div>
                 <div className="card stat-card"><strong>{fmtBRL(totalVendas)}</strong><span>em pedidos pagos ({dados.orders.length} pedidos)</span></div>
+                <div className="card stat-card"><strong>{clientes.length}</strong><span>clientes</span></div>
+                <div className="card stat-card"><strong>{(dados.entitlements || []).filter(e => e.active !== false).length}</strong><span>acessos ativos à biblioteca</span></div>
               </div>
             )}
 
@@ -214,7 +264,7 @@ export default function Admin() {
                           <td>{o.offer_id}{o.book_id ? ` (vol. ${o.book_id})` : ''}</td>
                           <td>{fmtBRL(o.amount)}</td>
                           <td>
-                            {modoLocal ? o.status : (
+                            {(
                               <select value={o.status} onChange={(e) => mudarStatus(o, e.target.value)}>
                                 {STATUS.map((s) => <option key={s} value={s}>{s}</option>)}
                               </select>
@@ -228,6 +278,19 @@ export default function Admin() {
                   </table>
                 </div>
               </>
+            )}
+
+            {aba === 'clientes' && (
+              <>
+                <button className="btn btn-ghost btn-small" onClick={() => downloadCSV('clientes-appfacil.csv', clientes)}>⬇️ Exportar CSV</button>
+                <Tabela cols={['Nome', 'E-mail', 'WhatsApp', 'Pedidos', 'Pago', 'Acessos ativos']}
+                  linhas={clientes.map((c) => [c.nome || '—', c.email, c.whatsapp || '—', c.pedidos, fmtBRL(c.pago), c.acessos])}
+                  vazio="Nenhum cliente ainda." />
+              </>
+            )}
+
+            {aba === 'acessos' && (
+              <Acessos entitlements={dados.entitlements || []} onLiberar={liberarAcesso} onAlternar={alternarAcesso} dataFmt={dataFmt} />
             )}
 
             {aba === 'livros' && (
@@ -282,5 +345,68 @@ function LinhaLivro({ book, editavel, onSalvar }) {
         </button>)}
       </td>
     </tr>
+  );
+}
+
+
+function Acessos({ entitlements, onLiberar, onAlternar, dataFmt }) {
+  const [email, setEmail] = useState('');
+  const [scope, setScope] = useState('book');
+  const [bookId, setBookId] = useState(1);
+  const [collection, setCollection] = useState(catalogo.collections[0].id);
+  const rotulo = (e) => e.scope === 'catalog' ? 'Catálogo completo (31 livros)'
+    : e.scope === 'collection' ? 'Coleção: ' + (catalogo.collections.find(c => c.id === e.collection)?.nome || e.collection)
+    : 'Livro: ' + (catalogo.books.find(b => b.id === e.book_id)?.title || ('Vol. ' + e.book_id));
+  return (
+    <>
+      <div className="card" style={{ marginBottom: 18 }}>
+        <h3>🔑 Liberar acesso à Minha Biblioteca</h3>
+        <p className="fineprint">Use o mesmo e-mail que o cliente vai usar para entrar. Ele lê dentro do site — nenhum PDF é enviado.</p>
+        <form className="form form-grid" onSubmit={(ev) => { ev.preventDefault(); if (email.includes('@')) onLiberar({ email, scope, book_id: bookId, collection }); }}>
+          <label>E-mail do cliente *
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="cliente@email.com" required />
+          </label>
+          <label>O que liberar
+            <select value={scope} onChange={(e) => setScope(e.target.value)}>
+              <option value="book">Um livro</option>
+              <option value="collection">Uma coleção inteira</option>
+              <option value="catalog">Catálogo completo (31 livros)</option>
+            </select>
+          </label>
+          {scope === 'book' && (
+            <label>Livro
+              <select value={bookId} onChange={(e) => setBookId(e.target.value)}>
+                {catalogo.books.map((b) => <option key={b.id} value={b.id}>Vol. {b.id} — {b.title}</option>)}
+              </select>
+            </label>
+          )}
+          {scope === 'collection' && (
+            <label>Coleção
+              <select value={collection} onChange={(e) => setCollection(e.target.value)}>
+                {catalogo.collections.map((c) => <option key={c.id} value={c.id}>{c.icone} {c.nome}</option>)}
+              </select>
+            </label>
+          )}
+          <button className="btn btn-gold">Liberar acesso</button>
+        </form>
+      </div>
+      <button className="btn btn-ghost btn-small" onClick={() => downloadCSV('acessos-appfacil.csv', entitlements)}>⬇️ Exportar CSV</button>
+      <div className="table-wrap">
+        <table className="table">
+          <thead><tr><th>Cliente</th><th>Acesso</th><th>Status</th><th>Desde</th><th></th></tr></thead>
+          <tbody>
+            {entitlements.map((e) => (
+              <tr key={e.id}>
+                <td>{e.user_email}</td><td>{rotulo(e)}</td>
+                <td>{e.active === false ? '🚫 revogado' : '✅ ativo'}</td>
+                <td>{dataFmt(e.created_at)}</td>
+                <td><button className="btn btn-ghost btn-small" onClick={() => onAlternar(e)}>{e.active === false ? 'Reativar' : 'Revogar'}</button></td>
+              </tr>
+            ))}
+            {entitlements.length === 0 && <tr><td colSpan="5">Nenhum acesso liberado ainda. Libere o primeiro acima 👆</td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }
