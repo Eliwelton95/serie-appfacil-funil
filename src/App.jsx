@@ -96,7 +96,7 @@ function StoreHeader({busca,setBusca,onCategoria,cartCount,onCart,settings,books
     <select aria-label="Categoria" onChange={(e)=>onCategoria&&onCategoria(e.target.value)} defaultValue="todas"><option value="todas">Todos</option>{catalogo.collections.map(c=><option key={c.id} value={c.id}>{c.nome}</option>)}</select>
     <input value={q} onFocus={()=>setSearchFocus(true)} onBlur={()=>setTimeout(()=>setSearchFocus(false),160)} onKeyDown={searchKey}
       onChange={(e)=>{setQ(e.target.value);setActiveSuggestion(-1);setBusca&&setBusca(e.target.value)}}
-      placeholder="Busque por dor ou assunto: vender, lucro, fé..." aria-label="Buscar livros por assunto"
+      placeholder="Busque: vender, lucro, fé..." aria-label="Buscar livros por assunto"
       role="combobox" aria-expanded={showSuggestions} aria-controls="busca-sugestoes" aria-autocomplete="list"
       aria-activedescendant={activeSuggestion>=0?'sugestao-'+suggestions[activeSuggestion]?.id:undefined}/>
     <button aria-label="Buscar">⌕</button>
@@ -461,7 +461,7 @@ function Funil() {
             {fanBooks.map((b, i) => (
               <a key={b.id} href={`/livro/${b.id}`} className="fan-link" aria-label={`Ver ${b.title}`}
                  style={{ '--fan-rotate': `${(i - 3) * 6}deg`, '--fan-y': `${Math.abs(i - 3) * 12}px`, zIndex: 10 - Math.abs(i - 3) }}>
-                <BookCover book={b} className="fan-cover" loading={i<3?'eager':'lazy'} alt={`Capa de ${b.title}`} />
+                <BookCover book={b} className="fan-cover" loading="eager" alt={`Capa de ${b.title}`} />
               </a>
             ))}
           </div>

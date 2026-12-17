@@ -518,7 +518,7 @@ export function mergeBooks(localBooks, dbBooks) {
       pages: db.pages ?? local.pages,
       description: db.description || local.description,
       synopsis: descricaoEditada ? db.description : local.synopsis,
-      price: db.price != null ? Number(db.price) : local.price,
+      price: Number(db.price) > 0 ? Number(db.price) : local.price,
       amazon_url: db.amazon_url ?? local.amazon_url,
       cover: db.cover || local.cover,
       active: db.active !== false,
@@ -552,7 +552,8 @@ export function mergeOffers(localOffers, dbOffers) {
       title: db.title || local.title,
       kind: local.kind, collection: local.collection,
       price: sane ? price : local.price,
-      compare_at: sane && Number(db.compare_at) > price ? Number(db.compare_at) : local.compare_at,
+      // compare_at do banco pode estar velho (coleção cresceu): nunca exibir "de" menor que o catálogo atual.
+      compare_at: sane && Number(db.compare_at) > price ? Math.max(Number(db.compare_at), Number(local.compare_at) || 0) : local.compare_at,
       active: db.active !== false,
     };
   });

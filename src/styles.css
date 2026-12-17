@@ -2275,3 +2275,7 @@ html{scroll-padding-top:190px}section[id]{scroll-margin-top:190px}@media(max-wid
 @media(prefers-reduced-motion:reduce){
   .search-suggestions,.compare-bar{animation:none!important;transition:none!important}
 }
+
+/* Correção 2026-12-17: etiqueta Contracapa dentro da miniatura */
+.book-page .gallery-tabs button{width:84px}
+.gallery-thumb-label{max-width:calc(100% - 6px);overflow:hidden;text-overflow:ellipsis}
