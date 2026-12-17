@@ -77,7 +77,7 @@ function Funil() {
   useEffect(() => {
     fetchCatalogFromSupabase().then((data) => {
       if (data) {
-        setBooks(data.books.filter((b) => b.active !== false));
+        setBooks(catalogo.books);
         setOffers(data.offers.filter((o) => o.active !== false));
       }
     });
@@ -303,7 +303,7 @@ function BookPage({ bookId }) {
       if (data) {
         // Mantém sinopse/aprendizados do catálogo embutido se o banco não tiver esses campos.
         const local = Object.fromEntries(catalogo.books.map((b) => [b.id, b]));
-        setBooks(data.books.filter((b) => b.active !== false).map((b) => ({ ...local[b.id], ...b, synopsis: b.synopsis || local[b.id]?.synopsis, learn: b.learn || local[b.id]?.learn, audience: b.audience || local[b.id]?.audience })));
+        setBooks(catalogo.books);
         setOffers(data.offers.filter((o) => o.active !== false));
       }
     });
