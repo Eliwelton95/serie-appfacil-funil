@@ -211,18 +211,6 @@ export default function App() {
   return <>{page}{showInstall && <InstallBanner />}</>;
 }
 
-function HeroOffer({items}){
- const [idx,setIdx]=useState(0);
- useEffect(()=>{
-   if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
-   const t=setInterval(()=>{if(!document.hidden)setIdx(i=>(i+1)%items.length)},6500);
-   return()=>clearInterval(t);
- },[items.length]);
- const item=items[idx%items.length];
- return <><div className="hero-offer" aria-live="off"><span>{item.label}</span><strong title={item.title}>{item.title}</strong><em>{item.price}</em></div>
- <div className="hero-dots">{items.map((_,i)=><button key={i} className={i===idx?'active':''} onClick={()=>setIdx(i)} aria-label={'Oferta '+(i+1)} aria-current={i===idx?'true':undefined} />)}</div></>;
-}
-
 function Funil() {
   const [books, setBooks] = useState(catalogo.books);
   const [offers, setOffers] = useState(catalogo.offers);
@@ -276,7 +264,7 @@ function Funil() {
     setPedido({ offer, book });
   };
 
-  const fanBooks = [books[0], books[6], books[11], books[17], books[23], books[3], books[28]].filter(Boolean);
+  const fanBooks = [2, 6, 11, 3, 17, 23, 29].map((id) => books.find((b) => b.id === id)).filter(Boolean);
   const bundle = offerById('catalogo-completo');
   const avulso = offerById('avulso');
 
@@ -285,42 +273,44 @@ function Funil() {
       <a className="skip-link" href="#catalogo">Pular para o catálogo</a>
       <StoreHeader settings={settings} busca={busca} setBusca={setBusca} cartCount={cartIds.length} onCart={()=>setCartOpen(true)} onCategoria={(id)=>{setFiltro(id);document.getElementById('catalogo')?.scrollIntoView({behavior:'smooth'})}} />
       {/* ---------- HERO ---------- */}
-      <section className="hero store-hero">
-        <div className="hero-glow" />
-        <p className="badge">AppFácil Livros · especialista em livros</p>
-        <div className="hero-30">31</div>
-        <h1>livros para quem trabalha duro, mas sente que o negócio <span className="gold">não sai do lugar</span></h1>
-        {settings?.hero_texto ? <p className="hero-sub">{settings.hero_texto}</p> : <p className="hero-sub">
-          Você não precisa de mais teoria. Precisa de clareza para vender melhor, controlar o dinheiro,
-          usar a tecnologia a seu favor e parar de apagar incêndio todo dia. São <strong>31 livros práticos em 4 coleções</strong>,
-          escritos em linguagem simples para você ler rápido, escolher um passo e <strong>aplicar hoje</strong> — no seu ritmo, sem promessa milagrosa.
-        </p>}
-        <p className="hero-proof">Catálogo completo por <strong>{fmtBRL(bundle.price)}</strong> <s>de {fmtBRL(bundle.compare_at)}</s> · menos de {fmtBRL(bundle.price / 31)} por livro · acesso digital na sua biblioteca após a confirmação do pagamento.</p>
-        <div className="hero-ctas">
-          <button className="btn btn-gold btn-big" onClick={() => abrirPedido(bundle)}>
-            Quero os 31 livros agora — {fmtBRL(bundle.price)}
-          </button>
-          <button className="btn btn-ghost btn-big" onClick={() => irPara(quizRef)}>Me ajuda a escolher por onde começar →</button>
+      <section className="hero store-hero hero-v2">
+        <div className="hero-glow" aria-hidden="true" />
+        <div className="hero-copy">
+          <p className="badge">📚 Biblioteca completa para o seu negócio</p>
+          <h1>Pare de trabalhar muito e <span className="gold">lucrar pouco.</span></h1>
+          <p className="hero-sub">{settings?.hero_texto || 'Livros práticos para vender mais, organizar o dinheiro e usar a tecnologia a seu favor. Linguagem simples, leitura no celular e um passo para aplicar hoje.'}</p>
+          <ul className="hero-points" aria-label="Assuntos da biblioteca">
+            <li>💰 Vendas e lucro</li>
+            <li>📱 Marketing digital</li>
+            <li>🤖 IA e automação</li>
+            <li>🚀 Crescimento</li>
+          </ul>
+          <div className="hero-price" aria-label="Preço do catálogo completo">
+            <span>Catálogo completo</span>
+            <strong>{fmtBRL(bundle.price)}</strong>
+            {bundle.compare_at ? <s>de {fmtBRL(bundle.compare_at)}</s> : null}
+            <em>menos de {fmtBRL(bundle.price / 31)} por livro</em>
+          </div>
+          <div className="hero-ctas">
+            <button className="btn btn-gold btn-big" onClick={() => abrirPedido(bundle)}>
+              Quero acesso completo — {fmtBRL(bundle.price)}
+            </button>
+            <button className="btn btn-ghost btn-big" onClick={() => irPara(quizRef)}>Qual livro é para mim? →</button>
+          </div>
+          <p className="hero-trust">Pix ou cartão em até 12x · acesso na sua biblioteca após a confirmação · leitura protegida, sem baixar PDF.</p>
         </div>
-        <p className="hero-trust">Pix ou cartão em até 12x pela InfinitePay · leitura protegida no app, sem baixar PDF · comece pelo livro que resolve a sua dor de hoje.</p>
-        <div className="hero-stats">
-          <div><strong>31</strong><span>livros</span></div>
-          <div><strong>4</strong><span>coleções</span></div>
-          <div><strong>{fmtBRL(avulso.price)}</strong><span>livro avulso</span></div>
-          <div><strong>{fmtBRL(bundle.price)}</strong><span>catálogo todo</span></div>
-        </div>
-        <HeroOffer items={[
-          {label:'OFERTA EM DESTAQUE',title:bundle.title,price:fmtBRL(bundle.price)+' · de '+fmtBRL(bundle.compare_at)},
-          ...catalogo.collections.slice(0,3).map((c,i)=>({label:['COLEÇÃO DE VENDAS','GESTÃO E LUCRO','TECNOLOGIA E IA'][i],title:c.nome,price:fmtBRL(offerById('colecao-'+c.id)?.price||0)})),
-        ]} />
-        <div className="fan" aria-hidden="true">
-          {fanBooks.map((b, i) => (
-            <img draggable={false} {...COVER_SIZE} loading="eager" decoding="async" key={b.id} src={coverSrc(b)} alt="" className="fan-cover"
-                 style={{ '--fan-rotate': `${(i - 3) * 7}deg`, '--fan-y': `${Math.abs(i - 3) * 10}px`, '--fan-delay': `${-i * 0.7}s`, zIndex: 10 - Math.abs(i - 3) }} onError={coverFallback} />
-          ))}
+        <div className="hero-visual">
+          <div className="fan" aria-label="Capas de livros em destaque">
+            {fanBooks.map((b, i) => (
+              <a key={b.id} href={`/livro/${b.id}`} className="fan-link" aria-label={`Ver ${b.title}`}
+                 style={{ '--fan-rotate': `${(i - 3) * 6}deg`, '--fan-y': `${Math.abs(i - 3) * 12}px`, zIndex: 10 - Math.abs(i - 3) }}>
+                <img draggable={false} {...COVER_SIZE} loading="eager" decoding="async" src={coverSrc(b)} alt={`Capa de ${b.title}`} className="fan-cover" onError={coverFallback} />
+              </a>
+            ))}
+          </div>
+          <p className="hero-visual-caption">Toque numa capa para conhecer o livro · prévia gratuita antes de comprar</p>
         </div>
       </section>
-
 {catalogo.collections.map(c=><Shelf key={c.id} titulo={c.nome} sub={c.desc} books={livrosDaColecao(c.id)} onBuy={(b)=>abrirPedido({...avulso,price:Number(b.price)},b)} onCartAdd={(b)=>{addToCart(b.id);mostrarAviso('🛒 '+b.title+' entrou no carrinho')}} />)}
       {/* ---------- COLEÇÕES ---------- */}
       <section className="section">
