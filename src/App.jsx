@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import catalogo from './catalogo.json';
 import Admin from './Admin.jsx';
 import { Biblioteca, Leitor } from './Library.jsx';
-import { fmtBRL, uuid, insertRow, track, fetchCatalogFromSupabase, supabaseConfigured, coverSrc, coverFallback, PIX_KEY, pixPayload, paymentLinkFor, getCustomerSession, fetchMyEmail, fetchMyEntitlements, entitledBookIds } from './lib.js';
+import { fmtBRL, uuid, insertRow, track, fetchCatalogFromSupabase, supabaseConfigured, coverSrc, coverFallback, getCustomerSession, fetchMyEmail, fetchMyEntitlements, entitledBookIds } from './lib.js';
 
 const WHATSAPP = catalogo.whatsapp; // 5581982680294 (número comercial AppFácil)
 const waLink = (text) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
@@ -53,6 +53,7 @@ export default function App() {
   const path = window.location.pathname;
   if (path === '/admin' || window.location.hash === '#/admin') return <Admin />;
   if (path === '/minha-biblioteca') return <Biblioteca />;
+  if (path === '/pagamento-concluido') return <PagamentoConcluido />;
   const ler = path.match(/^\/ler\/(\d+)\/?$/);
   if (ler) return <Leitor bookId={ler[1]} />;
   const livro = path.match(/^\/livro\/(\d+)\/?$/);
@@ -255,7 +256,7 @@ function Funil() {
           </div>
           <button className="btn btn-ghost" onClick={() => irPara(catalogoRef)}>Escolher meu livro</button>
         </div>
-        <p className="fineprint">Pagamento por Pix, cartão ou WhatsApp e leitura liberada aqui no site, na sua Minha Biblioteca — sem baixar arquivo. Preços em reais.</p>
+        <p className="fineprint">Pagamento pela InfinitePay (Pix ou cartão em até 12x) e leitura liberada aqui no site, na sua Minha Biblioteca — sem baixar arquivo. Preços em reais.</p>
       </section>
 
       {/* ---------- QUIZ ---------- */}
@@ -274,7 +275,7 @@ function Funil() {
       <footer className="footer">
         <img className="footer-logo" src="/logo-appfacil.png" alt="Série AppFácil" /><p><strong>Negócios Digitais na Prática</strong></p>
         <p>Autor: {catalogo.autor} · WhatsApp comercial: {catalogo.whatsapp_display}</p>
-        <p className="fineprint">Livros digitais com leitura na Minha Biblioteca. Pagamento pelo Mercado Pago (Pix/cartão) ou combinado pelo WhatsApp. <a href="/admin">Área do autor</a></p>
+        <p className="fineprint">Livros digitais com leitura na Minha Biblioteca. Pagamento pela InfinitePay (Pix ou cartão em até 12x) ou combinado pelo WhatsApp. <a href="/admin">Área do autor</a></p>
       </footer>
 
       <a className="whats-float" href={waLink('Olá! Vim pelo site da Série AppFácil e quero saber mais sobre os livros.')}
@@ -365,7 +366,7 @@ function BookPage({ bookId }) {
           <p className="book-synopsis-lead">{book.description}</p>
           <div className="book-buy-box">
             <div><span className="book-price-label">Livro avulso</span><strong className="price-big">{fmtBRL(book.price)}</strong>
-            <span className="book-pay-note">Pix ou cartão pelo Mercado Pago</span></div>
+            <span className="book-pay-note">Pix ou cartão em até 12x pela InfinitePay</span></div>
             {liberado ? (
               <a className="btn btn-gold btn-big" href={`/ler/${book.id}`}>📖 Ler agora na biblioteca</a>
             ) : (
@@ -428,7 +429,7 @@ function BookPage({ bookId }) {
       <footer className="footer">
         <img className="footer-logo" src="/logo-appfacil.png" alt="Série AppFácil" />
         <p><strong>Negócios Digitais na Prática</strong> · Autor: {catalogo.autor}</p>
-        <p className="fineprint">Pagamento pelo Mercado Pago (Pix/cartão) e leitura na Minha Biblioteca.</p>
+        <p className="fineprint">Pagamento pela InfinitePay (Pix ou cartão em até 12x) e leitura na Minha Biblioteca.</p>
       </footer>
       <a className="whats-float" href={waLink(`Olá! Quero o livro "${book.title}" (Vol. ${book.id}).`)} target="_blank" rel="noreferrer" aria-label="Falar no WhatsApp">💬</a>
       {aviso && <div className="toast">{aviso}</div>}
@@ -437,103 +438,88 @@ function BookPage({ bookId }) {
   );
 }
 
-// ---------------- Checkout: Pix, cartão (link) ou WhatsApp ----------------
+// ---------------- Checkout InfinitePay: Pix ou cartão em até 12x ----------------
 function OrderModal({ pedido, onClose, mostrarAviso }) {
   const { offer, book } = pedido;
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
   const [whats, setWhats] = useState('');
-  const [metodo, setMetodo] = useState(PIX_KEY ? 'pix' : 'whatsapp');
   const [enviando, setEnviando] = useState(false);
-  const [feito, setFeito] = useState(null);
-  const [copiado, setCopiado] = useState(false);
+  const [erro, setErro] = useState('');
   const titulo = book ? `"${book.title}" (Vol. ${book.id})` : offer.title;
-  const linkCartao = paymentLinkFor(offer);
-  const pix = feito ? pixPayload(offer.price, 'PED' + feito.codigo) : '';
 
   const enviar = async (e) => {
     e.preventDefault();
     if (nome.trim().length < 2) return mostrarAviso('Escreva seu nome para continuar 🙂');
     if (!email.includes('@')) return mostrarAviso('Informe o e-mail que vai receber o acesso à Minha Biblioteca 🙂');
-    setEnviando(true);
-    const id = uuid();
-    const onde = await insertRow('orders', {
-      id, customer_name: nome.trim(), email: email.trim().toLowerCase(),
-      whatsapp: whats.trim() || null, offer_id: offer.id, book_id: book?.id ?? null,
-      amount: Number(offer.price), status: 'novo',
-      notes: `${book ? 'Livro: ' + book.title + ' · ' : ''}Pagamento: ${metodo}`,
-    });
-    track('order_created', { offer_id: offer.id, book_id: book?.id ?? null, collection: offer.collection, source: metodo });
-    setEnviando(false);
-    setFeito({ codigo: id.slice(0, 8).toUpperCase(), onde });
+    setEnviando(true); setErro('');
+    try {
+      const res = await fetch('/api/infinitepay/create', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ offer_id: offer.id, book_id: book?.id ?? null, name: nome.trim(), email: email.trim(), whatsapp: whats.trim() || null }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.url) throw new Error(data.error || 'Não foi possível abrir o pagamento agora.');
+      track('order_created', { offer_id: offer.id, book_id: book?.id ?? null, collection: offer.collection, source: 'infinitepay' });
+      window.location.href = data.url; // checkout InfinitePay: Pix ou cartão em até 12x
+    } catch (err) {
+      setEnviando(false);
+      setErro(err.message || 'Não foi possível abrir o pagamento agora. Chame no WhatsApp que a gente conclui com você.');
+    }
   };
-  const copiarPix = async () => {
-    try { await navigator.clipboard.writeText(pix); setCopiado(true); mostrarAviso('✅ Pix copia e cola copiado!'); }
-    catch { mostrarAviso('Selecione o código Pix e copie manualmente 🙂'); }
-  };
-  const mensagemWhats = feito
-    ? `Olá! Sou ${nome.trim()}. Quero ${titulo} por ${fmtBRL(offer.price)}. Pedido ${feito.codigo}, e-mail de acesso: ${email.trim()}. ${metodo === 'pix' ? 'Vou pagar no Pix e envio o comprovante.' : 'Como faço o pagamento?'}`
-    : '';
+  const mensagemWhats = `Olá! Sou ${nome.trim() || '...'}. Quero ${titulo} por ${fmtBRL(offer.price)}. Meu e-mail de acesso: ${email.trim() || '...'}. Pode me ajudar a concluir o pagamento?`;
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal checkout" role="dialog" aria-modal="true" aria-label="Checkout" onClick={(e) => e.stopPropagation()}>
         <button className="modal-close" onClick={onClose} aria-label="Fechar">✕</button>
-        {!feito ? (
-          <>
-            <p className="badge">Checkout seguro</p>
-            <h3>{titulo}</h3>
-            <p className="checkout-total"><span>Total</span><strong>{fmtBRL(offer.price)}</strong></p>
-            <p className="section-sub">Leitura liberada na Minha Biblioteca após a confirmação do pagamento — sem baixar arquivo.</p>
-            <div className="pay-methods" role="radiogroup" aria-label="Forma de pagamento">
-              <button type="button" className={metodo === 'pix' ? 'pay-method active' : 'pay-method'} onClick={() => setMetodo('pix')}>
-                <strong>⚡ Pix</strong><span>{PIX_KEY ? 'Copia e cola na hora' : 'Receber pelo WhatsApp'}</span>
-              </button>
-              <button type="button" className={metodo === 'cartao' ? 'pay-method active' : 'pay-method'} onClick={() => setMetodo('cartao')}>
-                <strong>💳 Cartão</strong><span>{linkCartao ? 'Pagar no provedor' : 'Link a configurar'}</span>
-              </button>
-              <button type="button" className={metodo === 'whatsapp' ? 'pay-method active' : 'pay-method'} onClick={() => setMetodo('whatsapp')}>
-                <strong>💬 WhatsApp</strong><span>Falar com a gente</span>
-              </button>
-            </div>
-            <form onSubmit={enviar} className="form">
-              <label>Seu nome *<input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Maria Silva" required autoComplete="name" /></label>
-              <label>E-mail de acesso *<input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" type="email" required autoComplete="email" /></label>
-              <label>Seu WhatsApp<input value={whats} onChange={(e) => setWhats(e.target.value)} placeholder="(81) 99999-9999" inputMode="tel" autoComplete="tel" /></label>
-              <button className="btn btn-gold btn-big" disabled={enviando}>
-                {enviando ? 'Registrando pedido...' : metodo === 'pix' ? 'Gerar Pix e registrar pedido' : metodo === 'cartao' ? 'Registrar e ir para o cartão' : 'Registrar pedido'}
-              </button>
-              <p className="fineprint">🔒 Não pedimos número de cartão aqui. Cartão e Pix são pagos com segurança pelo Mercado Pago.</p>
-            </form>
-          </>
-        ) : (
-          <div className="success">
-            <div className="success-icon">🎉</div>
-            <h3>Pedido {feito.codigo} registrado!</h3>
-            <p>{titulo} — <strong>{fmtBRL(offer.price)}</strong></p>
-            {metodo === 'pix' && pix && (
-              <div className="pix-box">
-                <strong>⚡ Pague com Pix copia e cola</strong>
-                <textarea readOnly value={pix} rows={4} aria-label="Código Pix copia e cola" onFocus={(e) => e.target.select()} />
-                <button className="btn btn-gold btn-big" onClick={copiarPix}>{copiado ? '✅ Pix copiado!' : 'Copiar código Pix'}</button>
-                <p className="fineprint">Depois de pagar, envie o comprovante no WhatsApp para liberarmos seu acesso em {email.trim()}.</p>
-              </div>
-            )}
-            {metodo === 'pix' && !pix && <p>Toque abaixo para receber a chave Pix no WhatsApp e enviar o comprovante.</p>}
-            {metodo === 'cartao' && (linkCartao
-              ? <a className="btn btn-gold btn-big" href={linkCartao} target="_blank" rel="noreferrer" onClick={() => track('payment_link_click', { offer_id: offer.id, source: 'cartao' })}>💳 Pagar com cartão agora</a>
-              : <p>O link de cartão ainda será configurado. Finalize pelo WhatsApp que a gente te atende agora.</p>)}
-            <a className="btn btn-whats btn-big" href={waLink(mensagemWhats)} target="_blank" rel="noreferrer"
-               onClick={() => track('whatsapp_click', { offer_id: offer.id, source: 'pedido' })}>
-              💬 Enviar comprovante / confirmar no WhatsApp
-            </a>
-            {feito.onde === 'local' && <p className="fineprint">Obs.: pedido salvo neste aparelho; a confirmação vale pelo WhatsApp.</p>}
-            <a className="btn btn-ghost" href="/minha-biblioteca">Ir para Minha Biblioteca</a>
-            <button className="btn btn-ghost" onClick={onClose}>Continuar vendo os livros</button>
-          </div>
-        )}
+        <p className="badge">Checkout seguro · InfinitePay</p>
+        <h3>{titulo}</h3>
+        <p className="checkout-total"><span>Total</span><strong>{fmtBRL(offer.price)}</strong></p>
+        <p className="section-sub">Pague com <strong>Pix</strong> ou <strong>cartão em até 12x</strong> na InfinitePay. Leitura liberada na Minha Biblioteca após a confirmação do pagamento — sem baixar arquivo.</p>
+        <form onSubmit={enviar} className="form">
+          <label>Seu nome *<input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Maria Silva" required autoComplete="name" /></label>
+          <label>E-mail de acesso *<input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" type="email" required autoComplete="email" /></label>
+          <label>Seu WhatsApp<input value={whats} onChange={(e) => setWhats(e.target.value)} placeholder="(81) 99999-9999" inputMode="tel" autoComplete="tel" /></label>
+          {erro && <p className="fineprint" role="alert">⚠️ {erro}</p>}
+          <button className="btn btn-gold btn-big" disabled={enviando}>
+            {enviando ? 'Abrindo pagamento...' : `💳 Pagar com InfinitePay — ${fmtBRL(offer.price)}`}
+          </button>
+          <a className="btn btn-whats btn-big" href={waLink(mensagemWhats)} target="_blank" rel="noreferrer"
+             onClick={() => track('whatsapp_click', { offer_id: offer.id, source: 'checkout-infinitepay' })}>
+            💬 Prefiro concluir pelo WhatsApp
+          </a>
+          <p className="fineprint">🔒 Não pedimos número de cartão aqui. O pagamento é feito com segurança na página da InfinitePay.</p>
+        </form>
       </div>
     </div>
+  );
+}
+
+// ---------------- Retorno do pagamento (/pagamento-concluido) ----------------
+function PagamentoConcluido() {
+  const [estado, setEstado] = useState('verificando'); // verificando | pago | pendente
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const payload = { order_nsu: q.get('order_nsu') || '', transaction_nsu: q.get('transaction_nsu') || undefined, slug: q.get('slug') || undefined };
+    fetch('/api/infinitepay/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+      .then((r) => r.json()).then((d) => setEstado(d.paid ? 'pago' : 'pendente'))
+      .catch(() => setEstado('pendente'));
+  }, []);
+  return (
+    <div className="page"><section className="section"><div className="quiz-box">
+      <img className="footer-logo" src="/logo-appfacil.png" alt="Série AppFácil" />
+      {estado === 'verificando' && <><h2>Confirmando seu pagamento...</h2><p className="section-sub">Só um instante, estamos conferindo com a InfinitePay.</p></>}
+      {estado === 'pago' && <><div className="success-icon">🎉</div><h2>Pagamento confirmado!</h2>
+        <p className="section-sub">Obrigado! Seu acesso será liberado na Minha Biblioteca no e-mail informado na compra. Se ainda não aparecer, chame no WhatsApp com o comprovante.</p></>}
+      {estado === 'pendente' && <><h2>Pagamento ainda não confirmado</h2>
+        <p className="section-sub">Se você acabou de pagar, aguarde alguns instantes e recarregue esta página. Se pagou e continua assim, envie o comprovante no WhatsApp que liberamos seu acesso.</p></>}
+      <div className="quiz-actions">
+        <a className="btn btn-gold btn-big" href="/minha-biblioteca">📚 Ir para Minha Biblioteca</a>
+        <a className="btn btn-whats btn-big" href={waLink('Olá! Acabei de pagar pela InfinitePay e quero confirmar a liberação do meu acesso à Série AppFácil.')} target="_blank" rel="noreferrer">💬 Confirmar no WhatsApp</a>
+        <a className="btn btn-ghost" href="/">← Voltar ao catálogo</a>
+      </div>
+    </div></section></div>
   );
 }
 
