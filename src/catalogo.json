@@ -419,6 +419,19 @@
       "amazon_url": "",
       "active": true,
       "cover": "capas/30-escalar-negocio.jpg"
+    },
+    {
+      "id": 31,
+      "slug": "github-vercel",
+      "title": "GitHub e Vercel na Prática: do Repositório ao Site no Ar",
+      "collection": "tecnologia",
+      "collection_name": "Tecnologia e Inteligência Artificial",
+      "pages": 52,
+      "description": "O processo real: criar o repositório, subir os arquivos, conectar a Vercel, fazer o deploy e atualizar o site a cada commit.",
+      "price": 29.9,
+      "amazon_url": "",
+      "active": true,
+      "cover": "capas/31-github-vercel.jpg"
     }
   ],
   "offers": [
@@ -451,7 +464,7 @@
     },
     {
       "id": "colecao-tecnologia",
-      "title": "Coleção Tecnologia e Inteligência Artificial (6 livros)",
+      "title": "Coleção Tecnologia e Inteligência Artificial (7 livros)",
       "kind": "collection",
       "collection": "tecnologia",
       "price": 119.9,
@@ -469,7 +482,7 @@
     },
     {
       "id": "catalogo-completo",
-      "title": "Catálogo completo — 30 livros",
+      "title": "Catálogo completo — 31 livros",
       "kind": "bundle",
       "collection": null,
       "price": 497.0,

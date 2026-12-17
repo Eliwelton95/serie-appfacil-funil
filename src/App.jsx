@@ -131,7 +131,7 @@ function Funil() {
       <section className="hero">
         <div className="hero-glow" />
         <p className="badge">Negócios Digitais na Prática</p>
-        <div className="hero-30">30</div>
+        <div className="hero-30">31</div>
         <h1>livros práticos para o seu negócio <span className="gold">vender mais, lucrar mais</span> e crescer</h1>
         <p className="hero-sub">
           Quatro coleções diretas ao ponto — vendas, gestão, tecnologia e crescimento —
@@ -144,7 +144,7 @@ function Funil() {
           <button className="btn btn-ghost btn-big" onClick={() => irPara(quizRef)}>Não sei por onde começar →</button>
         </div>
         <div className="hero-stats">
-          <div><strong>30</strong><span>livros</span></div>
+          <div><strong>31</strong><span>livros</span></div>
           <div><strong>4</strong><span>coleções</span></div>
           <div><strong>{fmtBRL(avulso.price)}</strong><span>livro avulso</span></div>
           <div><strong>{fmtBRL(bundle.price)}</strong><span>catálogo todo</span></div>
@@ -188,7 +188,7 @@ function Funil() {
           <input className="search" type="search" placeholder="🔎 Buscar: WhatsApp, lucro, Instagram, IA..."
                  value={busca} onChange={(e) => setBusca(e.target.value)} />
           <div className="chips">
-            <button className={filtro === 'todas' ? 'chip active' : 'chip'} onClick={() => setFiltro('todas')}>Todas (30)</button>
+            <button className={filtro === 'todas' ? 'chip active' : 'chip'} onClick={() => setFiltro('todas')}>Todas (31)</button>
             {catalogo.collections.map((c) => (
               <button key={c.id} className={filtro === c.id ? 'chip active' : 'chip'} onClick={() => setFiltro(c.id)}>
                 {c.icone} {c.nome} ({livrosDaColecao(c.id).length})
@@ -219,13 +219,13 @@ function Funil() {
 
         <div className="bundle-card">
           <div className="bundle-badge">MAIS VANTAJOSO</div>
-          <h3>🏆 Catálogo completo — os 30 livros</h3>
+          <h3>🏆 Catálogo completo — os 31 livros</h3>
           <p>Todas as 4 coleções: vendas, gestão, tecnologia e crescimento. A biblioteca completa do pequeno negócio.</p>
           <p className="price-line">
             <s>{fmtBRL(bundle.compare_at)}</s> <strong className="price-big">{fmtBRL(bundle.price)}</strong>
           </p>
-          <p className="economia">Você economiza {fmtBRL(bundle.compare_at - bundle.price)} — sai por {fmtBRL(bundle.price / 30)} por livro.</p>
-          <button className="btn btn-gold btn-big" onClick={() => abrirPedido(bundle)}>Quero os 30 livros</button>
+          <p className="economia">Você economiza {fmtBRL(bundle.compare_at - bundle.price)} — sai por {fmtBRL(bundle.price / 31)} por livro.</p>
+          <button className="btn btn-gold btn-big" onClick={() => abrirPedido(bundle)}>Quero os 31 livros</button>
         </div>
 
         <div className="grid grid-4">
