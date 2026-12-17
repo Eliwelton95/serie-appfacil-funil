@@ -2,11 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import catalogo from './catalogo.json';
 import {
   supabaseConfigured, sendMagicLink, getCustomerSession, saveCustomerSession, clearCustomerSession,
-  fetchMyEmail, fetchMyEntitlements, fetchChapters, saveProgress, localProgress, fetchMyProgress, entitledBookIds, track,
+  fetchMyEmail, fetchMyEntitlements, fetchChapters, saveProgress, localProgress, fetchMyProgress, entitledBookIds, track, coverSrc, coverFallback,
 } from './lib.js';
 
 const waLink = (t) => `https://wa.me/${catalogo.whatsapp}?text=${encodeURIComponent(t)}`;
-const coverSrc = (b) => '/' + String(b.cover || '').replace(/^\//, '');
 
 // Capítulos de demonstração gerados dos metadados (conteúdo completo vem do banco, por capítulos)
 export function demoChapters(book) {
@@ -75,7 +74,7 @@ export function Biblioteca() {
   return (
     <div className="page">
       <header className="topbar">
-        <a href="/"><img src="/logo-appfacil.jpg" alt="Série AppFácil" style={{ height: 44, borderRadius: 8, display: 'block' }} /></a>
+        <a className="brand" href="/"><img src="/logo-appfacil.jpg" alt="Série AppFácil" /></a>
         <nav><a className="btn btn-ghost btn-small" href="/">Ver catálogo</a>
           {logado && <button className="btn btn-ghost btn-small" onClick={sair}>Sair</button>}</nav>
       </header>
@@ -109,7 +108,7 @@ export function Biblioteca() {
               <div className="grid grid-books">
                 {meus.map((b) => (
                   <article key={b.id} className="card book-card">
-                    <img src={coverSrc(b)} alt={`Capa de ${b.title}`} loading="lazy" />
+                    <img src={coverSrc(b)} alt={`Capa de ${b.title}`} loading="lazy"  onError={coverFallback} />
                     <div className="book-info">
                       <span className="book-collection">{b.collection_name}</span>
                       <h3>{b.title}</h3>
@@ -184,7 +183,7 @@ export function Leitor({ bookId }) {
         <div className="watermark" aria-hidden="true">{Array.from({ length: 12 }).map((_, i) => <span key={i}>{email}</span>)}</div>
         <p className="badge">{book.collection_name}</p>
         <h2>{cap.title}</h2>
-        {idx === 0 && <img className="reader-cover" src={coverSrc(book)} alt={`Capa de ${book.title}`} />}
+        {idx === 0 && <img className="reader-cover" src={coverSrc(book)} alt={`Capa de ${book.title}`}  onError={coverFallback} />}
         {String(cap.body).split('\n').filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}
         <p className="fineprint">Leitura pessoal de {email}. Este conteúdo é protegido e não deve ser copiado ou compartilhado.</p>
       </article>
