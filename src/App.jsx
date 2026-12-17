@@ -115,7 +115,7 @@ function Funil() {
   return (
     <div className="page">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="Série AppFácil — início"><img src="/logo-appfacil.jpg" alt="Série AppFácil" /></a>
+        <a className="brand" href="/" aria-label="Série AppFácil — início"><img src="/logo-appfacil.png" alt="Série AppFácil" /></a>
         <nav>
           <button onClick={() => irPara(catalogoRef)}>Livros</button>
           <button onClick={() => irPara(ofertasRef)}>Ofertas</button>
@@ -272,7 +272,7 @@ function Funil() {
       </section>
 
       <footer className="footer">
-        <img className="footer-logo" src="/logo-appfacil.jpg" alt="Série AppFácil" /><p><strong>Negócios Digitais na Prática</strong></p>
+        <img className="footer-logo" src="/logo-appfacil.png" alt="Série AppFácil" /><p><strong>Negócios Digitais na Prática</strong></p>
         <p>Autor: {catalogo.autor} · WhatsApp comercial: {catalogo.whatsapp_display}</p>
         <p className="fineprint">Livros digitais com leitura na Minha Biblioteca. Pagamento pelo Mercado Pago (Pix/cartão) ou combinado pelo WhatsApp. <a href="/admin">Área do autor</a></p>
       </footer>
@@ -344,7 +344,7 @@ function BookPage({ bookId }) {
   return (
     <div className="page book-page">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="Série AppFácil — início"><img src="/logo-appfacil.jpg" alt="Série AppFácil" /></a>
+        <a className="brand" href="/" aria-label="Série AppFácil — início"><img src="/logo-appfacil.png" alt="Série AppFácil" /></a>
         <nav>
           <a className="btn btn-ghost btn-small" href="/">← Catálogo</a>
           <a className="btn btn-ghost btn-small" href="/minha-biblioteca">📚 Minha Biblioteca</a>
@@ -426,7 +426,7 @@ function BookPage({ bookId }) {
 
       <p style={{ textAlign: 'center', marginTop: 34 }}><a className="btn btn-ghost" href="/">← Voltar ao catálogo completo</a></p>
       <footer className="footer">
-        <img className="footer-logo" src="/logo-appfacil.jpg" alt="Série AppFácil" />
+        <img className="footer-logo" src="/logo-appfacil.png" alt="Série AppFácil" />
         <p><strong>Negócios Digitais na Prática</strong> · Autor: {catalogo.autor}</p>
         <p className="fineprint">Pagamento pelo Mercado Pago (Pix/cartão) e leitura na Minha Biblioteca.</p>
       </footer>
