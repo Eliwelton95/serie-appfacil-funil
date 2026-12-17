@@ -105,6 +105,22 @@ const categoriaPedido = (order, entitlements, offers, books, agora = Date.now())
   return Number.isFinite(criado) && agora - criado > 24 * 60 * 60 * 1000 ? 'abandonado' : 'recente';
 };
 
+const origemAcesso = (source) => {
+  const origem = String(source || '').toLowerCase();
+  if (origem.includes('automatico') || origem.includes('automático') || origem.includes('infinitepay')) {
+    return '🤖 Automática (InfinitePay)';
+  }
+  if (origem === 'pedido' || origem.includes('manual')) return '✋ Manual (pedido)';
+  if (origem === 'admin' || !origem) return '✋ Manual (admin)';
+  return `✋ Manual (${source})`;
+};
+const revisaoManualPedido = (order) => {
+  const notas = String(order.notes || '');
+  if (notas.includes('[REVISÃO MANUAL: valor_divergente]')) return 'valor divergente';
+  if (notas.includes('[REVISÃO MANUAL:')) return 'conferir liberação';
+  return null;
+};
+
 export default function Admin() {
   const [session, setSession] = useState(() => getAdminSession());
   const [email, setEmail] = useState('');
@@ -314,7 +330,7 @@ export default function Admin() {
         await adminPatch('orders', order.id, { status, updated_at: new Date().toISOString() }, session.access_token);
         setDados((d) => ({ ...d, orders: d.orders.map((o) => (o.id === order.id ? { ...o, status } : o)) }));
       }
-      dizer(status === 'pago' ? '✅ Pedido marcado como pago. Agora toque em “Liberar acesso”.' : '✅ Status atualizado.');
+      dizer(status === 'pago' ? '✅ Pedido marcado como pago. Se o acesso ainda não foi liberado automaticamente, toque em “Liberar acesso manualmente”.' : '✅ Status atualizado.');
       return true;
     } catch { dizer('⚠️ Não consegui salvar. Tente de novo.'); return false; }
   };
@@ -324,7 +340,7 @@ export default function Admin() {
       id: uuid(), user_email: em.trim().toLowerCase(), scope,
       book_id: scope === 'book' ? Number(book_id) : null,
       collection: scope === 'collection' ? collection : null,
-      active: true, source: order_id ? 'pedido' : 'admin', order_id: order_id || null,
+      active: true, source: order_id ? 'manual-pedido' : 'admin', order_id: order_id || null,
     };
     try {
       const salvo = modoLocal ? row : await adminInsert('entitlements', row, session.access_token);
@@ -1562,8 +1578,21 @@ function Pedidos({ orders, offers = [], books = [], entitlements = [], visaoInic
   );
   const entrega = (order) => {
     if (order.status !== 'pago') return <span className="fineprint">marque como pago</span>;
+    const revisao = revisaoManualPedido(order);
     if (categorias.get(order.id) === 'pago_sem_acesso') {
-      return <button className="btn btn-gold btn-small" onClick={() => liberarDoPedido(order)}>🔑 Liberar acesso</button>;
+      return (
+        <span className="admin-delivery-actions">
+          {revisao && <span className="status-pill st-aguardando_pagamento">⚠️ Revisão manual: {revisao}</span>}
+          <button className="btn btn-gold btn-small" onClick={() => liberarDoPedido(order)}>🔑 Liberar acesso manualmente</button>
+        </span>
+      );
+    }
+    const acessosDoPedido = entitlements.filter((e) => e.active !== false && e.order_id === order.id);
+    if (acessosDoPedido.some((e) => origemAcesso(e.source).startsWith('🤖'))) {
+      return <span className="status-pill st-pago">🤖 Acesso liberado automaticamente</span>;
+    }
+    if (acessosDoPedido.length) {
+      return <span className="status-pill st-pago">✋ Acesso liberado manualmente</span>;
     }
     return <span className="status-pill st-pago">✅ Acesso liberado</span>;
   };
@@ -1685,7 +1714,7 @@ function Pedidos({ orders, offers = [], books = [], entitlements = [], visaoInic
             <h3 id="confirmar-status-titulo">{pendente.status === 'pago' ? '✅ Marcar pedido como pago?' : '🚫 Cancelar este pedido?'}</h3>
             <p><strong>{pendente.order.customer_name || pendente.order.email || 'Cliente'}</strong> · {ofertaTitulo(pendente.order)} · {fmtBRL(pendente.order.amount)}</p>
             <p>{pendente.status === 'pago'
-              ? 'Confira se o pagamento caiu de verdade. Depois você ainda toca em “Liberar acesso”.'
+              ? 'Confira se o pagamento caiu de verdade. Pagamento confirmado pela InfinitePay libera automaticamente; aqui é o caminho manual de reserva.'
               : 'O pedido sai da fila de ação. Nenhum acesso é liberado com esse cancelamento.'}</p>
             <div className="admin-confirm-actions">
               <button type="button" className="btn btn-ghost" disabled={salvandoStatus} onClick={() => setPendente(null)}>Voltar</button>
@@ -1796,7 +1825,7 @@ function ClientesAcessos({ clientes, books, entitlements, onLiberar, onAlternar 
               <tr key={e.id}>
                 <td>{e.user_email}</td><td>{rotulo(e)}</td>
                 <td>{e.active === false ? '🚫 revogado' : '✅ ativo'}</td>
-                <td>{e.source || 'admin'}</td><td>{dataFmt(e.created_at)}</td>
+                <td>{origemAcesso(e.source)}</td><td>{dataFmt(e.created_at)}</td>
                 <td><button className="btn btn-ghost btn-small" onClick={() => onAlternar(e)}>
                   {e.active === false ? 'Reativar' : 'Revogar'}</button></td>
               </tr>

@@ -1250,3 +1250,7 @@ img{
   .admin-queue-grid{grid-template-columns:minmax(0,1fr)}
   .admin-book-cover{width:52px;height:80px}
 }
+
+/* Fase 4: entrega automática/manual e revisão no admin */
+.admin-delivery-actions{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
+.admin-delivery-actions .status-pill{white-space:normal;line-height:1.25}
