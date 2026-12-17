@@ -1,0 +1,144 @@
+============================================================
+SÉRIE APPFÁCIL — FUNIL DE VENDAS PRONTO PARA A VERCEL
+============================================================
+
+Este pacote JÁ TEM O SITE PRONTO (código de verdade, não só prompts).
+É só subir e ele funciona. Siga os passos na ordem, sem pressa.
+
+O QUE TEM AQUI
+- O site completo: página de vendas dos 30 livros, catálogo com busca,
+  ofertas, quiz de recomendação, formulário de cadastro (leads),
+  pedidos com confirmação no WhatsApp e painel do autor em /admin.
+- pasta "capas" dentro de "public": as 30 capas dos livros.
+- pasta "supabase": os arquivos para criar o banco de dados (schema.sql
+  e seed.sql).
+
+IMPORTANTE: o site funciona IMEDIATAMENTE, mesmo sem banco de dados.
+Nesse "modo local", cadastros e pedidos ficam salvos no navegador de
+quem visita (e o painel /admin mostra esses dados só para leitura).
+Para guardar tudo de verdade (leads, pedidos, quiz, cliques) e usar o
+painel completo, conecte o Supabase seguindo os passos 3 a 6.
+
+
+------------------------------------------------------------
+PASSO 1 — SUBIR O CÓDIGO PARA O GITHUB
+------------------------------------------------------------
+1. Entre em github.com com sua conta.
+2. Clique em "New repository" (novo repositório).
+   Nome sugerido: serie-appfacil-funil
+   Pode deixar público ou privado. NÃO marque "Add a README".
+3. Na página do repositório novo, clique em
+   "uploading an existing file".
+4. Arraste TODOS os arquivos e pastas deste pacote para lá
+   (package.json, index.html, src, public, supabase, vercel.json etc.).
+   NÃO suba as pastas node_modules nem dist, se existirem.
+5. Clique em "Commit changes" para salvar.
+
+
+------------------------------------------------------------
+PASSO 2 — PUBLICAR NA VERCEL
+------------------------------------------------------------
+1. Entre em vercel.com e faça login (pode usar a conta do GitHub).
+2. Clique em "Add New..." → "Project".
+3. Escolha o repositório serie-appfacil-funil e clique em "Import".
+4. Não precisa mudar nada: a Vercel reconhece sozinha que é um
+   projeto Vite. Clique em "Deploy".
+5. Espere 1–2 minutos. Vai aparecer o link do site
+   (algo como serie-appfacil-funil.vercel.app). Abra e confira:
+   a página com o "30" dourado, os livros, as ofertas e o quiz
+   já devem estar funcionando.
+
+Pronto: o site já está no ar. Os passos abaixo ligam o banco de dados.
+
+
+------------------------------------------------------------
+PASSO 3 — CRIAR O BANCO NO SUPABASE
+------------------------------------------------------------
+1. Entre em supabase.com, crie uma conta (pode usar o GitHub) e
+   clique em "New project". Dê um nome (ex.: serie-appfacil),
+   crie uma senha forte para o banco e guarde essa senha.
+2. Espere o projeto ficar pronto (uns 2 minutos).
+3. No menu da esquerda, clique em "SQL Editor" → "New query".
+4. Abra o arquivo supabase/schema.sql deste pacote, copie TUDO,
+   cole no editor e clique em "Run". Deve aparecer "Success".
+5. Repita com o arquivo supabase/seed.sql (ele cadastra os 30 livros
+   e as ofertas). Clique em "Run" de novo.
+
+
+------------------------------------------------------------
+PASSO 4 — PEGAR AS CHAVES E COLOCAR NA VERCEL
+------------------------------------------------------------
+1. No Supabase, vá em "Project Settings" (engrenagem) → "API".
+2. Copie dois valores:
+   - "Project URL"  (algo como https://xxxx.supabase.co)
+   - a chave "anon public" (uma chave longa)
+   ATENÇÃO: use SOMENTE a chave "anon public".
+   NUNCA coloque a chave "service_role" no site — ela é secreta
+   e daria acesso total ao banco para qualquer visitante.
+3. Na Vercel, abra o seu projeto → "Settings" →
+   "Environment Variables" e cadastre:
+   - Nome: VITE_SUPABASE_URL       Valor: a Project URL
+   - Nome: VITE_SUPABASE_ANON_KEY  Valor: a chave anon public
+4. Vá em "Deployments", clique nos três pontinhos do último deploy
+   e escolha "Redeploy" para o site enxergar as variáveis novas.
+
+
+------------------------------------------------------------
+PASSO 5 — CRIAR SEU USUÁRIO ADMIN (para o painel /admin)
+------------------------------------------------------------
+1. No Supabase, menu "Authentication" → "Users" → "Add user" →
+   "Create new user". Coloque seu e-mail e uma senha.
+   Marque "Auto Confirm User" se aparecer a opção.
+2. Ainda no Supabase, abra "SQL Editor" → "New query", cole o
+   comando abaixo TROCANDO o e-mail pelo seu, e clique em "Run":
+
+   insert into public.app_admins (user_id, email)
+   select id, email from auth.users where email = 'SEU-EMAIL-AQUI'
+   on conflict (user_id) do nothing;
+
+   (Isso é o que libera o painel só para você. Quem não estiver
+   nessa tabela não vê lead nenhum, mesmo que crie uma conta.)
+
+
+------------------------------------------------------------
+PASSO 6 — TESTAR TUDO
+------------------------------------------------------------
+1. Abra o site publicado e faça um cadastro de teste no formulário
+   "Receba novidades e ofertas".
+2. Responda o quiz até o fim.
+3. Faça um pedido de teste (ex.: um livro avulso) e confira se abre
+   o WhatsApp com a mensagem pronta para (81) 98268-0294.
+4. Abra SEU-SITE.vercel.app/admin, entre com o e-mail e a senha do
+   passo 5. Você deve ver o lead, o quiz e o pedido de teste.
+5. No painel você pode: mudar o status dos pedidos (novo → contatado
+   → aguardando_pagamento → pago), exportar leads/pedidos em CSV
+   (abre no Excel) e editar preço, link da Amazon e ativar/desativar
+   cada livro.
+
+
+------------------------------------------------------------
+PERGUNTAS RÁPIDAS
+------------------------------------------------------------
+- "Coloquei as variáveis mas o painel diz modo local."
+  → Falta o Redeploy (passo 4.4) ou o nome da variável está com
+    erro de digitação. Confira letra por letra.
+
+- "Entrei no /admin mas diz que não sou administrador."
+  → Faltou rodar o comando do passo 5.2 com o seu e-mail exato.
+
+- "Como mudo um preço?"
+  → Livro: painel /admin → aba Livros. Coleções e catálogo completo:
+    no Supabase, tabela "offers", coluna "price". (O pedido só é
+    aceito se o valor bater com o preço da oferta — é uma proteção.)
+
+- "E quando os livros estiverem na Amazon?"
+  → Cole o link de cada livro no painel /admin → aba Livros.
+    O botão "Comprar na Amazon" aparece sozinho no livro.
+
+- "Posso rodar no meu computador para testar?"
+  → Sim: instale o Node.js, abra a pasta no terminal e rode
+    "npm install" e depois "npm run dev".
+
+
+Boas vendas! 📚
+Série AppFácil — Negócios Digitais na Prática
