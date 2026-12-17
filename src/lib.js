@@ -247,3 +247,81 @@ export function coverSrc(book) {
   return '/' + (clean.startsWith('capas/') ? clean : 'capas/' + clean.split('/').pop());
 }
 export const coverFallback = (e) => { if (!e.currentTarget.src.endsWith('/capa-fallback.jpg')) e.currentTarget.src = '/capa-fallback.jpg'; };
+
+// ---------- admin completo: exclusão, mescla catálogo e configurações da loja ----------
+export async function adminDelete(table, id, token) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`, {
+    method: 'DELETE', headers: headers(token),
+  });
+  if (!res.ok) throw new Error(`Erro ao excluir (${res.status})`);
+  return true;
+}
+
+// Mescla livros do Supabase sobre o catálogo embutido SEM repetir o erro antigo
+// (linha do banco com título/preço trocados): só aceita linha cujo slug bate com
+// o livro local de mesmo id, ou livro novo (id fora do catálogo embutido).
+// Sinopse/aprendizados locais são preservados; se o admin editar a descrição no
+// painel, ela vira a sinopse exibida.
+export function mergeBooks(localBooks, dbBooks) {
+  if (!Array.isArray(dbBooks) || !dbBooks.length) return localBooks;
+  const localById = Object.fromEntries(localBooks.map((b) => [b.id, b]));
+  const merged = localBooks.map((local) => {
+    const db = dbBooks.find((b) => b.id === local.id && b.slug === local.slug);
+    if (!db) return local;
+    const descricaoEditada = db.description && db.description !== local.description;
+    return {
+      ...local,
+      title: db.title || local.title,
+      collection: db.collection || local.collection,
+      collection_name: db.collection_name || local.collection_name,
+      pages: db.pages ?? local.pages,
+      description: db.description || local.description,
+      synopsis: descricaoEditada ? db.description : local.synopsis,
+      price: db.price != null ? Number(db.price) : local.price,
+      amazon_url: db.amazon_url ?? local.amazon_url,
+      cover: db.cover || local.cover,
+      active: db.active !== false,
+    };
+  });
+  const novos = dbBooks
+    .filter((b) => !localById[b.id] && b.title)
+    .map((b) => ({
+      ...b,
+      price: Number(b.price || 0),
+      synopsis: b.description || '',
+      learn: [], audience: '',
+      active: b.active !== false,
+    }));
+  return [...merged, ...novos].sort((a, b) => a.id - b.id);
+}
+
+// Configurações da loja (WhatsApp, textos): cache local + tabela store_settings.
+// A tabela é criada pelo supabase/schema.sql atualizado; sem ela, salva só local.
+const SETTINGS_KEY = 'appfacil_store_settings';
+export function getCachedStoreSettings() {
+  try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null'); } catch { return null; }
+}
+export async function fetchStoreSettings() {
+  if (!supabaseConfigured) return getCachedStoreSettings();
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/store_settings?select=value&key=eq.loja`, { headers: headers() });
+    if (!res.ok) return getCachedStoreSettings();
+    const rows = await res.json();
+    const value = rows?.[0]?.value || null;
+    if (value) localStorage.setItem(SETTINGS_KEY, JSON.stringify(value));
+    return value || getCachedStoreSettings();
+  } catch { return getCachedStoreSettings(); }
+}
+// Retorna 'supabase' se salvou no banco (vale para todos), 'local' se só neste navegador.
+export async function saveStoreSettings(settings, token) {
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  if (!supabaseConfigured || !token) return 'local';
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/store_settings?on_conflict=key`, {
+      method: 'POST',
+      headers: { ...headers(token), Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ key: 'loja', value: settings, updated_at: new Date().toISOString() }),
+    });
+    return res.ok ? 'supabase' : 'local';
+  } catch { return 'local'; }
+}

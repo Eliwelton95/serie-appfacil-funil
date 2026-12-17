@@ -4,10 +4,12 @@ import previas from './previas.json';
 import Admin from './Admin.jsx';
 import { Biblioteca, Leitor } from './Library.jsx';
 import { InstallBanner } from './pwa.jsx';
-import { fmtBRL, uuid, insertRow, track, fetchCatalogFromSupabase, supabaseConfigured, coverSrc, coverFallback, getCustomerSession, fetchMyEmail, fetchMyEntitlements, entitledBookIds } from './lib.js';
+import { fmtBRL, uuid, insertRow, track, fetchCatalogFromSupabase, supabaseConfigured, coverSrc, coverFallback, getCustomerSession, fetchMyEmail, fetchMyEntitlements, entitledBookIds, mergeBooks, getCachedStoreSettings, fetchStoreSettings } from './lib.js';
 
-const WHATSAPP = catalogo.whatsapp; // 5581982680294 (número comercial AppFácil)
-const waLink = (text) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+// WhatsApp editável no /admin (Configurações); padrão: número comercial AppFácil.
+const waNumber = () => String(getCachedStoreSettings()?.whatsapp || catalogo.whatsapp).replace(/\D/g, '');
+const waDisplay = () => getCachedStoreSettings()?.whatsapp_display || catalogo.whatsapp_display;
+const waLink = (text) => `https://wa.me/${waNumber()}?text=${encodeURIComponent(text)}`;
 const CART_KEY='appfacil-cart-v1';
 const readCart=()=>{try{return JSON.parse(localStorage.getItem(CART_KEY)||'[]')}catch{return[]}};
 const writeCart=(ids)=>{localStorage.setItem(CART_KEY,JSON.stringify([...new Set(ids)]));window.dispatchEvent(new Event('appfacil-cart'))};
@@ -80,7 +82,7 @@ function StoreHeader({busca,setBusca,onCategoria,cartCount,onCart}){
     <button className="cart-btn" onClick={onCart} aria-label={`Abrir carrinho, ${cartCount} ${cartCount===1?'item':'itens'}`}>🛒<b>{cartCount}</b><span>Carrinho</span></button>
   </nav></header>
   <nav className="cat-nav" aria-label="Categorias"><button type="button" onClick={()=>setMenuOpen(true)} aria-expanded={menuOpen} aria-controls="menu-lateral">☰ Todas as categorias</button>{catalogo.collections.map(c=><button key={c.id} onClick={()=>onCategoria?onCategoria(c.id):window.location.href='/?cat='+c.id}>{c.icone} {c.nome}</button>)}<a href="/#ofertas">Ofertas do dia</a><a href="/#quiz">Quiz de leitura</a><a href="/minha-biblioteca">Minha Biblioteca</a></nav>
-  <div className="benefits" aria-label="Benefícios da loja"><span>⚡ Acesso digital após o pagamento</span><span>💳 Pix ou cartão em até 12x</span></div>
+  <div className="benefits" aria-label="Benefícios da loja"><span>⚡ Acesso digital após o pagamento</span><span>💳 Pix ou cartão em até 12x</span>{getCachedStoreSettings()?.aviso_loja && <span>📣 {getCachedStoreSettings().aviso_loja}</span>}</div>
   {menuOpen&&<div className="menu-backdrop" onClick={closeMenu}>
    <aside id="menu-lateral" ref={drawerRef} className="menu-drawer" onClick={e=>e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Menu de seções e categorias">
     <div className="menu-drawer-head">
@@ -196,7 +198,7 @@ function Funil() {
   const [offers, setOffers] = useState(catalogo.offers);
   const [busca, setBusca] = useState(()=>new URLSearchParams(window.location.search).get('q')||'');
   const [filtro, setFiltro] = useState(()=>new URLSearchParams(window.location.search).get('cat')||'todas');
-  const [cartOpen,setCartOpen]=useState(false); const cartIds=useCart(); const [heroIdx,setHeroIdx]=useState(0);
+  const [cartOpen,setCartOpen]=useState(false); const cartIds=useCart(); const [heroIdx,setHeroIdx]=useState(0); const [,setSettingsTick]=useState(0);
   useEffect(()=>{const t=setInterval(()=>setHeroIdx(i=>(i+1)%4),5200);return()=>clearInterval(t)},[]);
   const [pedido, setPedido] = useState(null); // { offer, book? }
   const [aviso, setAviso] = useState('');
@@ -210,10 +212,12 @@ function Funil() {
   useEffect(() => {
     fetchCatalogFromSupabase().then((data) => {
       if (data) {
-        setBooks(catalogo.books);
+        // Livros editados no /admin entram na loja (mescla segura por slug).
+        setBooks(mergeBooks(catalogo.books, data.books).filter((b) => b.active !== false));
         setOffers(data.offers.filter((o) => o.active !== false));
       }
     });
+    fetchStoreSettings().then(() => setSettingsTick((t) => t + 1));
   }, []);
 
   const offerById = (id) => offers.find((o) => o.id === id) || catalogo.offers.find((o) => o.id === id);
@@ -255,11 +259,11 @@ function Funil() {
         <p className="badge">AppFácil Livros · especialista em livros</p>
         <div className="hero-30">31</div>
         <h1>livros para quem trabalha duro, mas sente que o negócio <span className="gold">não sai do lugar</span></h1>
-        <p className="hero-sub">
+        {getCachedStoreSettings()?.hero_texto ? <p className="hero-sub">{getCachedStoreSettings().hero_texto}</p> : <p className="hero-sub">
           Você não precisa de mais teoria. Precisa de clareza para vender melhor, controlar o dinheiro,
           usar a tecnologia a seu favor e parar de apagar incêndio todo dia. São <strong>31 livros práticos em 4 coleções</strong>,
           escritos em linguagem simples para você ler rápido, escolher um passo e <strong>aplicar hoje</strong> — no seu ritmo, sem promessa milagrosa.
-        </p>
+        </p>}
         <p className="hero-proof">Catálogo completo por <strong>{fmtBRL(bundle.price)}</strong> <s>de {fmtBRL(bundle.compare_at)}</s> · menos de {fmtBRL(bundle.price / 31)} por livro · acesso digital na sua biblioteca após a confirmação do pagamento.</p>
         <div className="hero-ctas">
           <button className="btn btn-gold btn-big" onClick={() => abrirPedido(bundle)}>
@@ -404,7 +408,7 @@ function Funil() {
 
       <footer className="footer">
         <img draggable={false} className="footer-logo" src="/logo-appfacil-livros-clara.png" alt="AppFácil Livros" /><p><strong>Loja especialista em livros</strong> · Série AppFácil — Negócios Digitais na Prática</p>
-        <p>Autor: {catalogo.autor} · WhatsApp comercial: {catalogo.whatsapp_display}</p>
+        <p>Autor: {catalogo.autor} · WhatsApp comercial: {waDisplay()}</p>
         <p className="fineprint">Livros digitais com leitura na Minha Biblioteca. Pagamento pela InfinitePay (Pix ou cartão em até 12x) ou combinado pelo WhatsApp. <a href="/admin">Área do autor</a></p>
         <p className="fineprint copyright-note">© AppFácil Livros · Capas, logomarca e conteúdo protegidos por direitos autorais. Reprodução ou uso sem autorização é proibido.</p>
       </footer>
@@ -435,8 +439,7 @@ function BookPage({ bookId }) {
     fetchCatalogFromSupabase().then((data) => {
       if (data) {
         // Mantém sinopse/aprendizados do catálogo embutido se o banco não tiver esses campos.
-        const local = Object.fromEntries(catalogo.books.map((b) => [b.id, b]));
-        setBooks(catalogo.books);
+        setBooks(mergeBooks(catalogo.books, data.books));
         setOffers(data.offers.filter((o) => o.active !== false));
       }
     });

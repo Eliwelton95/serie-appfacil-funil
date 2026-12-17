@@ -817,3 +817,60 @@ img{
 .preview-quote p{line-height:1.65;margin:8px 0}
 .preview-continua{color:#8a5a00;font-weight:600;font-size:.9rem}
 @media(max-width:760px){.preview-grid{grid-template-columns:1fr}.preview-section{padding:20px 16px}}
+
+/* ===== Painel completo de gestão AppFácil Livros (/admin) ===== */
+.admin-topbar{align-items:center;gap:12px;flex-wrap:wrap}
+.admin-top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+.admin-mode{font-size:.82rem;font-weight:800;padding:7px 12px;border-radius:999px}
+.admin-mode.online{background:#eafff5;color:#065f4c;border:1px solid #bfe8d2}
+.admin-mode.local{background:#fff7e6;color:#92400e;border:1px solid #fde68a}
+.admin-title{margin:6px 0 16px}
+.admin-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
+.admin-nav{display:flex;flex-direction:column;gap:6px;position:sticky;top:14px;background:#fff;border:1px solid var(--line,#e1ebf7);border-radius:16px;padding:10px;box-shadow:var(--shadow2,0 8px 24px rgba(23,55,110,.06))}
+.admin-nav-btn{text-align:left;background:transparent;border:0;border-radius:11px;padding:12px 14px;font-weight:700;font-size:.95rem;color:var(--text,#123);cursor:pointer;min-height:46px}
+.admin-nav-btn:hover{background:#eef6ff}
+.admin-nav-btn.active{background:linear-gradient(120deg,#00a878,#0759c7);color:#fff}
+.admin-content{min-width:0}
+.admin-stats{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.admin-stat{cursor:pointer;font:inherit}
+.admin-stat:hover{border-color:#0b8a6f}
+.admin-two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.admin-bar-row{display:grid;grid-template-columns:minmax(90px,1fr) 2fr auto;gap:10px;align-items:center;margin:10px 0;font-size:.9rem}
+.admin-bar{height:12px;background:#eef2f8;border-radius:999px;overflow:hidden}
+.admin-bar i{display:block;height:100%;background:linear-gradient(90deg,#00a878,#0759c7);border-radius:999px}
+.admin-recent{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid #edf2f8;padding:8px 0;margin:0;font-size:.92rem}
+.admin-recent span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.status-pill{font-style:normal;font-size:.75rem;font-weight:800;padding:3px 9px;border-radius:999px;background:#eef2f8;color:#475569}
+.status-pill.st-pago{background:#eafff5;color:#065f4c}
+.status-pill.st-aguardando_pagamento,.status-pill.st-novo{background:#fff7e6;color:#92400e}
+.status-pill.st-cancelado{background:#fef2f2;color:#b91c1c}
+.admin-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.admin-search{flex:1;min-width:200px}
+.admin-toolbar select{min-height:44px;border:1px solid #dbe7f5;border-radius:11px;padding:8px 12px;background:#fff;font:inherit}
+.admin-form{margin-bottom:18px;text-align:left}
+.admin-form h3{margin-top:0}
+.admin-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.admin-form-grid label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.9rem}
+.admin-form-grid input,.admin-form-grid select,.admin-form-grid textarea{border:1px solid #dbe7f5;border-radius:11px;padding:11px 12px;font:inherit;font-weight:400;background:#fff;min-height:46px}
+.admin-span2{grid-column:span 2}
+.admin-check{flex-direction:row!important;align-items:center;gap:10px}
+.admin-check input{width:22px;height:22px;min-height:0}
+.admin-cover-preview{width:92px;aspect-ratio:2/3;object-fit:cover;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.admin-form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.admin-thumb{width:38px;aspect-ratio:2/3;object-fit:cover;border-radius:6px;display:block}
+.admin-actions{white-space:nowrap}
+.admin-actions .btn{margin-right:6px}
+.admin-subtitle{margin:22px 0 10px}
+.admin-export-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.admin-export-grid .btn{min-height:48px}
+@media(max-width:860px){
+  .admin-layout{grid-template-columns:minmax(0,1fr)}
+  .admin-nav{flex-direction:row;overflow-x:auto;position:static;padding:8px;scrollbar-width:none}
+  .admin-nav::-webkit-scrollbar{display:none}
+  .admin-nav-btn{flex:0 0 auto;white-space:nowrap}
+  .admin-two-col{grid-template-columns:minmax(0,1fr)}
+  .admin-form-grid{grid-template-columns:minmax(0,1fr)}
+  .admin-span2{grid-column:span 1}
+  .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .admin-form-grid input,.admin-form-grid select,.admin-form-grid textarea{font-size:16px}
+}
