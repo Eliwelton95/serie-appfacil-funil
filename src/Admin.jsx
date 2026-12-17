@@ -356,7 +356,7 @@ export default function Admin() {
   ];
 
   return (
-    <div className="page admin-page">
+    <div className="page admin-page admin-shell">
       <header className="topbar admin-topbar">
         <a className="brand" href="/"><img draggable={false} src="/logo-appfacil-livros.png" alt="AppFácil Livros — Painel de gestão" /></a>
         <div className="admin-top-actions">
@@ -370,7 +370,13 @@ export default function Admin() {
       </header>
 
       <section className="section admin-section">
-        <h2 className="admin-title">Painel de gestão — AppFácil Livros</h2>
+        <div className="admin-heading">
+          <div>
+            <h2 className="admin-title">Painel de gestão</h2>
+            <p>AppFácil Livros · livros, vendas, clientes e BI num lugar só</p>
+          </div>
+          <span className="admin-heading-tab">{ABAS.find(([id]) => id === aba)?.[1]}</span>
+        </div>
         {modoLocal && (
           <div className="notice">
             ⚠️ <strong>Modo local:</strong> o Supabase não está conectado neste ambiente. Você pode

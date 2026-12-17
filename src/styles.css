@@ -1078,3 +1078,113 @@ img{
   .admin-login-form .btn{min-height:42px}
   .admin-login .admin-link-help{display:none}
 }
+
+/* ===== Admin logado: layout premium limpo e objetivo ===== */
+.admin-shell{max-width:1320px;padding:8px 14px 44px;overflow-x:clip}
+.admin-shell *{min-width:0}
+.admin-shell .admin-topbar{top:6px;margin-top:0;padding:7px 10px;gap:8px;border-radius:16px;flex-wrap:nowrap}
+.admin-shell .admin-topbar .brand{flex:0 1 auto}
+.admin-shell .admin-topbar .brand img{height:36px;max-width:min(190px,42vw)}
+.admin-shell .admin-top-actions{margin-left:auto;gap:6px;flex-wrap:nowrap;justify-content:flex-end}
+.admin-shell .admin-mode{font-size:.72rem;padding:5px 9px;white-space:nowrap}
+.admin-shell .admin-top-actions .btn-small{min-height:34px;padding:6px 11px;font-size:.8rem;box-shadow:none}
+.admin-shell .admin-section{margin-top:10px;padding:14px;border-radius:18px;background:rgba(255,255,255,.78)}
+.admin-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.admin-heading .admin-title{margin:0;font-size:1.28rem;line-height:1.15;letter-spacing:-.02em;text-align:left}
+.admin-heading p{color:var(--muted);font-size:.82rem;line-height:1.35;margin-top:2px}
+.admin-heading-tab{flex:0 0 auto;background:#eafff5;border:1px solid #bfe8d2;color:#065f4c;border-radius:999px;padding:5px 10px;font-size:.76rem;font-weight:800;white-space:nowrap}
+.admin-shell .notice{padding:11px 13px;margin-bottom:12px;border-radius:13px;font-size:.88rem;line-height:1.45}
+.admin-shell .admin-layout{grid-template-columns:196px minmax(0,1fr);gap:14px}
+.admin-shell .admin-nav{top:62px;gap:3px;padding:7px;border-radius:15px}
+.admin-shell .admin-nav-btn{min-height:40px;padding:8px 11px;border-radius:10px;font-size:.88rem;line-height:1.25}
+.admin-shell .admin-content{display:grid;gap:12px;align-content:start}
+.admin-shell .card{padding:16px;border-radius:16px;box-shadow:0 5px 18px rgba(23,55,110,.07)}
+.admin-shell .card h3,.admin-shell .admin-subtitle{font-size:.98rem;line-height:1.3;margin:0 0 10px}
+.admin-shell .admin-subtitle{margin-top:6px}
+.admin-shell .fineprint{font-size:.8rem;line-height:1.45;margin-top:8px;text-align:left}
+.admin-shell .grid{gap:10px}
+.admin-shell .admin-stats{grid-template-columns:repeat(auto-fit,minmax(138px,1fr))}
+.admin-shell .admin-stat,.admin-shell .bi-kpi{min-height:78px;padding:12px 13px;text-align:left;align-items:flex-start;justify-content:center;gap:2px}
+.admin-shell .admin-stat span,.admin-shell .bi-kpi span{order:-1;color:var(--muted);font-size:.72rem;font-weight:800;letter-spacing:.02em;line-height:1.3}
+.admin-shell .admin-stat strong,.admin-shell .bi-kpi strong{font-size:1.42rem;line-height:1.12;overflow-wrap:anywhere}
+.admin-shell .bi-kpi small{font-size:.72rem}
+.admin-shell .admin-two-col{gap:12px;margin-top:0}
+.admin-shell .admin-bar-row{gap:8px;margin:7px 0;font-size:.82rem}
+.admin-shell .admin-bar{height:9px}
+.admin-shell .admin-recent{gap:8px;padding:7px 0;font-size:.84rem}
+.admin-shell .admin-toolbar{gap:8px;margin-bottom:10px}
+.admin-shell .admin-search{flex:1 1 220px;min-width:0;width:auto;padding:10px 14px;font-size:.92rem;box-shadow:none}
+.admin-shell .admin-toolbar select{min-height:40px;padding:7px 10px;font-size:.88rem}
+.admin-shell .admin-toolbar .btn-small,.admin-shell .admin-actions .btn-small,.admin-shell .bi-actions .btn-small{min-height:36px;padding:6px 11px;font-size:.82rem;box-shadow:none}
+.admin-shell .admin-tabs{margin-bottom:10px;justify-content:flex-start}
+.admin-shell .chip{min-height:36px;padding:7px 12px;font-size:.84rem;box-shadow:none}
+.admin-shell .table-wrap{margin-top:10px;border-radius:13px;box-shadow:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.admin-shell .table{font-size:.84rem}
+.admin-shell .table th,.admin-shell .table td{padding:8px 10px}
+.admin-shell .table th{white-space:nowrap;font-size:.76rem;letter-spacing:.02em}
+.admin-shell .table td{overflow-wrap:anywhere}
+.admin-shell .table select,.admin-shell .mini-input{padding:6px 8px;font-size:.84rem;max-width:100%}
+.admin-shell .admin-actions{white-space:normal}
+.admin-shell .admin-actions .btn{margin:2px 4px 2px 0}
+.admin-shell .admin-thumb{width:32px}
+.admin-shell .admin-form{margin-bottom:0}
+.admin-shell .admin-form-grid{gap:11px}
+.admin-shell .admin-form-grid label{font-size:.84rem;gap:5px}
+.admin-shell .admin-form-grid input,.admin-shell .admin-form-grid select,.admin-shell .admin-form-grid textarea{min-height:42px;padding:9px 11px;border-radius:10px;width:100%}
+.admin-shell .form{gap:11px}
+.admin-shell .form label{font-size:.86rem}
+.admin-shell .form input,.admin-shell .form select{padding:10px 12px;border-radius:11px}
+.admin-shell .admin-form-actions{gap:8px;margin-top:12px}
+.admin-shell .admin-form-actions .btn{min-height:42px;padding:9px 16px;font-size:.92rem}
+.admin-shell .admin-export-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.admin-shell .admin-export-grid .btn{min-height:42px;padding:9px 12px;font-size:.88rem}
+.admin-shell .bi-report{display:grid;gap:12px}
+.admin-shell .bi-head{padding:16px;gap:12px}
+.admin-shell .bi-head h3{font-size:1.12rem;margin:4px 0 2px}
+.admin-shell .bi-head .badge{margin:0;padding:3px 10px;font-size:.68rem}
+.admin-shell .bi-filters{margin:0}
+.admin-shell .bi-kpis{margin-top:0}
+.admin-shell .bi-panel{margin-top:0}
+.admin-shell .bi-panel-head{gap:10px}
+.admin-shell .bi-funnel-bar{min-height:40px;padding:8px 12px;border-radius:10px}
+.admin-shell .bi-insights{line-height:1.5;font-size:.88rem}
+.admin-shell .bi-insights li{margin:5px 0}
+.admin-shell .bi-footnote{margin-top:0}
+@media(max-width:860px){
+  .admin-shell{padding:6px 8px 36px}
+  .admin-shell .admin-topbar{padding:6px 8px;border-radius:14px}
+  .admin-shell .admin-topbar .brand img{height:30px;max-width:34vw}
+  .admin-shell .admin-mode{font-size:.66rem;padding:4px 7px}
+  .admin-shell .admin-top-actions{gap:4px}
+  .admin-shell .admin-top-actions .btn-small{min-height:32px;padding:5px 8px;font-size:.74rem}
+  .admin-shell .admin-section{padding:10px;border-radius:16px;margin-top:8px}
+  .admin-heading{margin-bottom:10px}
+  .admin-heading .admin-title{font-size:1.12rem}
+  .admin-heading p{font-size:.76rem}
+  .admin-heading-tab{display:none}
+  .admin-shell .admin-layout{grid-template-columns:minmax(0,1fr);gap:10px}
+  /* Menu inteiro visível: 9 abas em grade 3×3, sem corte lateral */
+  .admin-shell .admin-nav{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px;overflow:visible}
+  .admin-shell .admin-nav-btn{min-height:42px;padding:6px 4px;font-size:.76rem;text-align:center;white-space:normal;overflow-wrap:anywhere}
+  .admin-shell .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .admin-shell .admin-stat,.admin-shell .bi-kpi{min-height:72px;padding:10px 11px}
+  .admin-shell .admin-stat strong,.admin-shell .bi-kpi strong{font-size:1.28rem}
+  .admin-shell .card{padding:13px;border-radius:15px}
+  .admin-shell .admin-two-col{grid-template-columns:minmax(0,1fr)}
+  .admin-shell .admin-form-grid{grid-template-columns:minmax(0,1fr)}
+  .admin-shell .admin-span2{grid-column:span 1}
+  .admin-shell .admin-search{flex-basis:100%}
+  .admin-shell .bi-head{flex-direction:column}
+  .admin-shell .bi-actions{justify-content:flex-start}
+  .admin-shell .bi-rank-row{grid-template-columns:minmax(0,1fr) auto}
+  .admin-shell .bi-rank-row .admin-bar{grid-column:1/-1;order:3}
+  .admin-shell .bi-status-row{grid-template-columns:minmax(110px,auto) minmax(0,1fr)}
+  .admin-shell .bi-status-row b{grid-column:2;text-align:right}
+}
+@media(max-width:430px){
+  .admin-shell .admin-mode{display:none}
+  .admin-shell .admin-topbar .brand img{max-width:40vw}
+  .admin-shell .admin-nav-btn{font-size:.72rem;min-height:40px}
+  .admin-shell .admin-bar-row{grid-template-columns:minmax(0,1fr) auto}
+  .admin-shell .admin-bar-row .admin-bar{grid-column:1/-1;order:3}
+}
