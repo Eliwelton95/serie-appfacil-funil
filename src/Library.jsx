@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import catalogo from './catalogo.json';
 import { BookCover } from './BookCover.jsx';
+import { normalize, recommendBooks, readingEstimate } from './discovery.js';
 import {
   supabaseConfigured, sendMagicLink, getCustomerSession, saveCustomerSession, clearCustomerSession,
   fetchMyEmail, fetchMyEntitlements, consumeMagicLinkSession, ensureFreshCustomerSession, parseAuthCallback, fetchChapters, saveProgress, localProgress, fetchMyProgress, entitledBookIds, track,
@@ -55,6 +56,8 @@ export function Biblioteca() {
   const [entitlements, setEntitlements] = useState([]);
   const [progress, setProgress] = useState([]);
   const [erro, setErro] = useState('');
+  const [buscaBib,setBuscaBib]=useState('');
+  const [ordemBib,setOrdemBib]=useState('continuar');
 
   const logado = Boolean(email);
   useEffect(() => {
@@ -70,6 +73,18 @@ export function Biblioteca() {
   }, [entitlements, logado]);
   const meus = catalogo.books.filter((b) => ids.has(b.id));
   const prog = (id) => progress.find((p) => p.book_id === id);
+  const continuar = [...meus].filter((b)=>(prog(b.id)?.percent||0)>0&&(prog(b.id)?.percent||0)<100)
+    .sort((a,b)=>(prog(b.id)?.percent||0)-(prog(a.id)?.percent||0))[0] || meus[0];
+  const meusFiltrados = useMemo(()=>{
+    const termo=normalize(buscaBib);
+    const lista=meus.filter((b)=>!termo||normalize(b.title+' '+b.collection_name+' volume '+b.id).includes(termo));
+    if(ordemBib==='titulo')return [...lista].sort((a,b)=>a.title.localeCompare(b.title,'pt-BR'));
+    if(ordemBib==='progresso')return [...lista].sort((a,b)=>(prog(b.id)?.percent||0)-(prog(a.id)?.percent||0));
+    if(ordemBib==='colecao')return [...lista].sort((a,b)=>a.collection_name.localeCompare(b.collection_name,'pt-BR')||a.id-b.id);
+    return lista;
+  },[meus,buscaBib,ordemBib,progress]); // eslint-disable-line
+  const faltam = recommendBooks(catalogo.books,meus.map((b)=>b.id),{limit:4,excludeIds:meus.map((b)=>b.id)});
+  const paginasMeus = meus.reduce((a,b)=>a+Number(b.pages||0),0);
 
   const entrar = async (e) => {
     e.preventDefault();
@@ -119,8 +134,26 @@ export function Biblioteca() {
                 <a className="btn btn-gold" href={waLink('Olá! Quero comprar um livro na AppFácil Livros e ler na Minha Biblioteca.')} target="_blank" rel="noreferrer">💬 Falar no WhatsApp</a>
               </div>
             ) : (
+              <>
+              <div className="library-dashboard">
+                <article><strong>{meus.length}</strong><span>{meus.length===1?'livro liberado':'livros liberados'}</span></article>
+                <article><strong>{paginasMeus.toLocaleString('pt-BR')}</strong><span>páginas na sua biblioteca</span></article>
+                <article><strong>{progress.filter((x)=>(x.percent||0)>=100).length}</strong><span>leituras concluídas</span></article>
+                {continuar&&<a className="library-continue" href={'/ler/'+continuar.id}>
+                  <BookCover book={continuar} className="book3d-library-continue" alt="" />
+                  <span><small>{prog(continuar.id)?'Continue de onde parou':'Comece por aqui'}</small><strong>{continuar.title}</strong>
+                  <em>{prog(continuar.id)?(prog(continuar.id).percent||0)+'% lido · ':''}{readingEstimate(continuar.pages)}</em></span>
+                  <b>Ler →</b></a>}
+              </div>
+              <div className="library-tools">
+                <input type="search" value={buscaBib} onChange={(e)=>setBuscaBib(e.target.value)} placeholder="🔎 Buscar na minha biblioteca..." aria-label="Buscar na minha biblioteca" />
+                <label>Ordenar <select value={ordemBib} onChange={(e)=>setOrdemBib(e.target.value)} aria-label="Ordenar minha biblioteca">
+                  <option value="continuar">Ordem da série</option><option value="progresso">Mais avançados</option>
+                  <option value="titulo">Título A–Z</option><option value="colecao">Coleção</option></select></label>
+              </div>
+              {meusFiltrados.length===0&&<p className="notice">Nenhum livro da sua biblioteca combina com essa busca.</p>}
               <div className="grid grid-books">
-                {meus.map((b) => (
+                {meusFiltrados.map((b) => (
                   <article key={b.id} className="card book-card">
                     <BookCover book={b} className="book3d-card" alt={`Capa de ${b.title}`} />
                     <div className="book-info">
@@ -133,6 +166,16 @@ export function Biblioteca() {
                   </article>
                 ))}
               </div>
+              {faltam.length>0&&meus.length<catalogo.books.length&&<section className="library-next">
+                <h3>Complete sua trilha</h3>
+                <p className="section-sub">Livros que conversam com os que você já tem — com prévia gratuita antes de comprar.</p>
+                <div className="grid grid-books">{faltam.map((b)=><article key={b.id} className="card book-card">
+                  <a className="book-card-link" href={'/livro/'+b.id}><BookCover book={b} className="book3d-card" alt={'Capa de '+b.title} />
+                  <div className="book-info"><span className="book-collection">{b.collection_name}</span><h3>{b.title}</h3>
+                  <p className="book-meta">Vol. {b.id} · {b.pages} páginas</p><p className="book-price">R$ {Number(b.price).toFixed(2).replace('.',',')}</p>
+                  <span className="honest-badge">👀 Prévia gratuita</span></div></a></article>)}</div>
+              </section>}
+              </>
             )}
           </>
         )}
@@ -148,6 +191,10 @@ export function Leitor({ bookId }) {
   const [idx, setIdx] = useState(0);
   const [liberado, setLiberado] = useState(null);
   const [conteudoReal, setConteudoReal] = useState(false);
+  const [fonte,setFonte]=useState(()=>Number(localStorage.getItem('appfacil-reader-font')||100));
+  const [tema,setTema]=useState(()=>localStorage.getItem('appfacil-reader-theme')||'claro');
+  const mudarFonte=(v)=>{const next=Math.max(85,Math.min(130,v));setFonte(next);try{localStorage.setItem('appfacil-reader-font',String(next))}catch{}};
+  const mudarTema=(v)=>{setTema(v);try{localStorage.setItem('appfacil-reader-theme',v)}catch{}};
 
   useEffect(() => {
     if (!book || !email) return;
@@ -188,13 +235,20 @@ export function Leitor({ bookId }) {
   const idxSeguro=Math.max(0,Math.min(idx,chapters.length-1)); const cap = chapters[idxSeguro];
   const bloquear = (e) => e.preventDefault();
   return (
-    <div className="page reader-page">
+    <div className={`page reader-page reader-theme-${tema}`}>
       <header className="topbar">
         <a className="btn btn-ghost btn-small" href="/minha-biblioteca">← Minha Biblioteca</a>
         <span className="book-meta">Vol. {book.id} · {idxSeguro + 1}/{chapters.length}{conteudoReal ? " · livro completo" : " · demonstração"}</span>
+        <div className="reader-tools" aria-label="Ajustes de leitura">
+          <button type="button" onClick={()=>mudarFonte(fonte-10)} aria-label="Diminuir fonte">A−</button>
+          <button type="button" onClick={()=>mudarFonte(fonte+10)} aria-label="Aumentar fonte">A+</button>
+          <select value={tema} onChange={(e)=>mudarTema(e.target.value)} aria-label="Tema de leitura">
+            <option value="claro">Claro</option><option value="sepia">Sépia</option><option value="escuro">Escuro</option>
+          </select>
+        </div>
       </header>
       <div className="quiz-progress"><div style={{ width: `${((idxSeguro + 1) / chapters.length) * 100}%` }} /></div>
-      <article className="reader" onCopy={bloquear} onCut={bloquear} onContextMenu={bloquear} onDragStart={bloquear} onSelect={bloquear}>
+      <article className="reader" style={{fontSize:(fonte/100*1.12)+'rem'}} onCopy={bloquear} onCut={bloquear} onContextMenu={bloquear} onDragStart={bloquear} onSelect={bloquear}>
         <div className="watermark" aria-hidden="true">{Array.from({ length: 12 }).map((_, i) => <span key={i}>{email}</span>)}</div>
         <p className="badge">{book.collection_name}</p>
         <h2>{cap.title}</h2>
