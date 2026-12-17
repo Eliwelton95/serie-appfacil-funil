@@ -299,13 +299,13 @@ export default function Admin() {
   // ---------- login ----------
   if (!modoLocal && !session) {
     return (
-      <div className="page admin-page">
+      <div className="page admin-page admin-login-page">
         <div className="quiz-box admin-login">
-          <img draggable={false} className="footer-logo footer-logo-light" src="/logo-appfacil-livros.png" alt="AppFácil Livros" />
+          <img draggable={false} className="footer-logo footer-logo-light admin-login-logo" src="/logo-appfacil-livros.png" alt="AppFácil Livros" />
           <p className="badge">Painel de gestão</p>
           <h2>{modoAuth === 'criar' ? '🆕 Criar minha conta de admin' : '🔐 Entrar no painel'}</h2>
           <p className="section-sub">{modoAuth === 'criar'
-            ? 'Uma única vez: 1) crie a senha aqui · 2) confirme no e-mail · 3) você entra direto no painel. Depois, sempre e-mail + senha.'
+            ? 'Uma única vez: 1) crie a senha · 2) confirme no e-mail · 3) entra direto. Depois, e-mail + senha.'
             : 'Sua conta já existe. Entre com seu e-mail e a senha que você criou.'}</p>
           <div className="admin-auth-tabs" role="tablist" aria-label="Entrar ou criar conta">
             <button type="button" role="tab" aria-selected={modoAuth === 'entrar'}
@@ -315,7 +315,7 @@ export default function Admin() {
                     className={modoAuth === 'criar' ? 'admin-auth-tab active' : 'admin-auth-tab'}
                     onClick={() => { setModoAuth('criar'); setErro(''); }}>Criar conta</button>
           </div>
-          <form onSubmit={modoAuth === 'criar' ? criarConta : entrar} className="form">
+          <form onSubmit={modoAuth === 'criar' ? criarConta : entrar} className="form admin-login-form">
             <label>E-mail de administrador
               <input type="email" inputMode="email" autoComplete="email" value={email}
                 onChange={(e) => setEmail(e.target.value)} required placeholder="voce@email.com" />
@@ -338,7 +338,7 @@ export default function Admin() {
             </button>
             <p className="admin-link-help">
               {modoAuth === 'criar'
-                ? 'Use o e-mail de administrador já preenchido. Sua senha fica só com você.'
+                ? 'E-mail já preenchido. Sua senha fica só com você.'
                 : 'Ainda não criou? Toque em “Criar conta” acima — é uma única vez.'}
             </p>
           </form>
