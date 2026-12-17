@@ -1,4 +1,4 @@
-# Série AppFácil — Funil + Minha Biblioteca (leitura sem PDF)
+# AppFácil Livros — Loja especialista em livros (Série AppFácil) + Minha Biblioteca (leitura sem PDF)
 
 Site de vendas dos 31 livros com área do cliente: o cliente compra, o admin libera o
 acesso e ele lê dentro do site (`/minha-biblioteca` → `/ler/:id`). **Nenhum PDF é
@@ -82,3 +82,15 @@ Checkout integrado da InfinitePay, brasileiro:
 3. Redeploy e teste de compra real de R$ 29,90 (Pix e cartão), conferindo retorno,
    webhook, pedido no `/admin` e liberação na Minha Biblioteca.
 Se a InfiniteTag padrão/env estiver errada ou o checkout integrado não estiver habilitado, o checkout mostra aviso honesto e oferece WhatsApp.
+
+## Painel de gestão (/admin)
+Dashboard (livros, pedidos, receita, clientes, acessos, leads, conversão) e abas
+Livros (criar/editar), Ofertas/Preços, Pedidos (status/pago/liberar acesso),
+Clientes/Acessos (liberar/revogar), Leads/Quiz, Relatórios/CSV e Configurações
+(WhatsApp, aviso, texto do topo, InfiniteTag informativa).
+Com Supabase conectado e usuário em `app_admins`, salva no banco e a loja lê
+livros/ofertas/configurações de lá. Sem Supabase, modo local: salva só no navegador.
+Para livro novo acima do Vol. 31 e para as configurações valerem para todos,
+rode o `supabase/schema.sql` atualizado no SQL Editor (libera id > 0 e cria
+`store_settings`). Preço do checkout InfinitePay lê o Supabase quando
+`SUPABASE_SERVICE_ROLE_KEY` está na Vercel; sem ela vale o catálogo do código.
