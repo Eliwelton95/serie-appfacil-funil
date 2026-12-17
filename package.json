@@ -1,7 +1,8 @@
 {
   "dependencies": {
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "web-push": "^3.6.7"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.1",
@@ -13,7 +14,7 @@
     "build": "vite build",
     "dev": "vite",
     "preview": "vite preview",
-    "test": "node src/discovery.test.mjs && node src/chatbot.test.mjs"
+    "test": "node src/discovery.test.mjs && node src/chatbot.test.mjs && node src/reminders.test.mjs"
   },
   "type": "module",
   "version": "1.0.0"
