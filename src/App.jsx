@@ -14,8 +14,58 @@ const addToCart=(id)=>{writeCart([...readCart(),id]);};
 function useCart(){const [ids,setIds]=useState(readCart);useEffect(()=>{const f=()=>setIds(readCart());window.addEventListener('appfacil-cart',f);window.addEventListener('storage',f);return()=>{window.removeEventListener('appfacil-cart',f);window.removeEventListener('storage',f)}},[]);return ids}
 function StoreHeader({busca,setBusca,onCategoria,cartCount,onCart}){
  const [q,setQ]=useState(busca||'');
+ const [menuOpen,setMenuOpen]=useState(false);
+ const [installHint,setInstallHint]=useState('');
+ const menuBtnRef=useRef(null); const drawerRef=useRef(null); const closeBtnRef=useRef(null);
+ const counts=Object.fromEntries(catalogo.collections.map(c=>[c.id,catalogo.books.filter(b=>b.collection===c.id).length]));
+ const closeMenu=()=>{setMenuOpen(false);setInstallHint('');menuBtnRef.current?.focus()};
+ useEffect(()=>{
+   if(!menuOpen)return;
+   const prev=document.body.style.overflow; document.body.style.overflow='hidden';
+   const t=setTimeout(()=>closeBtnRef.current?.focus(),30);
+   const onKey=(e)=>{
+     if(e.key==='Escape'){e.preventDefault();closeMenu()}
+     if(e.key==='Tab'&&drawerRef.current){
+       const els=[...drawerRef.current.querySelectorAll('a[href],button:not([disabled])')].filter(el=>el.offsetParent!==null);
+       if(!els.length)return;
+       const first=els[0],last=els[els.length-1];
+       if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+       else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+     }
+   };
+   window.addEventListener('keydown',onKey);
+   return()=>{clearTimeout(t);document.body.style.overflow=prev;window.removeEventListener('keydown',onKey)};
+ },[menuOpen]);
  const submit=(e)=>{e.preventDefault(); if(setBusca){setBusca(q);document.getElementById('catalogo')?.scrollIntoView({behavior:'smooth'})} else window.location.href='/?q='+encodeURIComponent(q)};
+ const goSection=(id)=>{
+   setMenuOpen(false);
+   if(setBusca){document.getElementById(id)?.scrollIntoView({behavior:'smooth'})}
+   else window.location.href='/#'+id;
+ };
+ const goCollection=(id)=>{
+   setMenuOpen(false);
+   if(onCategoria){onCategoria(id)}
+   else window.location.href='/?cat='+encodeURIComponent(id);
+ };
+ const openCart=()=>{setMenuOpen(false);onCart&&onCart()};
+ const installApp=async()=>{
+   const promptEvent=window.__appfacilInstallPrompt;
+   if(promptEvent){
+     setMenuOpen(false);
+     try{await promptEvent.prompt();await promptEvent.userChoice}catch{}
+     window.__appfacilInstallPrompt=null;
+     return;
+   }
+   const ua=navigator.userAgent||'';
+   const ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+   setInstallHint(ios
+     ?'No iPhone/iPad: toque em Compartilhar ⬆ → Adicionar à Tela de Início → Adicionar.'
+     :/android/i.test(ua)
+       ?'No Android: toque no menu ⋮ do navegador → Instalar aplicativo / Adicionar à tela inicial.'
+       :'No PC (Chrome/Edge): clique no ícone de instalar na barra de endereço ou no menu ⋮ → Instalar aplicativo.');
+ };
  return <div className="store-head-wrap"><header className="store-head">
+  <button ref={menuBtnRef} type="button" className="menu-btn" onClick={()=>setMenuOpen(true)} aria-label="Abrir menu de seções e categorias" aria-expanded={menuOpen} aria-controls="menu-lateral"><span aria-hidden="true">☰</span><span className="menu-btn-text">Menu</span></button>
   <a className="brand store-brand" href="/" aria-label="Série AppFácil — loja de livros"><img src="/logo-appfacil.png" alt="Série AppFácil"/></a>
   <div className="deliver-box"><span>Entrega digital</span><strong>Na Minha Biblioteca</strong></div>
   <form className="store-search" onSubmit={submit} role="search">
@@ -23,13 +73,37 @@ function StoreHeader({busca,setBusca,onCategoria,cartCount,onCart}){
     <input value={q} onChange={(e)=>{setQ(e.target.value);setBusca&&setBusca(e.target.value)}} placeholder="Buscar livros, assuntos e coleções" aria-label="Buscar livros"/>
     <button aria-label="Buscar">⌕</button>
   </form>
-  <nav className="store-actions">
-    <a href="/minha-biblioteca"><span>Olá, leitor</span><strong>Conta e Biblioteca</strong></a>
-    <a href="/#ofertas"><span>Devoluções</span><strong>e Ofertas</strong></a>
-    <button className="cart-btn" onClick={onCart} aria-label="Abrir carrinho">🛒<b>{cartCount}</b><span>Carrinho</span></button>
+  <nav className="store-actions" aria-label="Conta e carrinho">
+    <a className="account-link" href="/minha-biblioteca" aria-label="Conta e Minha Biblioteca"><span className="account-icon" aria-hidden="true">👤</span><span className="account-text">Olá, leitor</span><strong className="account-text">Conta e Biblioteca</strong><span className="account-label" aria-hidden="true">Conta</span></a>
+    <a className="offers-link" href="/#ofertas"><span>Devoluções</span><strong>e Ofertas</strong></a>
+    <button className="cart-btn" onClick={onCart} aria-label={`Abrir carrinho, ${cartCount} ${cartCount===1?'item':'itens'}`}>🛒<b>{cartCount}</b><span>Carrinho</span></button>
   </nav></header>
-  <nav className="cat-nav" aria-label="Categorias"><a href="/#catalogo">☰ Todos os livros</a>{catalogo.collections.map(c=><button key={c.id} onClick={()=>onCategoria?onCategoria(c.id):window.location.href='/?cat='+c.id}>{c.icone} {c.nome}</button>)}<a href="/#ofertas">Ofertas do dia</a><a href="/#quiz">Quiz de leitura</a><a href="/minha-biblioteca">Minha Biblioteca</a></nav>
-  <div className="benefits"><span>⚡ Acesso digital após confirmação</span><span>💳 Pix ou cartão em até 12x · InfinitePay</span><span>📚 31 livros práticos</span><span>🔒 Leitura protegida, sem baixar PDF</span></div>
+  <nav className="cat-nav" aria-label="Categorias"><button type="button" onClick={()=>setMenuOpen(true)} aria-expanded={menuOpen} aria-controls="menu-lateral">☰ Todas as categorias</button>{catalogo.collections.map(c=><button key={c.id} onClick={()=>onCategoria?onCategoria(c.id):window.location.href='/?cat='+c.id}>{c.icone} {c.nome}</button>)}<a href="/#ofertas">Ofertas do dia</a><a href="/#quiz">Quiz de leitura</a><a href="/minha-biblioteca">Minha Biblioteca</a></nav>
+  <div className="benefits" aria-label="Benefícios da loja"><span>⚡ Acesso digital após confirmação</span><span>💳 Pix ou cartão em até 12x · InfinitePay</span><span>📚 31 livros práticos</span><span>🔒 Leitura protegida, sem baixar PDF</span></div>
+  {menuOpen&&<div className="menu-backdrop" onClick={closeMenu}>
+   <aside id="menu-lateral" ref={drawerRef} className="menu-drawer" onClick={e=>e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Menu de seções e categorias">
+    <div className="menu-drawer-head">
+      <div><span>Olá, leitor 👋</span><strong>Seções e categorias</strong></div>
+      <button ref={closeBtnRef} type="button" className="menu-close" onClick={closeMenu} aria-label="Fechar menu">✕</button>
+    </div>
+    <a className="menu-logo" href="/" onClick={()=>setMenuOpen(false)} aria-label="Série AppFácil — início"><img src="/logo-appfacil.png" alt="Série AppFácil"/></a>
+    <nav className="menu-nav" aria-label="Seções da loja">
+      <a href="/" onClick={()=>setMenuOpen(false)}><span>🏠 Início</span><span aria-hidden="true">›</span></a>
+      <button type="button" onClick={()=>goSection('catalogo')}><span>📚 Catálogo completo</span><em>{catalogo.books.length} livros</em></button>
+      <p className="menu-heading">Categorias</p>
+      {catalogo.collections.map(c=><button key={c.id} type="button" onClick={()=>goCollection(c.id)}><span>{c.icone} {c.nome}</span><em>{counts[c.id]} {counts[c.id]===1?'livro':'livros'}</em></button>)}
+      <p className="menu-heading">Sua loja</p>
+      <button type="button" onClick={()=>goSection('ofertas')}><span>🏷️ Ofertas</span><span aria-hidden="true">›</span></button>
+      <button type="button" onClick={()=>goSection('quiz')}><span>🧭 Quiz de leitura</span><span aria-hidden="true">›</span></button>
+      <a href="/minha-biblioteca"><span>📖 Minha Biblioteca</span><span aria-hidden="true">›</span></a>
+      <button type="button" onClick={openCart}><span>🛒 Carrinho</span><em>{cartCount} {cartCount===1?'item':'itens'}</em></button>
+      <button type="button" onClick={installApp}><span>📲 Instalar aplicativo</span><span aria-hidden="true">›</span></button>
+      {installHint&&<p className="menu-install-hint" role="status">{installHint}</p>}
+      <a href={waLink('Olá! Vim pelo site da Série AppFácil e quero saber mais sobre os livros.')} target="_blank" rel="noreferrer"><span>💬 WhatsApp</span><span aria-hidden="true">›</span></a>
+    </nav>
+    <p className="menu-admin"><a href="/admin">Área do autor</a></p>
+   </aside>
+  </div>}
  </div>
 }
 function CartDrawer({open,onClose,onCheckout}){
