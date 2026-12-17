@@ -135,7 +135,7 @@ export default function Admin() {
       offers: ofertasLocais.length ? ofertasLocais : catalogo.offers,
       entitlements: readLocal('entitlements'), profiles: [],
       clicks: readLocal('clicks'), clicksCount: readLocal('clicks').length,
-      settings: getCachedStoreSettings() || {}, settingsFonte: 'local',
+      settings: getCachedStoreSettings() || {}, settingsFonte: 'local', audit: [], auditFonte: 'local',
     });
   };
 
@@ -166,7 +166,7 @@ export default function Admin() {
         setErro(`Você entrou com ${atual.user.email || 'este e-mail'}, mas esse e-mail não é o administrador autorizado.`);
         setDados(null); return;
       }
-      const [leads, quiz, orders, books, offers, clicks, clicksCount, entitlements, profiles, settingsRows] = await Promise.all([
+      const [leads, quiz, orders, books, offers, clicks, clicksCount, entitlements, profiles, settingsRows, audit] = await Promise.all([
         adminSelect('leads', token),
         adminSelect('quiz_responses', token),
         adminSelect('orders', token),
@@ -177,12 +177,13 @@ export default function Admin() {
         adminSelect('entitlements', token).catch(() => []),
         adminSelect('profiles', token).catch(() => []),
         adminSelect('store_settings', token, 'select=value&key=eq.loja').catch(() => null),
+        adminSelect('admin_audit_log', token, 'select=*&order=at.desc&limit=100').catch(() => null),
       ]);
       setDados({
         leads, quiz, orders, books, offers, clicks, entitlements, profiles,
         clicksCount: clicksCount ?? clicks.length,
         settings: settingsRows?.[0]?.value || getCachedStoreSettings() || {},
-        settingsFonte: settingsRows === null ? 'sem-tabela' : 'supabase',
+        settingsFonte: settingsRows === null ? 'sem-tabela' : 'supabase', audit: audit || [], auditFonte: audit === null ? 'sem-tabela' : 'supabase',
       });
     } catch {
       setErro('Não foi possível carregar os dados. Saia e entre de novo com e-mail e senha.');
@@ -509,7 +510,7 @@ export default function Admin() {
     ['dashboard', '📊 Dashboard'], ['bi', '📈 BI Executivo'], ['livros', '📖 Livros'], ['ofertas', '🏷️ Ofertas/Preços'],
     ['pedidos', `🛒 Pedidos${dados ? ` (${dados.orders.length})` : ''}`],
     ['clientes', '🧑 Clientes/Acessos'], ['leads', '👥 Leads/Quiz'],
-    ['relatorios', '📥 Relatórios'], ['config', '⚙️ Configurações'],
+    ['relatorios', '📥 Relatórios'], ['auditoria', '🧾 Auditoria'], ['config', '⚙️ Configurações'],
   ];
 
   return (
@@ -582,6 +583,7 @@ export default function Admin() {
               )}
               {aba === 'leads' && <LeadsQuiz leads={dados.leads} quiz={dados.quiz} />}
               {aba === 'relatorios' && <Relatorios dados={dados} clientes={clientes} />}
+              {aba === 'auditoria' && <Auditoria audit={dados.audit || []} fonte={dados.auditFonte} />}
               {aba === 'config' && (
                 <Configuracoes settings={dados.settings || {}} fonte={dados.settingsFonte}
                                modoLocal={modoLocal} dizer={dizer}
@@ -598,6 +600,20 @@ export default function Admin() {
       </section>
     </div>
   );
+}
+
+
+// ================= Auditoria =================
+function Auditoria({ audit, fonte }) {
+  const [tabela, setTabela] = useState('todas');
+  const tabelas = [...new Set(audit.map((a) => a.table_name).filter(Boolean))];
+  const linhas = tabela === 'todas' ? audit : audit.filter((a) => a.table_name === tabela);
+  return (<div className="admin-card"><h3>🧾 Auditoria</h3>
+    <p className="section-sub">Últimas 100 ações registradas no banco: quem fez, quando e o quê. Ninguém edita nem apaga esse histórico.</p>
+    {fonte !== 'supabase' && <div className="notice">A tabela de auditoria ainda não foi criada neste banco. Rode a migration da Fase 3 no Supabase para começar a registrar.</div>}
+    <label>Filtrar por área<select value={tabela} onChange={(e)=>setTabela(e.target.value)}><option value="todas">Todas</option>{tabelas.map((t)=><option key={t} value={t}>{t}</option>)}</select></label>
+    {!linhas.length ? <p>Nenhuma ação registrada ainda.</p> : <div className="admin-order-cards">{linhas.map((a)=>(<article className="admin-order-card" key={a.id}><strong>{a.action} · {a.table_name}</strong><span>🗓️ {dataFmt(a.at)}</span><span>👤 {a.actor_email || 'sistema'}</span><span>Registro: {a.row_id || '—'}</span></article>))}</div>}
+  </div>);
 }
 
 // ================= Dashboard =================
@@ -771,8 +787,8 @@ function BiExecutivo({ dados, modoLocal }) {
         return livro ? `Vol. ${id} — ${livro.title}` : `Volume ${id}`;
       });
 
-    // Série temporal da receita paga (data de criação do pedido; não há paid_at)
-    const datasPagas = pagos.map((o) => biData(o.created_at)).filter(Boolean);
+    // Série temporal da receita paga (paid_at; pedidos antigos usam created_at)
+    const datasPagas = pagos.map((o) => biData(o.paid_at || o.created_at)).filter(Boolean);
     const primeiraData = datasPagas.length ? new Date(Math.min(...datasPagas.map((d) => d.getTime()))) : hoje;
     const inicioSerie = inicio || biInicioDia(primeiraData);
     const diasSerie = Math.max(1, Math.round((hoje - biInicioDia(inicioSerie)) / 86400000) + 1);
@@ -812,7 +828,7 @@ function BiExecutivo({ dados, modoLocal }) {
       };
       atual.pedidos += 1;
       atual.receita += Number(o.amount || 0);
-      const d = biData(o.created_at);
+      const d = biData(o.paid_at || o.created_at);
       if (d && (!atual.ultima || d > atual.ultima)) atual.ultima = d;
       clientesMap.set(chave, atual);
     });
@@ -910,7 +926,7 @@ function BiExecutivo({ dados, modoLocal }) {
           <h3>📈 Decisão rápida da AppFácil Livros</h3>
           <p className="fineprint">
             {bi.rotuloPeriodo} · fonte: {modoLocal ? 'dados locais deste navegador' : 'Supabase conectado'} ·
-            receita pela data de criação do pedido marcado como pago.
+            receita pela data do pagamento (paid_at); pedidos antigos sem essa data usam a criação.
           </p>
         </div>
         <div className="bi-actions no-print">
