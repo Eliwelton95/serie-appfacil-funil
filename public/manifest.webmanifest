@@ -6,7 +6,7 @@
     "education",
     "shopping"
   ],
-  "description": "AppFácil Livros, loja especialista em livros: 31 livros práticos da Série AppFácil para vender mais, lucrar mais e crescer. Compre e leia na Minha Biblioteca.",
+  "description": "AppFácil Livros, loja especialista em livros: 51 livros práticos da Série AppFácil para vender mais, lucrar mais, fortalecer a fé e crescer. Compre e leia na Minha Biblioteca.",
   "dir": "ltr",
   "display": "standalone",
   "display_override": [
@@ -61,7 +61,7 @@
       "url": "/minha-biblioteca?source=pwa-shortcut"
     },
     {
-      "description": "Ver os 31 livros da AppFácil Livros",
+      "description": "Ver os 51 livros da AppFácil Livros",
       "icons": [
         {
           "sizes": "96x96",
