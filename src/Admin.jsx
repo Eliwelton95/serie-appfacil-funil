@@ -237,7 +237,7 @@ export default function Admin() {
   }
 
   const ABAS = [
-    ['dashboard', '📊 Dashboard'], ['livros', '📖 Livros'], ['ofertas', '🏷️ Ofertas/Preços'],
+    ['dashboard', '📊 Dashboard'], ['bi', '📈 BI Executivo'], ['livros', '📖 Livros'], ['ofertas', '🏷️ Ofertas/Preços'],
     ['pedidos', `🛒 Pedidos${dados ? ` (${dados.orders.length})` : ''}`],
     ['clientes', '🧑 Clientes/Acessos'], ['leads', '👥 Leads/Quiz'],
     ['relatorios', '📥 Relatórios'], ['config', '⚙️ Configurações'],
@@ -281,6 +281,7 @@ export default function Admin() {
             </nav>
             <div className="admin-content">
               {aba === 'dashboard' && <Dashboard dados={dados} clientes={clientes} irPara={setAba} />}
+              {aba === 'bi' && <BiExecutivo dados={dados} modoLocal={modoLocal} />}
               {aba === 'livros' && (
                 <Livros books={dados.books} modoLocal={modoLocal} dizer={dizer}
                         salvar={(id, patch) => salvarRegistro('books', id, patch, 'books')}
@@ -383,6 +384,439 @@ function Dashboard({ dados, clientes, irPara }) {
     </>
   );
 }
+
+// ================= BI Executivo =================
+const biData = (iso) => {
+  if (!iso) return null;
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? null : d;
+};
+const biInicioDia = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+const biChaveDia = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const biInicioSemana = (d) => {
+  const x = biInicioDia(d);
+  const desloc = (x.getDay() + 6) % 7; // segunda-feira
+  x.setDate(x.getDate() - desloc);
+  return x;
+};
+const biPct = (v) => `${Number(v || 0).toFixed(1).replace('.', ',')}%`;
+const biDelta = (atual, anterior) => {
+  if (!anterior) return atual ? 'novo no período' : 'sem base anterior';
+  const v = ((atual - anterior) / Math.abs(anterior)) * 100;
+  return `${v >= 0 ? '▲' : '▼'} ${biPct(Math.abs(v))} vs. período anterior`;
+};
+
+function BiExecutivo({ dados, modoLocal }) {
+  const [periodo, setPeriodo] = useState(30); // 7 | 30 | 90 | 0 (tudo)
+  const [granularidade, setGranularidade] = useState('dia');
+  const [tipoGrafico, setTipoGrafico] = useState('barras');
+
+  const bi = useMemo(() => {
+    const agora = new Date();
+    const hoje = biInicioDia(agora);
+    const inicio = periodo ? new Date(hoje.getTime() - (periodo - 1) * 86400000) : null;
+    const inicioAnterior = periodo ? new Date(inicio.getTime() - periodo * 86400000) : null;
+    const noPeriodo = (row) => {
+      const d = biData(row.created_at);
+      if (!periodo) return true;
+      return Boolean(d && d >= inicio && d <= agora);
+    };
+    const noAnterior = (row) => {
+      const d = biData(row.created_at);
+      return Boolean(periodo && d && d >= inicioAnterior && d < inicio);
+    };
+
+    const orders = (dados.orders || []).filter(noPeriodo);
+    const ordersAnt = (dados.orders || []).filter(noAnterior);
+    const leads = (dados.leads || []).filter(noPeriodo);
+    const leadsAnt = (dados.leads || []).filter(noAnterior);
+    const quiz = (dados.quiz || []).filter(noPeriodo);
+    const acessosPeriodo = (dados.entitlements || []).filter(noPeriodo);
+    const pagos = orders.filter((o) => o.status === 'pago');
+    const pagosAnt = ordersAnt.filter((o) => o.status === 'pago');
+    const receita = pagos.reduce((s, o) => s + Number(o.amount || 0), 0);
+    const receitaAnt = pagosAnt.reduce((s, o) => s + Number(o.amount || 0), 0);
+    const ticket = pagos.length ? receita / pagos.length : 0;
+    const ticketAnt = pagosAnt.length ? receitaAnt / pagosAnt.length : 0;
+    const conversao = leads.length ? (pagos.length / leads.length) * 100 : 0;
+    const conversaoAnt = leadsAnt.length ? (pagosAnt.length / leadsAnt.length) * 100 : 0;
+
+    const emailsClientes = new Set();
+    [...leads, ...orders].forEach((r) => { if (r.email) emailsClientes.add(String(r.email).toLowerCase()); });
+    const acessosAtivosPeriodo = acessosPeriodo.filter((e) => e.active !== false).length;
+    const acessosAtivosTotal = (dados.entitlements || []).filter((e) => e.active !== false).length;
+
+    const ofertasMap = new Map();
+    [...catalogo.offers, ...(dados.offers || [])].forEach((o) => ofertasMap.set(o.id, o));
+    const livrosMap = new Map();
+    [...(dados.books || []), ...catalogo.books].forEach((b) => livrosMap.set(Number(b.id), b));
+
+    const colecaoDoPedido = (o) => {
+      const livro = o.book_id ? livrosMap.get(Number(o.book_id)) : null;
+      if (livro?.collection) return livro.collection;
+      const oferta = ofertasMap.get(o.offer_id);
+      if (oferta?.kind === 'collection' && oferta.collection) return oferta.collection;
+      if (oferta?.kind === 'bundle') return 'catalogo-completo';
+      return oferta?.collection || 'sem-colecao';
+    };
+    const rotuloColecao = (id) => id === 'catalogo-completo'
+      ? 'Catálogo completo (todas)'
+      : id === 'sem-colecao' ? 'Sem coleção identificada' : colecaoNome(id);
+
+    const agrupar = (rows, chaveFn, rotuloFn) => {
+      const map = new Map();
+      rows.forEach((o) => {
+        const chave = chaveFn(o);
+        if (!chave) return;
+        const atual = map.get(chave) || { chave, rotulo: rotuloFn(chave, o), pedidos: 0, receita: 0 };
+        atual.pedidos += 1;
+        atual.receita += Number(o.amount || 0);
+        map.set(chave, atual);
+      });
+      return [...map.values()].sort((a, b) => b.receita - a.receita || b.pedidos - a.pedidos);
+    };
+    const porColecao = agrupar(pagos, colecaoDoPedido, (id) => rotuloColecao(id));
+    const porOferta = agrupar(pagos, (o) => o.offer_id || 'sem-oferta',
+      (id) => ofertasMap.get(id)?.title || id);
+    const porLivro = agrupar(pagos.filter((o) => o.book_id), (o) => String(o.book_id),
+      (id) => {
+        const livro = livrosMap.get(Number(id));
+        return livro ? `Vol. ${id} — ${livro.title}` : `Volume ${id}`;
+      });
+
+    // Série temporal da receita paga (data de criação do pedido; não há paid_at)
+    const datasPagas = pagos.map((o) => biData(o.created_at)).filter(Boolean);
+    const primeiraData = datasPagas.length ? new Date(Math.min(...datasPagas.map((d) => d.getTime()))) : hoje;
+    const inicioSerie = inicio || biInicioDia(primeiraData);
+    const diasSerie = Math.max(1, Math.round((hoje - biInicioDia(inicioSerie)) / 86400000) + 1);
+    const granularidadeEfetiva = granularidade === 'dia' && diasSerie > 366 ? 'semana' : granularidade;
+    const buckets = [];
+    const bucketMap = new Map();
+    const cursor = granularidadeEfetiva === 'semana' ? biInicioSemana(inicioSerie) : biInicioDia(inicioSerie);
+    const fimCursor = granularidadeEfetiva === 'semana' ? biInicioSemana(hoje) : hoje;
+    while (cursor <= fimCursor) {
+      const chave = biChaveDia(cursor);
+      const bucket = {
+        chave,
+        rotulo: cursor.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }),
+        rotuloCompleto: granularidadeEfetiva === 'semana'
+          ? `Semana de ${cursor.toLocaleDateString('pt-BR')}`
+          : cursor.toLocaleDateString('pt-BR'),
+        receita: 0, pedidos: 0,
+      };
+      buckets.push(bucket);
+      bucketMap.set(chave, bucket);
+      cursor.setDate(cursor.getDate() + (granularidadeEfetiva === 'semana' ? 7 : 1));
+    }
+    pagos.forEach((o) => {
+      const d = biData(o.created_at);
+      if (!d) return;
+      const base = granularidadeEfetiva === 'semana' ? biInicioSemana(d) : biInicioDia(d);
+      const bucket = bucketMap.get(biChaveDia(base));
+      if (bucket) { bucket.receita += Number(o.amount || 0); bucket.pedidos += 1; }
+    });
+
+    const clientesMap = new Map();
+    pagos.forEach((o) => {
+      const chave = String(o.email || o.customer_name || 'sem-identificacao').toLowerCase();
+      const atual = clientesMap.get(chave) || {
+        chave, nome: o.customer_name || 'Cliente', email: o.email || '—',
+        pedidos: 0, receita: 0, ultima: null,
+      };
+      atual.pedidos += 1;
+      atual.receita += Number(o.amount || 0);
+      const d = biData(o.created_at);
+      if (d && (!atual.ultima || d > atual.ultima)) atual.ultima = d;
+      clientesMap.set(chave, atual);
+    });
+    const topClientes = [...clientesMap.values()]
+      .sort((a, b) => b.receita - a.receita || b.pedidos - a.pedidos).slice(0, 10);
+
+    const porStatus = STATUS.map((status) => {
+      const rows = orders.filter((o) => o.status === status);
+      return {
+        status, pedidos: rows.length,
+        valor: rows.reduce((s, o) => s + Number(o.amount || 0), 0),
+        pct: orders.length ? (rows.length / orders.length) * 100 : 0,
+      };
+    });
+    const pendentes = orders.filter((o) => ['novo', 'contatado', 'aguardando_pagamento'].includes(o.status));
+    const valorPendente = pendentes.reduce((s, o) => s + Number(o.amount || 0), 0);
+    const melhorBucket = [...buckets].sort((a, b) => b.receita - a.receita)[0];
+    const quizPorColecao = catalogo.collections.map((c) => ({
+      ...c, total: quiz.filter((q) => q.recommended_collection === c.id).length,
+    })).sort((a, b) => b.total - a.total);
+    const clientesRecorrentes = [...clientesMap.values()].filter((c) => c.pedidos > 1).length;
+
+    const insights = [];
+    if (!orders.length && !leads.length) {
+      insights.push('Ainda não há leads nem pedidos neste período. Assim que a loja movimentar, os insights aparecem aqui com dados reais.');
+    } else {
+      if (periodo && receitaAnt) insights.push(`Receita paga ${biDelta(receita, receitaAnt)} (${fmtBRL(receita)} agora contra ${fmtBRL(receitaAnt)} antes).`);
+      if (porColecao[0]) insights.push(`Maior receita por coleção: ${porColecao[0].rotulo}, com ${fmtBRL(porColecao[0].receita)} em ${porColecao[0].pedidos} pedido(s) pago(s).`);
+      if (porOferta[0]) insights.push(`Oferta que mais faturou: ${porOferta[0].rotulo} (${fmtBRL(porOferta[0].receita)}). Vale reforçar essa oferta na divulgação.`);
+      if (porLivro[0]) insights.push(`Livro avulso mais vendido: ${porLivro[0].rotulo}, com ${porLivro[0].pedidos} venda(s) e ${fmtBRL(porLivro[0].receita)}.`);
+      if (pendentes.length) insights.push(`Há ${pendentes.length} pedido(s) aguardando ação, somando ${fmtBRL(valorPendente)}. Priorize follow-up no WhatsApp e liberação após pagamento.`);
+      if (leads.length && !pagos.length) insights.push(`Entraram ${leads.length} lead(s), mas nenhum pedido pago no período. Revise oferta, preço e chamada para o checkout.`);
+      if (leads.length && pagos.length) insights.push(`Conversão lead → pago de ${biPct(conversao)} (${pagos.length} pago(s) para ${leads.length} lead(s) no período).`);
+      if (melhorBucket?.receita) insights.push(`Melhor ${granularidadeEfetiva === 'semana' ? 'semana' : 'dia'} de receita: ${melhorBucket.rotuloCompleto}, com ${fmtBRL(melhorBucket.receita)}.`);
+      if (clientesRecorrentes) insights.push(`${clientesRecorrentes} cliente(s) compraram mais de uma vez no período — base boa para oferta de coleção ou catálogo completo.`);
+      if (quizPorColecao[0]?.total) insights.push(`No quiz, a coleção mais recomendada foi ${quizPorColecao[0].nome} (${quizPorColecao[0].total} resposta(s)). Use isso para escolher o próximo anúncio.`);
+      if (ticket) insights.push(`Ticket médio pago de ${fmtBRL(ticket)}. Empurrar coleção/catálogo tende a elevar esse número sem depender só de volume.`);
+    }
+
+    return {
+      orders, leads, quiz, pagos, receita, receitaAnt, ticket, ticketAnt,
+      conversao, conversaoAnt, clientes: emailsClientes.size,
+      acessosAtivosPeriodo, acessosAtivosTotal, porColecao, porOferta, porLivro,
+      buckets, granularidadeEfetiva, topClientes, porStatus, insights,
+      pendentes: pendentes.length, valorPendente,
+      rotuloPeriodo: periodo ? `Últimos ${periodo} dias` : 'Todo o período',
+    };
+  }, [dados, periodo, granularidade]);
+
+  const exportarCSV = () => {
+    const linhas = [];
+    const add = (secao, indicador, valor, detalhe = '') => linhas.push({ secao, indicador, valor, detalhe });
+    add('Período', bi.rotuloPeriodo, '');
+    add('KPI', 'Receita paga (R$)', bi.receita.toFixed(2).replace('.', ','));
+    add('KPI', 'Pedidos pagos', bi.pagos.length);
+    add('KPI', 'Ticket médio (R$)', bi.ticket.toFixed(2).replace('.', ','));
+    add('KPI', 'Conversão lead -> pago (%)', bi.conversao.toFixed(2).replace('.', ','));
+    add('KPI', 'Clientes únicos no período', bi.clientes);
+    add('KPI', 'Acessos ativos liberados no período', bi.acessosAtivosPeriodo);
+    add('KPI', 'Acessos ativos (total atual)', bi.acessosAtivosTotal);
+    bi.buckets.forEach((b) => add('Receita no tempo', b.rotuloCompleto, b.receita.toFixed(2).replace('.', ','), `${b.pedidos} pedido(s) pago(s)`));
+    bi.porColecao.forEach((r) => add('Vendas por coleção', r.rotulo, r.receita.toFixed(2).replace('.', ','), `${r.pedidos} pedido(s)`));
+    bi.porOferta.forEach((r) => add('Vendas por oferta', r.rotulo, r.receita.toFixed(2).replace('.', ','), `${r.pedidos} pedido(s)`));
+    bi.porLivro.forEach((r) => add('Vendas por livro avulso', r.rotulo, r.receita.toFixed(2).replace('.', ','), `${r.pedidos} pedido(s)`));
+    add('Funil', 'Leads', bi.leads.length);
+    add('Funil', 'Pedidos', bi.orders.length);
+    add('Funil', 'Pedidos pagos', bi.pagos.length);
+    bi.porStatus.forEach((r) => add('Status dos pedidos', r.status, r.pedidos, fmtBRL(r.valor)));
+    bi.topClientes.forEach((c) => add('Top clientes', c.nome, c.receita.toFixed(2).replace('.', ','), `${c.email} · ${c.pedidos} pedido(s)`));
+    bi.insights.forEach((texto, i) => add('Insight', `Insight ${i + 1}`, texto));
+    downloadCSV(`bi-executivo-appfacil-livros-${periodo ? periodo + 'd' : 'tudo'}.csv`, linhas);
+  };
+
+  const imprimir = () => {
+    document.body.classList.add('printing-bi');
+    const limpar = () => document.body.classList.remove('printing-bi');
+    window.addEventListener('afterprint', limpar, { once: true });
+    setTimeout(() => { window.print(); setTimeout(limpar, 500); }, 50);
+  };
+
+  const kpis = [
+    ['💰 Receita paga', fmtBRL(bi.receita), periodo ? biDelta(bi.receita, bi.receitaAnt) : 'total acumulado'],
+    ['✅ Pedidos pagos', bi.pagos.length, `${bi.orders.length} pedido(s) no período`],
+    ['🧾 Ticket médio', fmtBRL(bi.ticket), periodo ? biDelta(bi.ticket, bi.ticketAnt) : 'por pedido pago'],
+    ['🎯 Conversão lead → pago', biPct(bi.conversao), `${bi.pagos.length} pago(s) / ${bi.leads.length} lead(s)`],
+    ['🧑 Clientes', bi.clientes, 'e-mails únicos em leads/pedidos'],
+    ['🔑 Acessos', bi.acessosAtivosPeriodo, `${bi.acessosAtivosTotal} ativo(s) no total atual`],
+  ];
+
+  return (
+    <div className="bi-report">
+      <div className="card bi-head">
+        <div>
+          <p className="badge">BI Executivo</p>
+          <h3>📈 Decisão rápida da AppFácil Livros</h3>
+          <p className="fineprint">
+            {bi.rotuloPeriodo} · fonte: {modoLocal ? 'dados locais deste navegador' : 'Supabase conectado'} ·
+            receita pela data de criação do pedido marcado como pago.
+          </p>
+        </div>
+        <div className="bi-actions no-print">
+          <button className="btn btn-ghost btn-small" onClick={exportarCSV}>⬇️ Exportar CSV</button>
+          <button className="btn btn-gold btn-small" onClick={imprimir}>🖨️ Imprimir / PDF</button>
+        </div>
+      </div>
+
+      <div className="chips admin-tabs bi-filters no-print" role="group" aria-label="Período do BI">
+        {[7, 30, 90, 0].map((p) => (
+          <button key={p} className={periodo === p ? 'chip active' : 'chip'} onClick={() => setPeriodo(p)}>
+            {p ? `${p} dias` : 'Tudo'}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid admin-stats bi-kpis">
+        {kpis.map(([label, valor, detalhe]) => (
+          <div key={label} className="card stat-card bi-kpi">
+            <strong>{valor}</strong><span>{label}</span><small>{detalhe}</small>
+          </div>
+        ))}
+      </div>
+
+      <div className="card bi-panel">
+        <div className="bi-panel-head">
+          <div>
+            <h3>💰 Receita paga por {bi.granularidadeEfetiva}</h3>
+            <p className="fineprint">Total no período: <strong>{fmtBRL(bi.receita)}</strong> em {bi.pagos.length} pedido(s) pago(s).</p>
+          </div>
+          <div className="bi-chart-controls no-print">
+            <div className="chips" role="group" aria-label="Agrupamento da receita">
+              <button className={granularidade === 'dia' ? 'chip active' : 'chip'} onClick={() => setGranularidade('dia')}>Dia</button>
+              <button className={granularidade === 'semana' ? 'chip active' : 'chip'} onClick={() => setGranularidade('semana')}>Semana</button>
+            </div>
+            <div className="chips" role="group" aria-label="Tipo de gráfico">
+              <button className={tipoGrafico === 'barras' ? 'chip active' : 'chip'} onClick={() => setTipoGrafico('barras')}>Barras</button>
+              <button className={tipoGrafico === 'linha' ? 'chip active' : 'chip'} onClick={() => setTipoGrafico('linha')}>Linha</button>
+            </div>
+          </div>
+        </div>
+        <GraficoReceita buckets={bi.buckets} tipo={tipoGrafico} />
+        {granularidade === 'dia' && bi.granularidadeEfetiva === 'semana' && (
+          <p className="fineprint">Período longo: agrupado por semana para o gráfico continuar legível.</p>
+        )}
+      </div>
+
+      <div className="admin-two-col bi-grid">
+        <div className="card bi-panel">
+          <h3>🧭 Funil comercial</h3>
+          <FunilBi leads={bi.leads.length} pedidos={bi.orders.length} pagos={bi.pagos.length} />
+          <p className="fineprint">Contagem do período. Lead e pedido nem sempre são a mesma pessoa; use como termômetro comercial.</p>
+        </div>
+        <div className="card bi-panel">
+          <h3>💡 Insights automáticos</h3>
+          <ul className="bi-insights">
+            {bi.insights.map((texto) => <li key={texto}>{texto}</li>)}
+          </ul>
+        </div>
+      </div>
+
+      <div className="admin-two-col bi-grid">
+        <div className="card bi-panel"><h3>📚 Vendas por coleção</h3><ListaBarrasBi rows={bi.porColecao} vazio="Nenhuma venda paga no período." /></div>
+        <div className="card bi-panel"><h3>🏷️ Vendas por oferta</h3><ListaBarrasBi rows={bi.porOferta} vazio="Nenhuma venda paga no período." /></div>
+      </div>
+
+      <div className="admin-two-col bi-grid">
+        <div className="card bi-panel">
+          <h3>📖 Vendas por livro avulso</h3>
+          <ListaBarrasBi rows={bi.porLivro} vazio="Nenhum livro avulso pago no período. Coleções e catálogo aparecem nos rankings ao lado/acima." />
+        </div>
+        <div className="card bi-panel">
+          <h3>🛒 Status dos pedidos</h3>
+          {bi.porStatus.map((r) => (
+            <div key={r.status} className="admin-bar-row bi-status-row">
+              <span><em className={`status-pill st-${r.status}`}>{r.status}</em></span>
+              <div className="admin-bar"><i style={{ width: `${Math.max(r.pedidos ? 4 : 0, r.pct)}%` }} /></div>
+              <b>{r.pedidos} · {fmtBRL(r.valor)}</b>
+            </div>
+          ))}
+          <p className="fineprint">{bi.pendentes} aguardando ação · {fmtBRL(bi.valorPendente)} em aberto no período.</p>
+        </div>
+      </div>
+
+      <div className="card bi-panel">
+        <h3>🏆 Top clientes no período</h3>
+        <Tabela cols={['Cliente', 'E-mail', 'Pedidos pagos', 'Receita', 'Última compra']}
+                linhas={bi.topClientes.map((c) => [c.nome, c.email, c.pedidos, fmtBRL(c.receita), c.ultima ? c.ultima.toLocaleDateString('pt-BR') : '—'])}
+                vazio="Nenhum cliente pagante no período." />
+      </div>
+
+      <p className="fineprint bi-footnote">
+        BI com dados reais já carregados no painel ({modoLocal ? 'modo local' : 'Supabase'}), sem números inventados.
+        Registros sem data entram só em “Tudo”. Catálogo completo não é rateado por livro/coleção para não distorcer o ranking.
+      </p>
+    </div>
+  );
+}
+
+function GraficoReceita({ buckets, tipo }) {
+  const largura = 720;
+  const altura = 260;
+  const margem = { topo: 18, direita: 18, baixo: 42, esquerda: 72 };
+  const areaW = largura - margem.esquerda - margem.direita;
+  const areaH = altura - margem.topo - margem.baixo;
+  const max = Math.max(1, ...buckets.map((b) => b.receita));
+  const passo = buckets.length ? areaW / buckets.length : areaW;
+  const x = (i) => margem.esquerda + passo * i + passo / 2;
+  const y = (v) => margem.topo + areaH - (v / max) * areaH;
+  const pontos = buckets.map((b, i) => `${x(i)},${y(b.receita)}`).join(' ');
+  const area = buckets.length
+    ? `M ${x(0)} ${margem.topo + areaH} L ${buckets.map((b, i) => `${x(i)} ${y(b.receita)}`).join(' L ')} L ${x(buckets.length - 1)} ${margem.topo + areaH} Z`
+    : '';
+  const rotulos = buckets.filter((_, i) => buckets.length <= 10 || i % Math.ceil(buckets.length / 8) === 0 || i === buckets.length - 1);
+  return (
+    <div className="bi-chart-wrap">
+      <svg className="bi-chart" viewBox={`0 0 ${largura} ${altura}`} role="img"
+           aria-label="Gráfico de receita paga no período">
+        {[0, 0.25, 0.5, 0.75, 1].map((f) => (
+          <g key={f}>
+            <line x1={margem.esquerda} x2={largura - margem.direita}
+                  y1={y(max * f)} y2={y(max * f)} className="bi-grid-line" />
+            <text x={margem.esquerda - 8} y={y(max * f) + 4} textAnchor="end" className="bi-axis">
+              {fmtBRL(max * f).replace(',00', '')}
+            </text>
+          </g>
+        ))}
+        {tipo === 'barras' ? buckets.map((b, i) => (
+          <rect key={b.chave} x={margem.esquerda + passo * i + Math.min(4, passo * 0.18)}
+                y={y(b.receita)} width={Math.max(2, passo * 0.64)}
+                height={Math.max(b.receita ? 3 : 0, margem.topo + areaH - y(b.receita))}
+                rx="4" className="bi-bar-rect">
+            <title>{`${b.rotuloCompleto}: ${fmtBRL(b.receita)} · ${b.pedidos} pedido(s)`}</title>
+          </rect>
+        )) : (
+          <>
+            <path d={area} className="bi-area" />
+            <polyline points={pontos} className="bi-line" />
+            {buckets.map((b, i) => (
+              <circle key={b.chave} cx={x(i)} cy={y(b.receita)} r="4" className="bi-dot">
+                <title>{`${b.rotuloCompleto}: ${fmtBRL(b.receita)} · ${b.pedidos} pedido(s)`}</title>
+              </circle>
+            ))}
+          </>
+        )}
+        {rotulos.map((b) => {
+          const i = buckets.indexOf(b);
+          return (
+            <text key={b.chave} x={x(i)} y={altura - 14} textAnchor="middle" className="bi-axis">{b.rotulo}</text>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
+function ListaBarrasBi({ rows, vazio }) {
+  const max = Math.max(1, ...rows.map((r) => r.receita));
+  if (!rows.length) return <p className="fineprint">{vazio}</p>;
+  return rows.slice(0, 10).map((r) => (
+    <div key={r.chave} className="admin-bar-row bi-rank-row">
+      <span title={r.rotulo}>{r.rotulo}</span>
+      <div className="admin-bar"><i style={{ width: `${Math.max(4, (r.receita / max) * 100)}%` }} /></div>
+      <b>{fmtBRL(r.receita)}<small>{r.pedidos} pedido(s)</small></b>
+    </div>
+  ));
+}
+
+function FunilBi({ leads, pedidos, pagos }) {
+  const etapas = [
+    ['👥 Leads', leads, '#0759c7'],
+    ['🛒 Pedidos', pedidos, '#00a878'],
+    ['✅ Pagos', pagos, '#d9a441'],
+  ];
+  const max = Math.max(1, leads, pedidos, pagos);
+  return (
+    <div className="bi-funnel">
+      {etapas.map(([label, valor, cor], i) => (
+        <div key={label} className="bi-funnel-step">
+          <div className="bi-funnel-bar" style={{ width: `${Math.max(valor ? 18 : 8, (valor / max) * 100)}%`, background: cor }}>
+            <span>{label}</span><strong>{valor}</strong>
+          </div>
+          {i < etapas.length - 1 && (
+            <small>
+              {etapas[i][1] ? biPct((etapas[i + 1][1] / etapas[i][1]) * 100) : '—'} para a próxima etapa
+            </small>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 
 // ================= Livros =================
 function Livros({ books, modoLocal, dizer, salvar, criar, excluir }) {
