@@ -17,6 +17,93 @@ const dataFmt = (iso) => (iso ? new Date(iso).toLocaleString('pt-BR') : '—');
 const slugify = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'livro';
 const colecaoNome = (id) => catalogo.collections.find((c) => c.id === id)?.nome || id || '—';
+const STATUS_LABEL = {
+  novo: 'Novo', contatado: 'Contatado', aguardando_pagamento: 'Aguardando pagamento',
+  pago: 'Pago', cancelado: 'Cancelado',
+};
+const normalizarBusca = (valor) => String(valor || '').toLowerCase().normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '').trim();
+const apenasDigitos = (valor) => String(valor || '').replace(/\D/g, '');
+
+// Link direto para o cliente do pedido, com mensagem pronta conforme o status.
+const whatsappPedidoUrl = (order, ofertaTitulo) => {
+  let numero = apenasDigitos(order.whatsapp);
+  if (numero.length === 10 || numero.length === 11) numero = `55${numero}`;
+  if (numero.length < 12 || numero.length > 13) return null;
+  const nome = String(order.customer_name || '').trim().split(/\s+/)[0];
+  const saudacao = nome ? `Olá, ${nome}!` : 'Olá!';
+  const oferta = ofertaTitulo || order.offer_id || 'seu pedido';
+  const texto = order.status === 'pago'
+    ? `${saudacao} Aqui é da AppFácil Livros. Seu pedido de ${oferta} foi confirmado e estamos cuidando da liberação do seu acesso à Minha Biblioteca.`
+    : ['novo', 'contatado', 'aguardando_pagamento'].includes(order.status)
+      ? `${saudacao} Aqui é da AppFácil Livros. Vi seu pedido de ${oferta} e posso te ajudar a concluir o pagamento e liberar seu acesso à Minha Biblioteca.`
+      : `${saudacao} Aqui é da AppFácil Livros. Estou falando sobre seu pedido de ${oferta}. Posso te ajudar?`;
+  return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
+};
+
+const idsCarrinhoPedido = (order, books) => {
+  const ids = new Set();
+  const adicionar = (valor) => {
+    if (Array.isArray(valor)) { valor.forEach(adicionar); return; }
+    const n = Number(valor);
+    if (Number.isInteger(n) && n > 0) ids.add(n);
+  };
+  adicionar(order.book_ids);
+  if (typeof order.book_ids === 'string') {
+    try { adicionar(JSON.parse(order.book_ids)); } catch { order.book_ids.split(/[^0-9]+/).forEach(adicionar); }
+  }
+  const notes = String(order.notes || '');
+  const marcados = notes.match(/(?:book_ids|livros?_ids|volumes?)\s*[:=]\s*\[?([0-9,;\s]+)\]?/i);
+  if (marcados) marcados[1].split(/[^0-9]+/).forEach(adicionar);
+  if (!ids.size && notes) {
+    (books?.length ? books : catalogo.books).forEach((b) => {
+      if (b.title && notes.includes(b.title)) ids.add(Number(b.id));
+    });
+  }
+  return [...ids];
+};
+
+// Um pedido pago só sai da fila quando o acesso comprado está realmente ativo.
+const pedidoTemAcesso = (order, entitlements = [], offers = [], books = []) => {
+  if (!order.email) return false;
+  const ativos = entitlements.filter((e) => e.active !== false
+    && (e.user_email || '').toLowerCase() === order.email.toLowerCase());
+  if (order.offer_id !== 'carrinho' && ativos.some((e) => e.order_id && e.order_id === order.id)) return true;
+  const temCatalogo = ativos.some((e) => e.scope === 'catalog');
+  const cobreLivro = (bookId) => {
+    const livro = books.find((b) => Number(b.id) === Number(bookId))
+      || catalogo.books.find((b) => Number(b.id) === Number(bookId));
+    return temCatalogo || ativos.some((e) => (e.scope === 'book' && Number(e.book_id) === Number(bookId))
+      || (e.scope === 'collection' && livro && e.collection === livro.collection));
+  };
+  if (order.offer_id === 'carrinho') {
+    const ids = idsCarrinhoPedido(order, books);
+    return ids.length > 0 && ids.every(cobreLivro);
+  }
+  const offer = offers.find((o) => o.id === order.offer_id)
+    || catalogo.offers.find((o) => o.id === order.offer_id);
+  if (!offer) return false;
+  if (offer.kind === 'bundle') return temCatalogo;
+  if (offer.kind === 'collection') {
+    return temCatalogo || ativos.some((e) => e.scope === 'collection' && e.collection === offer.collection);
+  }
+  if (offer.kind === 'book') return Boolean(order.book_id) && cobreLivro(order.book_id);
+  return false;
+};
+
+const FILA_PEDIDOS = {
+  recente: { rotulo: '⏳ Aguardando pagamento recente (<24h)', curto: 'Recente (<24h)', descricao: 'Follow-up rápido no WhatsApp.' },
+  abandonado: { rotulo: '🛒 Abandonado (>24h)', curto: 'Abandonado (>24h)', descricao: 'Recuperar ou cancelar depois de conferir.' },
+  pago_sem_acesso: { rotulo: '🔑 Pago sem acesso liberado', curto: 'Pago sem acesso', descricao: 'Prioridade máxima: liberar a biblioteca.' },
+};
+const categoriaPedido = (order, entitlements, offers, books, agora = Date.now()) => {
+  if (order.status === 'pago') {
+    return pedidoTemAcesso(order, entitlements, offers, books) ? null : 'pago_sem_acesso';
+  }
+  if (!['novo', 'contatado', 'aguardando_pagamento'].includes(order.status)) return null;
+  const criado = order.created_at ? new Date(order.created_at).getTime() : NaN;
+  return Number.isFinite(criado) && agora - criado > 24 * 60 * 60 * 1000 ? 'abandonado' : 'recente';
+};
 
 export default function Admin() {
   const [session, setSession] = useState(() => getAdminSession());
@@ -29,6 +116,8 @@ export default function Admin() {
   const [entrando, setEntrando] = useState(false);
   const processandoLinkRef = useRef(false);
   const [aba, setAba] = useState('dashboard');
+  const [pedidosVisao, setPedidosVisao] = useState({ visao: 'todos', nonce: 0 });
+  const irParaPedidos = (visao = 'todos') => { setPedidosVisao((atual) => ({ visao, nonce: atual.nonce + 1 })); setAba('pedidos'); };
   const [dados, setDados] = useState(null);
   const [carregando, setCarregando] = useState(false);
   const [aviso, setAviso] = useState('');
@@ -466,7 +555,7 @@ export default function Admin() {
               ))}
             </nav>
             <div className="admin-content">
-              {aba === 'dashboard' && <Dashboard dados={dados} clientes={clientes} irPara={setAba} />}
+              {aba === 'dashboard' && <Dashboard dados={dados} clientes={clientes} irPara={setAba} irParaPedidos={irParaPedidos} />}
               {aba === 'bi' && <BiExecutivo dados={dados} modoLocal={modoLocal} />}
               {aba === 'livros' && (
                 <Livros books={dados.books} modoLocal={modoLocal} dizer={dizer}
@@ -482,7 +571,9 @@ export default function Admin() {
                          excluir={(id) => excluirRegistro('offers', id, 'offers')} />
               )}
               {aba === 'pedidos' && (
-                <Pedidos orders={dados.orders} mudarStatus={mudarStatus} liberarDoPedido={liberarDoPedido} />
+                <Pedidos key={pedidosVisao.nonce} orders={dados.orders} offers={dados.offers} books={dados.books}
+                                 entitlements={dados.entitlements || []} visaoInicial={pedidosVisao.visao}
+                                 mudarStatus={mudarStatus} liberarDoPedido={liberarDoPedido} />
               )}
               {aba === 'clientes' && (
                 <ClientesAcessos clientes={clientes} books={dados.books}
@@ -510,10 +601,14 @@ export default function Admin() {
 }
 
 // ================= Dashboard =================
-function Dashboard({ dados, clientes, irPara }) {
+function Dashboard({ dados, clientes, irPara, irParaPedidos }) {
   const pagos = dados.orders.filter((o) => o.status === 'pago');
   const receita = pagos.reduce((s, o) => s + Number(o.amount || 0), 0);
-  const pendentes = dados.orders.filter((o) => ['novo', 'aguardando_pagamento', 'contatado'].includes(o.status)).length;
+  const fila = { recente: 0, abandonado: 0, pago_sem_acesso: 0 };
+  dados.orders.forEach((o) => {
+    const categoria = categoriaPedido(o, dados.entitlements || [], dados.offers, dados.books);
+    if (categoria) fila[categoria] += 1;
+  });
   const acessosAtivos = (dados.entitlements || []).filter((e) => e.active !== false).length;
   const livrosAtivos = dados.books.filter((b) => b.active !== false).length;
   const conversao = dados.leads.length ? (pagos.length / dados.leads.length) * 100 : 0;
@@ -522,11 +617,14 @@ function Dashboard({ dados, clientes, irPara }) {
   pagos.forEach((o) => { porOferta[o.offer_id] = (porOferta[o.offer_id] || 0) + Number(o.amount || 0); });
   const topOfertas = Object.entries(porOferta).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const maxOferta = topOfertas[0]?.[1] || 1;
-  const recentes = [...dados.orders].slice(0, 6);
+  const recentes = [...dados.orders]
+    .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0)).slice(0, 6);
   const cards = [
     ['📖 Livros ativos', `${livrosAtivos}/${dados.books.length}`, 'livros'],
     ['🛒 Pedidos', dados.orders.length, 'pedidos'],
-    ['⏳ Aguardando ação', pendentes, 'pedidos'],
+    [FILA_PEDIDOS.recente.rotulo, fila.recente, 'pedidos', 'recente'],
+    [FILA_PEDIDOS.abandonado.rotulo, fila.abandonado, 'pedidos', 'abandonado'],
+    [FILA_PEDIDOS.pago_sem_acesso.rotulo, fila.pago_sem_acesso, 'pedidos', 'pago_sem_acesso'],
     ['💰 Receita paga', fmtBRL(receita), 'relatorios'],
     ['🧾 Ticket médio', fmtBRL(ticket), 'relatorios'],
     ['🧑 Clientes', clientes.length, 'clientes'],
@@ -539,8 +637,9 @@ function Dashboard({ dados, clientes, irPara }) {
   return (
     <>
       <div className="grid admin-stats">
-        {cards.map(([label, valor, destino]) => (
-          <button key={label} className="card stat-card admin-stat" onClick={() => irPara(destino)}>
+        {cards.map(([label, valor, destino, visao]) => (
+          <button key={label} className="card stat-card admin-stat"
+                  onClick={() => (visao ? irParaPedidos(visao) : irPara(destino))}>
             <strong>{valor}</strong><span>{label}</span>
           </button>
         ))}
@@ -563,7 +662,7 @@ function Dashboard({ dados, clientes, irPara }) {
           {recentes.map((o) => (
             <p key={o.id} className="admin-recent">
               <span>{o.customer_name || o.email || 'Cliente'} · {o.offer_id}</span>
-              <b>{fmtBRL(o.amount)}</b><em className={`status-pill st-${o.status}`}>{o.status}</em>
+              <b>{fmtBRL(o.amount)}</b><em className={`status-pill st-${o.status}`}>{STATUS_LABEL[o.status] || o.status}</em>
             </p>
           ))}
           <button className="btn btn-ghost btn-small" onClick={() => irPara('pedidos')}>Ver todos os pedidos →</button>
@@ -1089,6 +1188,14 @@ function Livros({ books, modoLocal, dizer, salvar, criar, excluir, verificarExcl
       dizer('⚠️ Não consegui excluir. Use Arquivar para tirar da loja sem apagar nada.');
     }
   };
+  const acoesLivro = (b) => (
+    <>
+      <button className="btn btn-ghost btn-small" onClick={() => abrir(b)}>Editar</button>
+      <a className="btn btn-ghost btn-small" href={`/livro/${b.id}`} target="_blank" rel="noreferrer">Ver</a>
+      <button className="btn btn-ghost btn-small" onClick={() => arquivar(b)}>{b.active === false ? 'Desarquivar' : 'Arquivar'}</button>
+      <button className="btn btn-ghost btn-small btn-danger-outline" onClick={() => abrirExclusao(b)}>Excluir</button>
+    </>
+  );
   return (
     <>
       <div className="admin-toolbar">
@@ -1156,7 +1263,8 @@ function Livros({ books, modoLocal, dizer, salvar, criar, excluir, verificarExcl
           <p className="fineprint">Editar a sinopse aqui troca o texto exibido na página do livro. Prévia gratuita e capítulos de leitura são carregados à parte (não mudam por este formulário).</p>
         </form>
       )}
-      <div className="table-wrap">
+      <p className="fineprint admin-result-count">Mostrando {lista.length} de {books.length} livro(s).</p>
+      <div className="table-wrap livros-table">
         <table className="table">
           <thead><tr><th>Capa</th><th>Vol.</th><th>Título</th><th>Coleção</th><th>Pág.</th><th>Preço</th><th>Ativo</th><th>Ações</th></tr></thead>
           <tbody>
@@ -1167,17 +1275,31 @@ function Livros({ books, modoLocal, dizer, salvar, criar, excluir, verificarExcl
                 <td>{colecaoNome(b.collection)}</td><td>{b.pages || '—'}</td>
                 <td>{fmtBRL(b.price)}</td>
                 <td>{b.active === false ? '🚫 não' : '✅ sim'}</td>
-                <td className="admin-actions">
-                  <button className="btn btn-ghost btn-small" onClick={() => abrir(b)}>Editar</button>
-                  <a className="btn btn-ghost btn-small" href={`/livro/${b.id}`} target="_blank" rel="noreferrer">Ver</a>
-                  <button className="btn btn-ghost btn-small" onClick={() => arquivar(b)}>{b.active === false ? 'Desarquivar' : 'Arquivar'}</button>
-                  <button className="btn btn-ghost btn-small btn-danger-outline" onClick={() => abrirExclusao(b)}>Excluir</button>
-                </td>
+                <td className="admin-actions">{acoesLivro(b)}</td>
               </tr>
             ))}
             {lista.length === 0 && <tr><td colSpan="8">Nenhum livro encontrado.</td></tr>}
           </tbody>
         </table>
+      </div>
+      <div className="admin-book-cards" aria-label="Livros">
+        {lista.map((b) => (
+          <article key={b.id} className="card admin-book-card">
+            <img draggable={false} className="admin-book-cover" src={coverSrc(b)} onError={coverFallback} alt="" />
+            <div className="admin-book-info">
+              <div className="admin-card-head">
+                <strong>Vol. {b.id} — {b.title}</strong>
+                <span className={b.active === false ? 'status-pill st-cancelado' : 'status-pill st-pago'}>
+                  {b.active === false ? 'Arquivado' : 'Ativo'}
+                </span>
+              </div>
+              <p>{colecaoNome(b.collection)}{b.pages ? ` · ${b.pages} páginas` : ''}</p>
+              <b className="admin-card-price">{fmtBRL(b.price)}</b>
+              <div className="admin-card-actions">{acoesLivro(b)}</div>
+            </div>
+          </article>
+        ))}
+        {lista.length === 0 && <p className="card admin-empty">Nenhum livro encontrado. Ajuste a busca ou a coleção.</p>}
       </div>
       {exclusao && (
         <div className="modal-backdrop" role="presentation" onClick={() => !exclusao.excluindo && setExclusao(null)}>
@@ -1330,10 +1452,18 @@ function Ofertas({ offers, modoLocal, dizer, salvar, criar, excluir }) {
 }
 
 // ================= Pedidos =================
-function Pedidos({ orders, mudarStatus, liberarDoPedido }) {
+function Pedidos({ orders, offers = [], books = [], entitlements = [], visaoInicial = 'todos', mudarStatus, liberarDoPedido }) {
+  const POR_PAGINA = 25;
+  const [busca, setBusca] = useState('');
   const [filtro, setFiltro] = useState('todos');
+  const [ordenacao, setOrdenacao] = useState('recentes');
+  const [visao, setVisao] = useState(visaoInicial);
+  const [pagina, setPagina] = useState(1);
   const [pendente, setPendente] = useState(null); // { order, status }
   const [salvandoStatus, setSalvandoStatus] = useState(false);
+
+  useEffect(() => { setPagina(1); }, [busca, filtro, ordenacao, visao]);
+
   const pedirMudanca = (order, status) => {
     if (status === order.status) return;
     if (status === 'pago' || status === 'cancelado') { setPendente({ order, status }); return; }
@@ -1346,47 +1476,198 @@ function Pedidos({ orders, mudarStatus, liberarDoPedido }) {
     setSalvandoStatus(false);
     if (ok) setPendente(null);
   };
-  const lista = orders.filter((o) => filtro === 'todos' || o.status === filtro);
+
+  const ofertaTitulo = (order) => {
+    const offer = offers.find((o) => o.id === order.offer_id)
+      || catalogo.offers.find((o) => o.id === order.offer_id);
+    if (order.offer_id === 'carrinho') return 'Carrinho de livros';
+    const base = offer?.title || order.offer_id || 'Pedido';
+    if (!order.book_id) return base;
+    const livro = books.find((b) => Number(b.id) === Number(order.book_id))
+      || catalogo.books.find((b) => Number(b.id) === Number(order.book_id));
+    return livro ? `${base} · Vol. ${livro.id} — ${livro.title}` : `${base} (vol. ${order.book_id})`;
+  };
+
+  const categorias = useMemo(() => {
+    const agora = Date.now();
+    return new Map(orders.map((o) => [o.id, categoriaPedido(o, entitlements, offers, books, agora)]));
+  }, [orders, entitlements, offers, books]);
+
+  const fila = useMemo(() => {
+    const resumo = {
+      todos: { total: orders.length, valor: orders.reduce((s, o) => s + Number(o.amount || 0), 0) },
+      recente: { total: 0, valor: 0 }, abandonado: { total: 0, valor: 0 }, pago_sem_acesso: { total: 0, valor: 0 },
+    };
+    orders.forEach((o) => {
+      const categoria = categorias.get(o.id);
+      if (categoria) { resumo[categoria].total += 1; resumo[categoria].valor += Number(o.amount || 0); }
+    });
+    return resumo;
+  }, [orders, categorias]);
+
+  const lista = useMemo(() => {
+    const termo = normalizarBusca(busca);
+    const termoDigitos = apenasDigitos(busca);
+    const filtrados = orders.filter((o) => {
+      if (visao !== 'todos' && categorias.get(o.id) !== visao) return false;
+      if (filtro !== 'todos' && o.status !== filtro) return false;
+      if (!termo) return true;
+      const texto = normalizarBusca([o.customer_name, o.email, o.whatsapp, o.offer_id, ofertaTitulo(o)].join(' '));
+      return texto.includes(termo)
+        || (termoDigitos.length >= 3 && apenasDigitos(o.whatsapp).includes(termoDigitos));
+    });
+    const data = (o) => new Date(o.created_at || 0).getTime() || 0;
+    return [...filtrados].sort((a, b) => {
+      if (ordenacao === 'antigos') return data(a) - data(b);
+      if (ordenacao === 'maior_valor') return Number(b.amount || 0) - Number(a.amount || 0);
+      if (ordenacao === 'menor_valor') return Number(a.amount || 0) - Number(b.amount || 0);
+      if (ordenacao === 'nome') return String(a.customer_name || a.email || '').localeCompare(String(b.customer_name || b.email || ''), 'pt-BR');
+      return data(b) - data(a); // recentes
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orders, busca, filtro, ordenacao, visao, categorias, offers, books]);
+
+  const totalPaginas = Math.max(1, Math.ceil(lista.length / POR_PAGINA));
+  const paginaAtual = Math.min(pagina, totalPaginas);
+  const inicio = (paginaAtual - 1) * POR_PAGINA;
+  const paginaItens = lista.slice(inicio, inicio + POR_PAGINA);
+
+  const botaoWhats = (order) => {
+    const url = whatsappPedidoUrl(order, ofertaTitulo(order));
+    return url
+      ? <a className="btn btn-whats btn-small" href={url} target="_blank" rel="noreferrer">💬 WhatsApp</a>
+      : <span className="fineprint">sem WhatsApp válido</span>;
+  };
+  const seletorStatus = (order) => (
+    <select value={order.status} onChange={(e) => pedirMudanca(order, e.target.value)}
+            aria-label={`Status do pedido de ${order.customer_name || order.email || 'cliente'}`}>
+      {STATUS.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
+    </select>
+  );
+  const entrega = (order) => {
+    if (order.status !== 'pago') return <span className="fineprint">marque como pago</span>;
+    if (categorias.get(order.id) === 'pago_sem_acesso') {
+      return <button className="btn btn-gold btn-small" onClick={() => liberarDoPedido(order)}>🔑 Liberar acesso</button>;
+    }
+    return <span className="status-pill st-pago">✅ Acesso liberado</span>;
+  };
+  const paginacao = lista.length > POR_PAGINA && (
+    <nav className="admin-pagination" aria-label="Páginas de pedidos">
+      <button type="button" className="btn btn-ghost btn-small" disabled={paginaAtual <= 1}
+              onClick={() => setPagina(paginaAtual - 1)}>← Anterior</button>
+      <span>Página {paginaAtual} de {totalPaginas}</span>
+      <button type="button" className="btn btn-ghost btn-small" disabled={paginaAtual >= totalPaginas}
+              onClick={() => setPagina(paginaAtual + 1)}>Próxima →</button>
+    </nav>
+  );
+
   return (
     <>
-      <div className="admin-toolbar">
+      <div className="admin-queue-grid" role="group" aria-label="Fila de ação dos pedidos">
+        <button type="button" className={visao === 'todos' ? 'card admin-queue-card active' : 'card admin-queue-card'}
+                onClick={() => setVisao('todos')} aria-pressed={visao === 'todos'}>
+          <span>🛒 Todos os pedidos</span><strong>{fila.todos.total}</strong>
+          <small>{fmtBRL(fila.todos.valor)} no total</small>
+        </button>
+        {Object.entries(FILA_PEDIDOS).map(([id, item]) => (
+          <button key={id} type="button" className={visao === id ? 'card admin-queue-card active' : 'card admin-queue-card'}
+                  onClick={() => setVisao(id)} aria-pressed={visao === id}>
+            <span>{item.rotulo}</span><strong>{fila[id].total}</strong>
+            <small>{fmtBRL(fila[id].valor)} · {item.descricao}</small>
+          </button>
+        ))}
+      </div>
+
+      <div className="admin-toolbar admin-orders-toolbar">
+        <input className="search admin-search" type="search" value={busca}
+               onChange={(e) => setBusca(e.target.value)}
+               placeholder="🔎 Buscar nome, e-mail ou WhatsApp..."
+               aria-label="Buscar pedidos por nome, e-mail ou WhatsApp" />
         <select value={filtro} onChange={(e) => setFiltro(e.target.value)} aria-label="Filtrar por status">
           <option value="todos">Todos os status ({orders.length})</option>
-          {STATUS.map((s) => <option key={s} value={s}>{s} ({orders.filter((o) => o.status === s).length})</option>)}
+          {STATUS.map((s) => (
+            <option key={s} value={s}>{STATUS_LABEL[s]} ({orders.filter((o) => o.status === s).length})</option>
+          ))}
         </select>
-        <button className="btn btn-ghost btn-small" onClick={() => downloadCSV('pedidos-appfacil-livros.csv', orders)}>⬇️ Exportar CSV</button>
+        <select value={ordenacao} onChange={(e) => setOrdenacao(e.target.value)} aria-label="Ordenar pedidos">
+          <option value="recentes">Mais recentes</option>
+          <option value="antigos">Mais antigos</option>
+          <option value="maior_valor">Maior valor</option>
+          <option value="menor_valor">Menor valor</option>
+          <option value="nome">Nome (A–Z)</option>
+        </select>
+        <button className="btn btn-ghost btn-small" disabled={!lista.length}
+                onClick={() => downloadCSV('pedidos-appfacil-livros.csv', lista)}>
+          ⬇️ Exportar CSV ({lista.length})
+        </button>
       </div>
-      <div className="table-wrap">
+      <p className="fineprint admin-result-count" role="status">
+        {lista.length === 0
+          ? 'Nenhum pedido encontrado nesta visão.'
+          : `Mostrando ${inicio + 1}–${inicio + paginaItens.length} de ${lista.length} pedido(s), ${POR_PAGINA} por página.`}
+      </p>
+
+      <div className="table-wrap pedidos-table">
         <table className="table">
-          <thead><tr><th>Cliente</th><th>Contato</th><th>Oferta</th><th>Valor</th><th>Status</th><th>Entrega</th><th>Data</th></tr></thead>
+          <thead><tr><th>Cliente</th><th>Contato</th><th>Oferta</th><th>Valor</th><th>Status</th><th>Entrega</th><th>Data</th><th>Ações</th></tr></thead>
           <tbody>
-            {lista.map((o) => (
+            {paginaItens.map((o) => (
               <tr key={o.id}>
-                <td>{o.customer_name || '—'}</td>
-                <td>{o.email || '—'}{o.whatsapp ? <><br />{o.whatsapp}</> : null}</td>
-                <td>{o.offer_id}{o.book_id ? ` (vol. ${o.book_id})` : ''}</td>
-                <td>{fmtBRL(o.amount)}</td>
-                <td>
-                  <select value={o.status} onChange={(e) => pedirMudanca(o, e.target.value)} aria-label="Status do pedido">
-                    {STATUS.map((s) => <option key={s} value={s}>{s}</option>)}
-                  </select>
+                <td><strong>{o.customer_name || '—'}</strong>
+                  {categorias.get(o.id) && <><br /><span className="status-pill st-aguardando_pagamento">{FILA_PEDIDOS[categorias.get(o.id)].curto}</span></>}
                 </td>
-                <td>{o.status === 'pago'
-                  ? <button className="btn btn-gold btn-small" onClick={() => liberarDoPedido(o)}>🔑 Liberar acesso</button>
-                  : <span className="fineprint">marque como pago</span>}</td>
+                <td>{o.email || '—'}{o.whatsapp ? <><br />{o.whatsapp}</> : null}</td>
+                <td>{ofertaTitulo(o)}</td>
+                <td>{fmtBRL(o.amount)}</td>
+                <td>{seletorStatus(o)}</td>
+                <td>{entrega(o)}</td>
                 <td>{dataFmt(o.created_at)}</td>
+                <td className="admin-actions">{botaoWhats(o)}</td>
               </tr>
             ))}
-            {lista.length === 0 && <tr><td colSpan="7">Nenhum pedido neste filtro.</td></tr>}
+            {paginaItens.length === 0 && <tr><td colSpan="8">Nenhum pedido encontrado. Ajuste a busca, o status ou a fila acima.</td></tr>}
           </tbody>
         </table>
       </div>
+
+      <div className="admin-order-cards" aria-label="Pedidos">
+        {paginaItens.map((o) => (
+          <article key={o.id} className="card admin-order-card">
+            <div className="admin-card-head">
+              <strong>{o.customer_name || 'Cliente sem nome'}</strong>
+              <span className={`status-pill st-${o.status}`}>{STATUS_LABEL[o.status] || o.status}</span>
+            </div>
+            {categorias.get(o.id) && (
+              <p className="admin-queue-tag">{FILA_PEDIDOS[categorias.get(o.id)].rotulo}</p>
+            )}
+            <p className="admin-order-offer">{ofertaTitulo(o)}</p>
+            <div className="admin-order-meta">
+              <span>💰 <b>{fmtBRL(o.amount)}</b></span>
+              <span>🗓️ {dataFmt(o.created_at)}</span>
+              {o.email && <span>✉️ {o.email}</span>}
+              {o.whatsapp && <span>📱 {o.whatsapp}</span>}
+            </div>
+            <label className="admin-order-status">Status do pedido
+              {seletorStatus(o)}
+            </label>
+            <div className="admin-card-actions">
+              {entrega(o)}
+              {botaoWhats(o)}
+            </div>
+          </article>
+        ))}
+        {paginaItens.length === 0 && (
+          <p className="card admin-empty">Nenhum pedido encontrado. Ajuste a busca, o status ou a fila acima.</p>
+        )}
+      </div>
+      {paginacao}
+
       {pendente && (
         <div className="modal-backdrop" role="presentation" onClick={() => !salvandoStatus && setPendente(null)}>
           <div className="modal admin-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirmar-status-titulo"
                onClick={(e) => e.stopPropagation()}>
             <h3 id="confirmar-status-titulo">{pendente.status === 'pago' ? '✅ Marcar pedido como pago?' : '🚫 Cancelar este pedido?'}</h3>
-            <p><strong>{pendente.order.customer_name || pendente.order.email || 'Cliente'}</strong> · {pendente.order.offer_id} · {fmtBRL(pendente.order.amount)}</p>
+            <p><strong>{pendente.order.customer_name || pendente.order.email || 'Cliente'}</strong> · {ofertaTitulo(pendente.order)} · {fmtBRL(pendente.order.amount)}</p>
             <p>{pendente.status === 'pago'
               ? 'Confira se o pagamento caiu de verdade. Depois você ainda toca em “Liberar acesso”.'
               : 'O pedido sai da fila de ação. Nenhum acesso é liberado com esse cancelamento.'}</p>

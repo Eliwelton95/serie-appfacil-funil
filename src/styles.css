@@ -1200,3 +1200,53 @@ img{
 .btn-danger:disabled{opacity:.45;cursor:not-allowed}
 .btn-danger-outline{color:#b91c1c;border-color:#fecaca}
 @media(max-width:560px){.admin-confirm-actions .btn{flex:1 1 140px}}
+
+/* Fase 2 admin: pedidos buscáveis, fila de ação e cards no celular */
+.status-pill.st-contatado{background:#e0f2fe;color:#075985}
+.admin-shell .admin-result-count{margin:0 0 8px}
+.admin-queue-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.admin-shell .admin-queue-card{display:grid;gap:2px;text-align:left;align-content:start;cursor:pointer;font:inherit;color:inherit;border:1px solid transparent}
+.admin-queue-card span{font-size:.76rem;font-weight:800;line-height:1.3;color:var(--muted)}
+.admin-queue-card strong{font-size:1.42rem;line-height:1.1}
+.admin-queue-card small{font-size:.74rem;line-height:1.35;color:var(--muted)}
+.admin-queue-card.active{border-color:#00a878;background:#eafff5;box-shadow:0 0 0 2px rgba(0,168,120,.18)}
+.admin-orders-toolbar .admin-search{flex:1 1 260px}
+.admin-pagination{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:.86rem;font-weight:700}
+.admin-pagination .btn:disabled{opacity:.45;cursor:not-allowed}
+.admin-order-cards,.admin-book-cards{display:none}
+.admin-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.admin-card-head strong{line-height:1.3;overflow-wrap:anywhere}
+.admin-card-head .status-pill{flex:0 0 auto;white-space:nowrap}
+.admin-card-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.admin-card-actions .btn{min-height:40px}
+.admin-empty{text-align:center;color:var(--muted)}
+@media(max-width:980px){.admin-queue-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+  .admin-shell .pedidos-table,.admin-shell .livros-table{display:none}
+  .admin-order-cards,.admin-book-cards{display:grid;gap:10px}
+  .admin-queue-grid{gap:8px}
+  .admin-shell .admin-queue-card{padding:11px}
+  .admin-queue-card strong{font-size:1.28rem}
+  .admin-orders-toolbar{display:grid;grid-template-columns:minmax(0,1fr)}
+  .admin-orders-toolbar .admin-search,.admin-orders-toolbar select,.admin-orders-toolbar .btn{width:100%}
+  .admin-shell .admin-orders-toolbar select,.admin-shell .admin-orders-toolbar .admin-search{font-size:16px;min-height:46px}
+  .admin-order-card p{margin:7px 0 0;line-height:1.4}
+  .admin-queue-tag{font-size:.76rem;font-weight:800;color:#92400e}
+  .admin-order-offer{font-weight:700;overflow-wrap:anywhere}
+  .admin-order-meta{display:grid;gap:4px;margin-top:9px;font-size:.84rem;color:var(--muted);overflow-wrap:anywhere}
+  .admin-order-status{display:grid;gap:5px;margin-top:11px;font-size:.82rem;font-weight:700}
+  .admin-order-status select{min-height:46px;width:100%;font-size:16px;border:1px solid #dbe7f5;border-radius:11px;padding:8px 11px;background:#fff}
+  .admin-card-actions .btn{flex:1 1 138px;min-height:44px;justify-content:center;text-align:center}
+  .admin-book-card{display:flex;gap:12px;align-items:flex-start}
+  .admin-book-cover{width:62px;height:94px;flex:0 0 auto;object-fit:cover;border-radius:8px;box-shadow:0 5px 14px rgba(23,55,110,.16)}
+  .admin-book-info{flex:1 1 auto;display:grid;gap:4px}
+  .admin-book-info p{margin:0;color:var(--muted);font-size:.82rem;line-height:1.35}
+  .admin-card-price{font-size:1.02rem}
+  .admin-book-card .admin-card-actions{margin-top:7px}
+  .admin-book-card .admin-card-actions .btn{flex:1 1 104px}
+  .admin-pagination .btn{min-height:44px;flex:1 1 130px}
+}
+@media(max-width:380px){
+  .admin-queue-grid{grid-template-columns:minmax(0,1fr)}
+  .admin-book-cover{width:52px;height:80px}
+}
