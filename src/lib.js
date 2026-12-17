@@ -133,7 +133,7 @@ export async function signUp(email, password, redirectPath = '/admin') {
   if (!res.ok) {
     const raw = String(data.msg || data.message || data.error_description || data.error || '');
     if (/already registered|already exists|user already/i.test(raw)) {
-      const e = new Error('Este e-mail já tem conta criada. Entre com sua senha — ou peça o link por e-mail, entre no painel e defina sua senha em Configurações.');
+      const e = new Error('Sua conta já foi criada uma vez. Não crie de novo: entre com e-mail e senha.');
       e.code = 'already-registered'; throw e;
     }
     if (/password/i.test(raw)) throw new Error('Senha recusada: use pelo menos 8 caracteres, misturando letras e números.');
@@ -158,7 +158,7 @@ export async function updatePassword(token, newPassword) {
   if (!res.ok) {
     const raw = String(data.msg || data.message || data.error_description || '');
     if (/password/i.test(raw)) throw new Error('Senha recusada: use pelo menos 8 caracteres, misturando letras e números.');
-    throw new Error('Não foi possível salvar a senha. Saia, peça um novo link por e-mail e tente de novo.');
+    throw new Error('Não foi possível salvar a senha. Entre de novo e tente outra vez.');
   }
   return data;
 }
@@ -315,9 +315,9 @@ function limparUrlCallback() {
 function erroCallback(cb) {
   const desc = (cb.error_description || '').replace(/\+/g, ' ');
   if (cb.error_code === 'otp_expired' || /expired|invalid.*link|already.*used/i.test(desc)) {
-    return new Error('⌛ Este link expirou ou já foi usado (link de e-mail só vale uma vez). Peça um novo link abaixo e toque nele assim que chegar, sem pedir outro em seguida.');
+    return new Error('⌛ Esta confirmação já foi usada ou expirou. Se sua conta já foi criada, entre com e-mail e senha — não crie de novo.');
   }
-  return new Error(`Não foi possível entrar pelo link${desc ? `: ${desc}` : ''}. Peça um novo link abaixo.`);
+  return new Error(`Não foi possível confirmar pelo e-mail${desc ? `: ${desc}` : ''}. Entre com e-mail e senha.`);
 }
 async function trocarCodigoPkce(code) {
   let verifier = null;
@@ -329,7 +329,7 @@ async function trocarCodigoPkce(code) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok || !data.access_token) {
-    throw new Error('⌛ Este link expirou, já foi usado ou foi aberto em outro navegador. Peça um novo link abaixo e abra no mesmo aparelho/navegador.');
+    throw new Error('⌛ Esta confirmação já foi usada ou foi aberta em outro navegador. Entre com e-mail e senha.');
   }
   return data;
 }
@@ -341,7 +341,7 @@ async function verificarTokenHash(tokenHash, type) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok || !data.access_token) {
-    throw new Error('⌛ Este link expirou ou já foi usado (link de e-mail só vale uma vez). Peça um novo link abaixo.');
+    throw new Error('⌛ Esta confirmação já foi usada ou expirou. Entre com e-mail e senha — não crie de novo.');
   }
   return data;
 }

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import catalogo from './catalogo.json';
 import {
   fmtBRL, supabaseConfigured, readLocal, writeLocal, signIn, signUp, updatePassword,
-  sendMagicLink, consumeMagicLinkSession, fetchAuthUser, magicCooldownRemaining,
+  consumeMagicLinkSession, fetchAuthUser,
   getAdminSession, saveAdminSession, clearAdminSession, ensureFreshAdminSession, refreshAdminSession,
   adminSelect, adminCount, adminPatch, adminInsert, adminDelete, uuid, downloadCSV,
   coverSrc, coverFallback, getCachedStoreSettings, fetchStoreSettings, saveStoreSettings,
@@ -20,15 +20,13 @@ const colecaoNome = (id) => catalogo.collections.find((c) => c.id === id)?.nome 
 
 export default function Admin() {
   const [session, setSession] = useState(() => getAdminSession());
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState('eliweltonoliver1995@gmail.com');
   const [senha, setSenha] = useState('');
   const [senha2, setSenha2] = useState('');
-  const [modoAuth, setModoAuth] = useState('entrar'); // entrar | criar
+  const [modoAuth, setModoAuth] = useState('criar'); // criar uma única vez | entrar depois
   const [erro, setErro] = useState('');
   const [mensagemLink, setMensagemLink] = useState('');
   const [entrando, setEntrando] = useState(false);
-  const [enviandoLink, setEnviandoLink] = useState(false);
-  const [esperaLink, setEsperaLink] = useState(() => magicCooldownRemaining());
   const processandoLinkRef = useRef(false);
   const [aba, setAba] = useState('dashboard');
   const [dados, setDados] = useState(null);
@@ -38,12 +36,6 @@ export default function Admin() {
 
   const dizer = (msg, ms = 4500) => { setAviso(msg); setTimeout(() => setAviso(''), ms); };
 
-  // Contagem regressiva do reenvio do link (limite do Supabase: ~60s)
-  useEffect(() => {
-    if (esperaLink <= 0) return undefined;
-    const t = setInterval(() => setEsperaLink(magicCooldownRemaining()), 1000);
-    return () => clearInterval(t);
-  }, [esperaLink > 0]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const carregarLocal = () => {
     const livrosLocais = readLocal('admin_books');
@@ -64,7 +56,7 @@ export default function Admin() {
       let atual = await ensureFreshAdminSession(sess);
       if (!atual) {
         clearAdminSession(); setSession(null); setDados(null);
-        setErro('Sua sessão expirou. Peça um novo link de acesso por e-mail abaixo para entrar de novo.');
+        setErro('Sua sessão expirou. Entre de novo com seu e-mail e senha.');
         return;
       }
       if (atual.access_token !== sess.access_token) setSession(atual);
@@ -82,7 +74,7 @@ export default function Admin() {
         clearAdminSession();
         setSession(null);
         setMensagemLink('');
-        setErro(`Você entrou com ${atual.user.email || 'este e-mail'}, mas esse usuário ainda não está na lista de administradores (app_admins). Peça o link com o e-mail de administrador cadastrado.`);
+        setErro(`Você entrou com ${atual.user.email || 'este e-mail'}, mas esse e-mail não é o administrador autorizado.`);
         setDados(null); return;
       }
       const [leads, quiz, orders, books, offers, clicks, clicksCount, entitlements, profiles, settingsRows] = await Promise.all([
@@ -104,7 +96,7 @@ export default function Admin() {
         settingsFonte: settingsRows === null ? 'sem-tabela' : 'supabase',
       });
     } catch {
-      setErro('Não foi possível carregar os dados. Se a sessão expirou, saia e peça um novo link de acesso por e-mail.');
+      setErro('Não foi possível carregar os dados. Saia e entre de novo com e-mail e senha.');
     } finally { setCarregando(false); }
   };
 
@@ -118,7 +110,6 @@ export default function Admin() {
       sessaoLink = await consumeMagicLinkSession();
     } catch (err) {
       setErro(err.message);
-      setEsperaLink(magicCooldownRemaining());
     }
     if (!sessaoLink) {
       processandoLinkRef.current = false;
@@ -127,10 +118,10 @@ export default function Admin() {
     }
     // Voltou do link enviado por e-mail: completa a sessão com o usuário e
     // entra direto no painel (a autorização de admin é conferida no banco).
-    setEntrando(true); setErro(''); setMensagemLink('✅ Link confirmado. Entrando no painel...');
+    setEntrando(true); setErro(''); setMensagemLink('✅ E-mail confirmado. Entrando direto no painel...');
       try {
         const user = await fetchAuthUser(sessaoLink.access_token);
-        if (!user?.id) throw new Error('Não foi possível confirmar seu acesso pelo link. Peça um novo link abaixo.');
+        if (!user?.id) throw new Error('Não foi possível confirmar seu acesso. Entre com e-mail e senha.');
         const sess = saveAdminSession({ ...sessaoLink, user });
         setSession(sess);
         await carregarSupabase(sess);
@@ -168,7 +159,7 @@ export default function Admin() {
       setSenha(''); setSenha2('');
       if (r.jaExistia) {
         setModoAuth('entrar');
-        setMensagemLink(`ℹ️ O e-mail ${em} já tem conta criada. Entre com sua senha — ou toque em “Receber link de acesso por e-mail”, entre no painel e defina sua senha em ⚙️ Configurações.`);
+        setMensagemLink(`ℹ️ Sua conta já foi criada uma vez para ${em}. Não crie de novo: entre abaixo com a senha que você definiu.`);
         return;
       }
       if (r.access_token) {
@@ -179,27 +170,13 @@ export default function Admin() {
         return;
       }
       setModoAuth('entrar');
-      setMensagemLink(`✅ Conta criada para ${em}! Agora abra seu e-mail e toque no link de confirmação que o Supabase enviou (confira spam/lixo eletrônico). Depois volte aqui e entre com seu e-mail e a senha que você criou.`);
+      setMensagemLink(`✅ Conta criada para ${em}! Passo 2: abra seu e-mail e toque em confirmar (confira spam). Você volta direto para dentro do painel — não precisa pedir outro link nem criar de novo.`);
     } catch (err) {
       if (err.code === 'already-registered') setModoAuth('entrar');
       setErro(err.message);
     } finally { setEntrando(false); }
   };
 
-  const receberLink = async () => {
-    const em = email.trim().toLowerCase();
-    setErro(''); setMensagemLink('');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
-      setErro('Digite seu e-mail de administrador no campo acima e toque de novo em “Receber link de acesso por e-mail”.');
-      return;
-    }
-    setEnviandoLink(true);
-    try {
-      await sendMagicLink(em, '/admin', { createUser: false });
-      setEsperaLink(magicCooldownRemaining());
-      setMensagemLink(`✅ Enviamos um link de acesso para ${em}. Abra seu e-mail, toque no link e você entra direto neste painel — sem precisar de senha. Se não achar, confira o spam/lixo eletrônico.`);
-    } catch (err) { setErro(err.message); setEsperaLink(err.retryAfterSeconds || magicCooldownRemaining()); } finally { setEnviandoLink(false); }
-  };
   const sair = () => { clearAdminSession(); setSession(null); setDados(null); };
   const atualizar = () => (modoLocal ? carregarLocal() : carregarSupabase(session));
 
@@ -326,10 +303,10 @@ export default function Admin() {
         <div className="quiz-box admin-login">
           <img draggable={false} className="footer-logo footer-logo-light" src="/logo-appfacil-livros.png" alt="AppFácil Livros" />
           <p className="badge">Painel de gestão</p>
-          <h2>{modoAuth === 'criar' ? '🆕 Criar conta de administrador' : '🔐 Entrar no painel'}</h2>
+          <h2>{modoAuth === 'criar' ? '🆕 Criar minha conta de admin' : '🔐 Entrar no painel'}</h2>
           <p className="section-sub">{modoAuth === 'criar'
-            ? 'Crie sua conta com seu e-mail e uma senha escolhida por você. Chega um e-mail de confirmação; depois é só entrar com e-mail e senha.'
-            : 'Entre com e-mail e senha ou receba um link de acesso por e-mail — sem precisar lembrar a senha.'}</p>
+            ? 'Uma única vez: 1) crie a senha aqui · 2) confirme no e-mail · 3) você entra direto no painel. Depois, sempre e-mail + senha.'
+            : 'Sua conta já existe. Entre com seu e-mail e a senha que você criou.'}</p>
           <div className="admin-auth-tabs" role="tablist" aria-label="Entrar ou criar conta">
             <button type="button" role="tab" aria-selected={modoAuth === 'entrar'}
                     className={modoAuth === 'entrar' ? 'admin-auth-tab active' : 'admin-auth-tab'}
@@ -355,28 +332,14 @@ export default function Admin() {
             )}
             {erro && <p className="erro" role="alert">{erro}</p>}
             {mensagemLink && <p className="notice admin-link-msg" role="status">{mensagemLink}</p>}
-            <button className="btn btn-gold btn-big" disabled={entrando || enviandoLink}>
+            <button className="btn btn-gold btn-big" disabled={entrando}>
               {entrando ? (modoAuth === 'criar' ? 'Criando conta...' : 'Entrando...')
-                : modoAuth === 'criar' ? '✅ Criar minha conta' : 'Entrar com senha'}
+                : modoAuth === 'criar' ? '✅ Criar conta de admin' : 'Entrar no painel'}
             </button>
-            {modoAuth === 'entrar' && (
-              <button type="button" className="btn btn-ghost btn-big" onClick={receberLink}
-                disabled={entrando || enviandoLink || esperaLink > 0}>
-                {enviandoLink ? 'Enviando link...'
-                  : esperaLink > 0 ? `⏳ Aguarde ${esperaLink}s para pedir outro link`
-                  : '✉️ Receber link de acesso por e-mail'}
-              </button>
-            )}
-            {modoAuth === 'entrar' && esperaLink > 0 && (
-              <p className="admin-link-help" role="status">
-                Já foi pedido um link há pouco. Abra o e-mail que chegou (confira spam/lixo
-                eletrônico) e toque nele — pedir outro agora só bloqueia por mais tempo.
-              </p>
-            )}
             <p className="admin-link-help">
               {modoAuth === 'criar'
-                ? 'Sua senha fica só com você: não mande senha para ninguém, nem aqui no chat. O painel só abre para o e-mail de administrador já autorizado.'
-                : 'Não sabe ou esqueceu a senha? Toque em “Receber link de acesso por e-mail”, entre no painel e defina sua senha em ⚙️ Configurações. Ou crie sua conta na aba “Criar conta” acima.'}
+                ? 'Use o e-mail de administrador já preenchido. Sua senha fica só com você.'
+                : 'Ainda não criou? Toque em “Criar conta” acima — é uma única vez.'}
             </p>
           </form>
           <p className="fineprint"><a href="/">← Voltar à loja</a></p>
@@ -1272,7 +1235,7 @@ function Pedidos({ orders, mudarStatus, liberarDoPedido }) {
 
 // ================= Clientes / Acessos =================
 function ClientesAcessos({ clientes, books, entitlements, onLiberar, onAlternar }) {
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState('eliweltonoliver1995@gmail.com');
   const [scope, setScope] = useState('book');
   const [bookId, setBookId] = useState(books[0]?.id || 1);
   const [collection, setCollection] = useState(catalogo.collections[0].id);
