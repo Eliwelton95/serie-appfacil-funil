@@ -1528,3 +1528,85 @@ img{height:auto}
       linear-gradient(120deg,#fff,#eaf7ff 55%,#fff3d6);
   }
 }
+
+/* Correção galeria do livro + grade das 5 coleções
+   A capa fica contida na caixa principal e nunca avança sobre
+   Capa/Leitura/Série; as 5 coleções formam 3+2 sem célula vazia. */
+.book-cover-wrap{min-width:0}
+.gallery-main{
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr);
+  overflow:hidden;
+  isolation:isolate;
+}
+.gallery-main>.book-cover-big{
+  grid-area:1/1;
+  align-self:center;
+  justify-self:center;
+  width:auto;
+  height:100%;
+  max-width:100%;
+  max-height:100%;
+  min-width:0;
+  min-height:0;
+  object-fit:contain;
+}
+.gallery-main>.gallery-panel{
+  grid-area:1/1;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+}
+.gallery-thumbs{
+  position:relative;
+  z-index:1;
+}
+.gallery-thumbs button{
+  position:relative;
+  overflow:hidden;
+  flex:0 0 auto;
+}
+.gallery-thumbs img{
+  display:block;
+  width:100%;
+  height:100%;
+  max-width:100%;
+  max-height:100%;
+  object-fit:cover;
+}
+.gallery-thumb-label{
+  position:absolute;
+  left:50%;
+  bottom:5px;
+  transform:translateX(-50%);
+  padding:2px 7px;
+  border-radius:999px;
+  background:rgba(8,28,48,.78);
+  color:#fff;
+  font-size:.68rem!important;
+  line-height:1.2;
+  white-space:nowrap;
+}
+.grid-collections{
+  grid-template-columns:repeat(6,minmax(0,1fr));
+}
+.grid-collections>*{
+  grid-column:span 2;
+  min-width:0;
+}
+.grid-collections>*:nth-child(4),
+.grid-collections>*:nth-child(5){
+  grid-column:span 3;
+}
+@media(max-width:760px){
+  .grid-collections{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:12px;
+  }
+  .grid-collections>*{
+    grid-column:span 2;
+  }
+  .grid-collections>*:nth-child(5):last-child{
+    grid-column:1/-1;
+  }
+}

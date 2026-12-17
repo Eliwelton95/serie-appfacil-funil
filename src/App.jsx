@@ -320,7 +320,7 @@ function Funil() {
       <section className="section">
         <h2>As 5 coleções</h2>
         <p className="section-sub">Negócio, fé, família e vida pessoal: comece pela coleção que mais fala com você hoje. Comece pela que mais dói hoje.</p>
-        <div className="grid grid-4">
+        <div className="grid grid-collections">
           {catalogo.collections.map((c) => {
             const oferta = offerById('colecao-' + c.id);
             const qtd = livrosDaColecao(c.id).length;
@@ -392,7 +392,7 @@ function Funil() {
           <button className="btn btn-gold btn-big" onClick={() => abrirPedido(bundle)}>Quero os 51 livros</button>
         </div>
 
-        <div className="grid grid-4">
+        <div className="grid grid-collections">
           {catalogo.collections.map((c) => {
             const oferta = offerById('colecao-' + c.id);
             if (!oferta) return null;
@@ -514,7 +514,7 @@ function BookPage({ bookId }) {
       <section className="book-hero">
         <div className="book-cover-wrap">
           <div className="gallery-main">{galeria===0?<img draggable={false} {...COVER_SIZE} loading="eager" decoding="async" className="book-cover-big" src={coverSrc(book)} alt={`Capa do livro ${book.title}`} onError={coverFallback} />:<div className="gallery-panel"><span>📖</span><strong>{galeria===1?'Leitura na Minha Biblioteca':'Série AppFácil'}</strong><p>{galeria===1?'Acesso digital protegido, progresso salvo e leitura no celular ou computador.':'Negócios Digitais na Prática · '+book.collection_name}</p></div>}</div>
-          <div className="gallery-thumbs"><button className={galeria===0?'active':''} onClick={()=>setGaleria(0)}><img draggable={false} {...COVER_SIZE} loading="lazy" decoding="async" src={coverSrc(book)} onError={coverFallback} alt="Capa"/></button><button className={galeria===1?'active':''} onClick={()=>setGaleria(1)}>📖<span>Leitura</span></button><button className={galeria===2?'active':''} onClick={()=>setGaleria(2)}>✦<span>Série</span></button></div>
+          <div className="gallery-thumbs"><button type="button" aria-label="Ver capa" aria-pressed={galeria===0} className={galeria===0?'active':''} onClick={()=>setGaleria(0)}><img draggable={false} {...COVER_SIZE} loading="lazy" decoding="async" src={coverSrc(book)} onError={coverFallback} alt=""/><span className="gallery-thumb-label">Capa</span></button><button type="button" aria-label="Ver leitura" aria-pressed={galeria===1} className={galeria===1?'active':''} onClick={()=>setGaleria(1)}>📖<span>Leitura</span></button><button type="button" aria-label="Ver série" aria-pressed={galeria===2} className={galeria===2?'active':''} onClick={()=>setGaleria(2)}>✦<span>Série</span></button></div>
         </div>
         <div className="book-hero-info">
           <span className="book-collection">{colecao?.icone} {book.collection_name}</span>
