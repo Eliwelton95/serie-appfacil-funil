@@ -50,3 +50,9 @@ Se um dia usar arquivos, use bucket **privado** do Supabase Storage com URL assi
 
 Limites honestos: bloqueio de cópia e marca d'água dificultam, não impedem foto da tela.
 A proteção real é: sem arquivo, acesso por e-mail, revogação imediata e conteúdo no banco.
+
+## Checklist de lançamento
+Ver seção final de `LEIA-ME-VERCEL.txt`: criar admin, rodar os SQL privados
+de capítulos (fora do GitHub), liberar catálogo de teste para
+eliweltonoliver1995@gmail.com, testar magic link, fluxo
+pedido → pago → liberar acesso, domínio, Pix/checkout e links Amazon.

@@ -146,3 +146,39 @@ Série AppFácil — Negócios Digitais na Prática
 
 === NOVO: MINHA BIBLIOTECA (leitura sem PDF) ===
 Veja o README.md: cliente entra por link no e-mail em /minha-biblioteca, admin libera acesso na aba Acessos do /admin, leitura em /ler/:id com progresso e marca dagua. Conteudo completo vai na tabela book_chapters do Supabase, nunca PDF publico.
+
+============================================================
+CHECKLIST DE LANÇAMENTO — PLATAFORMA SÉRIE APPFÁCIL (31 LIVROS)
+============================================================
+[ ] 1. ADMIN: Supabase > Authentication > Users > criar
+       eliweltonoliver1995@gmail.com com senha (Auto Confirm).
+       SQL Editor:
+       insert into public.app_admins(user_id,email)
+       select id,email from auth.users
+       where email='eliweltonoliver1995@gmail.com'
+       on conflict(user_id) do nothing;
+       Entrar em /admin e confirmar que leads/pedidos carregam.
+[ ] 2. CAPÍTULOS PRIVADOS: rodar no SQL Editor, um a um, os 31 SQL
+       de supabase/private-chapters/ (pasta local, fora do GitHub).
+       Conferir: select book_id,count(*) from public.book_chapters
+       group by book_id order by book_id; (esperado: ver RELATORIO)
+[ ] 3. TESTE DE LIBERAÇÃO: /admin > Acessos > liberar CATÁLOGO
+       para eliweltonoliver1995@gmail.com.
+[ ] 4. MAGIC LINK: sair, abrir /minha-biblioteca, pedir link com
+       esse e-mail, tocar no link recebido e ver os 31 livros.
+       Abrir um livro: topo deve dizer "livro completo" (não
+       "demonstração"), avançar capítulo e conferir progresso.
+[ ] 5. PEDIDO -> PAGO -> LIBERAR: fazer pedido de teste no site
+       com outro e-mail seu; /admin > Pedidos > status "pago" >
+       botão "Liberar acesso"; entrar na biblioteca com esse
+       e-mail e ler. Depois revogar em Acessos e confirmar bloqueio.
+[ ] 6. DOMÍNIO: comprar/definir domínio, Vercel > Settings >
+       Domains, apontar DNS, e atualizar Supabase Auth Site URL
+       e Redirect URL para o domínio novo (/minha-biblioteca).
+[ ] 7. PIX/CHECKOUT: definir chave Pix ou checkout (ex.: link de
+       pagamento), colocar instrução no WhatsApp/pedido, e só
+       liberar acesso após confirmar pagamento no /admin.
+[ ] 8. AMAZON: publicar no KDP, colar cada link em /admin >
+       Livros > Link Amazon > Salvar, testar botão no site.
+[ ] 9. FINAL: testar no celular, compartilhar link, acompanhar
+       leads/pedidos/acessos no /admin toda semana.
