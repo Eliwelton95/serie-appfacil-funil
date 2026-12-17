@@ -1,7 +1,7 @@
 // POST /api/infinitepay/check — confirma pagamento no retorno do checkout.
-// Body: { order_nsu, transaction_nsu?, slug? }. Não libera acesso sozinho:
-// só informa paid; quem libera é o admin (ou o webhook marcando o pedido).
-import { json, readBody, paymentCheck, markOrderPaid } from './_lib.js';
+// Body: { order_nsu, transaction_nsu?, slug? }. Só payment_check com
+// paid === true marca pago e libera o acesso automaticamente.
+import { json, readBody, paymentCheck, confirmPaidOrder } from './_lib.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST' && req.method !== 'GET') return json(res, 405, { error: 'Método não permitido.' });
@@ -13,9 +13,15 @@ export default async function handler(req, res) {
   if (!order_nsu) return json(res, 400, { error: 'Pedido não informado.', paid: false });
 
   try {
-    const { paid, configured } = await paymentCheck({ order_nsu, transaction_nsu, slug });
-    if (paid) await markOrderPaid(order_nsu);
-    return json(res, 200, { paid, configured, order_nsu });
+    const { paid, configured, data } = await paymentCheck({ order_nsu, transaction_nsu, slug });
+    const result = paid ? await confirmPaidOrder(order_nsu, data) : null;
+    return json(res, 200, {
+      paid,
+      configured,
+      order_nsu,
+      access_released: Boolean(result && (result.released > 0 || result.already > 0) && !result.reviewRequired),
+      review_required: Boolean(result?.reviewRequired),
+    });
   } catch {
     return json(res, 200, { paid: false, configured: true, order_nsu, error: 'Não foi possível confirmar agora.' });
   }

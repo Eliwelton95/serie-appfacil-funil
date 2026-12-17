@@ -74,14 +74,19 @@ const supabaseUrl = () => (process.env.SUPABASE_URL || process.env.VITE_SUPABASE
 const serviceKey = () => (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 export const supabaseServerConfigured = () => Boolean(supabaseUrl() && serviceKey());
 
-async function supabase(path, method, body) {
+async function supabaseRequest(path, method, body, prefer = 'return=minimal') {
   const key = serviceKey();
   const res = await fetch(`${supabaseUrl()}/rest/v1/${path}`, {
     method,
-    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: prefer },
     body: body ? JSON.stringify(body) : undefined,
   });
-  return res.ok;
+  const data = await res.json().catch(() => null);
+  return { ok: res.ok, status: res.status, data };
+}
+
+async function supabase(path, method, body) {
+  return (await supabaseRequest(path, method, body)).ok;
 }
 
 export async function insertOrder(row) {
@@ -94,16 +99,162 @@ export async function insertOrder(row) {
   } catch { return false; }
 }
 
-export async function markOrderPaid(orderNsu) {
-  if (!supabaseServerConfigured() || !orderNsu) return false;
+const COLLECTIONS = new Set(['vendas', 'gestao', 'tecnologia', 'desenvolvimento']);
+const validEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim().toLowerCase());
+const uniqueBookIds = (value) => [...new Set((Array.isArray(value) ? value : []).map(Number))]
+  .filter((id) => Number.isInteger(id) && id > 0);
+
+// Regra única da entrega automática. Carrinho é tratado antes de qualquer
+// kind da oferta técnica: nunca vira catálogo. Desconhecido não libera nada.
+export function entitlementSpecsForOrder(order, offer) {
+  if (!order || !validEmail(order.email)) return { specs: [], reason: 'email_invalido' };
+  if (order.offer_id === 'carrinho') {
+    const ids = uniqueBookIds(order.book_ids);
+    return ids.length
+      ? { specs: ids.map((book_id) => ({ scope: 'book', book_id, collection: null })), reason: null }
+      : { specs: [], reason: 'carrinho_sem_livros' };
+  }
+  if (!offer || offer.id !== order.offer_id) return { specs: [], reason: 'oferta_desconhecida' };
+  if (offer.kind === 'book') {
+    const bookId = Number(order.book_id);
+    return Number.isInteger(bookId) && bookId > 0
+      ? { specs: [{ scope: 'book', book_id: bookId, collection: null }], reason: null }
+      : { specs: [], reason: 'livro_nao_identificado' };
+  }
+  if (offer.kind === 'collection') {
+    return COLLECTIONS.has(offer.collection)
+      ? { specs: [{ scope: 'collection', book_id: null, collection: offer.collection }], reason: null }
+      : { specs: [], reason: 'colecao_invalida' };
+  }
+  if (offer.kind === 'bundle') {
+    return { specs: [{ scope: 'catalog', book_id: null, collection: null }], reason: null };
+  }
+  return { specs: [], reason: 'oferta_desconhecida' };
+}
+
+// payment_check devolve amount/paid_amount em centavos. paid_amount pode ser
+// maior no parcelamento com taxa repassada; menor que o pedido nunca libera.
+export function paymentAmountMatches(order, paymentData) {
+  const expected = Math.round(Number(order?.amount || 0) * 100);
+  if (!(expected > 0)) return { matches: false, checked: false, reason: 'valor_pedido_invalido' };
+  const amount = Number(paymentData?.amount);
+  const paidAmount = Number(paymentData?.paid_amount);
+  const hasAmount = Number.isFinite(amount) && amount > 0;
+  const hasPaidAmount = Number.isFinite(paidAmount) && paidAmount > 0;
+  if (!hasAmount && !hasPaidAmount) return { matches: true, checked: false, reason: null };
+  const matches = (!hasAmount || Math.round(amount) === expected)
+    && (!hasPaidAmount || Math.round(paidAmount) >= expected);
+  return { matches, checked: true, reason: matches ? null : 'valor_divergente' };
+}
+
+async function patchOrder(order, fields) {
+  const now = new Date().toISOString();
+  const body = { ...fields, updated_at: now };
+  const path = `orders?id=eq.${encodeURIComponent(order.id)}`;
+  if (await supabase(path, 'PATCH', body)) return true;
+  if (!Object.prototype.hasOwnProperty.call(body, 'paid_at')) return false;
+  const { paid_at, ...semPaidAt } = body;
+  return supabase(path, 'PATCH', semPaidAt);
+}
+
+async function flagManualReview(order, reason) {
+  const marker = `[REVISÃO MANUAL: ${reason}]`;
+  if (String(order.notes || '').includes(marker)) return true;
+  const notes = [order.notes, marker].filter(Boolean).join(' · ').slice(0, 2000);
+  return patchOrder(order, { notes });
+}
+
+async function fetchOrder(orderNsu) {
+  const rows = await supabaseSelect(`orders?select=*&id=eq.${encodeURIComponent(orderNsu)}&limit=1`);
+  return rows?.[0] || null;
+}
+
+async function fetchOfferForOrder(order) {
+  if (order.offer_id === 'carrinho') return { id: 'carrinho', kind: 'bundle', collection: null };
+  const rows = await supabaseSelect(`offers?select=id,kind,collection&id=eq.${encodeURIComponent(order.offer_id)}&limit=1`);
+  if (rows?.[0]) return rows[0];
+  const fallback = OFFERS[order.offer_id];
+  return fallback ? { id: order.offer_id, kind: fallback.kind, collection: fallback.collection } : null;
+}
+
+async function booksExist(specs) {
+  const ids = specs.filter((s) => s.scope === 'book').map((s) => s.book_id);
+  if (!ids.length) return true;
+  const rows = await supabaseSelect(`books?select=id&id=in.(${ids.join(',')})`);
+  return Boolean(rows && new Set(rows.map((b) => Number(b.id))).size === ids.length);
+}
+
+// Insere um acesso por vez. O índice único parcial de acesso ativo transforma
+// repetição/concorrência em 409, tratado como "já liberado" (idempotente).
+export async function insertEntitlements(order, offer) {
+  if (!supabaseServerConfigured()) return { released: 0, already: 0, reviewRequired: true, reason: 'servidor_sem_service_role' };
+  const { specs, reason } = entitlementSpecsForOrder(order, offer);
+  if (!specs.length) {
+    await flagManualReview(order, reason);
+    return { released: 0, already: 0, reviewRequired: true, reason };
+  }
+  if (!(await booksExist(specs))) {
+    await flagManualReview(order, 'livro_nao_encontrado');
+    return { released: 0, already: 0, reviewRequired: true, reason: 'livro_nao_encontrado' };
+  }
+
+  let released = 0;
+  let already = 0;
+  for (const spec of specs) {
+    const result = await supabaseRequest('entitlements', 'POST', {
+      user_email: String(order.email).trim().toLowerCase(),
+      scope: spec.scope,
+      book_id: spec.book_id,
+      collection: spec.collection,
+      active: true,
+      source: 'automatico-infinitepay',
+      order_id: order.id,
+    });
+    if (result.ok) released += 1;
+    else if (result.status === 409) already += 1;
+    else {
+      await flagManualReview(order, 'falha_liberacao_automatica');
+      return { released, already, reviewRequired: true, reason: 'falha_liberacao_automatica' };
+    }
+  }
+  return { released, already, reviewRequired: false, reason: null };
+}
+
+// Só chamar depois de payment_check confirmar paid === true. Marca pago,
+// confere o valor e libera. Divergência/desconhecido fica para revisão manual.
+export async function confirmPaidOrder(orderNsu, paymentData = null) {
+  const empty = { markedPaid: false, released: 0, already: 0, reviewRequired: false, reason: null };
+  if (!supabaseServerConfigured() || !orderNsu) return { ...empty, reviewRequired: true, reason: 'servidor_sem_service_role' };
   try {
+    const order = await fetchOrder(orderNsu);
+    if (!order) return { ...empty, reviewRequired: true, reason: 'pedido_nao_encontrado' };
+    if (order.status === 'cancelado') {
+      await flagManualReview(order, 'pagamento_em_pedido_cancelado');
+      return { ...empty, reviewRequired: true, reason: 'pagamento_em_pedido_cancelado' };
+    }
+
+    const amountCheck = paymentAmountMatches(order, paymentData);
     const now = new Date().toISOString();
-    const ok = await supabase(`orders?id=eq.${encodeURIComponent(orderNsu)}`, 'PATCH',
-      { status: 'pago', paid_at: now, updated_at: now });
-    // Antes da migration paid_at, não bloqueia a confirmação do pagamento.
-    return ok || supabase(`orders?id=eq.${encodeURIComponent(orderNsu)}`, 'PATCH',
-      { status: 'pago', updated_at: now });
-  } catch { return false; }
+    const markedPaid = order.status === 'pago'
+      ? true
+      : await patchOrder(order, { status: 'pago', paid_at: order.paid_at || now });
+    if (!markedPaid) return { ...empty, reviewRequired: true, reason: 'falha_marcar_pago' };
+
+    if (!amountCheck.matches) {
+      await flagManualReview({ ...order, status: 'pago' }, amountCheck.reason);
+      return { ...empty, markedPaid: true, reviewRequired: true, reason: amountCheck.reason };
+    }
+
+    const offer = await fetchOfferForOrder(order);
+    const result = await insertEntitlements({ ...order, status: 'pago' }, offer);
+    return { markedPaid: true, ...result };
+  } catch {
+    return { ...empty, reviewRequired: true, reason: 'falha_confirmacao' };
+  }
+}
+
+export async function markOrderPaid(orderNsu, paymentData = null) {
+  return (await confirmPaidOrder(orderNsu, paymentData)).markedPaid;
 }
 
 

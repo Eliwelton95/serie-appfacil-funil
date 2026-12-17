@@ -1,6 +1,7 @@
 // POST /api/infinitepay/webhook — aviso da InfinitePay.
-// Não confia só no aviso: confirma via /payment_check antes de marcar pago.
-import { json, readBody, paymentCheck, markOrderPaid } from './_lib.js';
+// Não confia só no aviso: confirma via /payment_check; só paid === true
+// marca o pedido como pago e libera o acesso automaticamente.
+import { json, readBody, paymentCheck, confirmPaidOrder } from './_lib.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return json(res, 405, { error: 'Método não permitido.' });
@@ -11,9 +12,14 @@ export default async function handler(req, res) {
   if (!order_nsu) return json(res, 200, { received: true, paid: false });
 
   try {
-    const { paid } = await paymentCheck({ order_nsu, transaction_nsu, slug });
-    if (paid) await markOrderPaid(order_nsu);
-    return json(res, 200, { received: true, paid });
+    const { paid, data } = await paymentCheck({ order_nsu, transaction_nsu, slug });
+    const result = paid ? await confirmPaidOrder(order_nsu, data) : null;
+    return json(res, 200, {
+      received: true,
+      paid,
+      access_released: Boolean(result && (result.released > 0 || result.already > 0) && !result.reviewRequired),
+      review_required: Boolean(result?.reviewRequired),
+    });
   } catch {
     // 200 para a InfinitePay não ficar reenviando; confirmação pode ser refeita no retorno/admin.
     return json(res, 200, { received: true, paid: false });
