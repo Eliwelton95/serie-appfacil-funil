@@ -16,7 +16,7 @@ acessos localmente. Para valer de verdade, conecte o Supabase (abaixo).
 
 ## Conectar o Supabase (uma vez)
 1. Crie um projeto em supabase.com (plano gratuito serve para começar).
-2. SQL Editor → cole e rode `supabase/schema.sql`, depois `supabase/seed.sql` (51 livros + ofertas).
+2. SQL Editor → rode `supabase/schema.sql`, `supabase/seed.sql` e as migrations `supabase/migrations/01` a `08` em ordem (51 livros + ofertas).
 3. Authentication → Providers → Email: deixe ativado (magic link). Em
    Authentication → URL Configuration, cadastre a URL do site e
    `https://SEU-SITE.vercel.app/minha-biblioteca` como Redirect URL.
@@ -63,8 +63,8 @@ Checkout integrado da InfinitePay, brasileiro:
 - Front: **Comprar agora** → modal com nome/e-mail → `POST /api/infinitepay/create`
   → redireciona para a página de pagamento da InfinitePay (Pix ou cartão em até 12x).
 - Servidor (funções em `api/infinitepay/`): valida oferta/livro e preço em centavos
-  a partir do catálogo (livro avulso 2990, coleções 11990–19990, catálogo completo
-  49700) — o navegador nunca manda preço. Cria o link em
+  a partir do catálogo (livro avulso 2990, coleções 11990–29990, catálogo completo
+  69700) — o navegador nunca manda preço. Cria o link em
   `POST https://api.checkout.infinitepay.io/links` com `handle`, `items`,
   `order_nsu`, `redirect_url` (`/pagamento-concluido`), `webhook_url` e `customer`.
 - Retorno `/pagamento-concluido` e webhook confirmam em `POST /payment_check`.

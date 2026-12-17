@@ -6,7 +6,7 @@ Este pacote JÁ TEM O SITE PRONTO (código de verdade, não só prompts).
 É só subir e ele funciona. Siga os passos na ordem, sem pressa.
 
 O QUE TEM AQUI
-- O site completo: página de vendas dos 30 livros, catálogo com busca,
+- O site completo: página de vendas dos 51 livros, catálogo com busca,
   ofertas, quiz de recomendação, formulário de cadastro (leads),
   pedidos com confirmação no WhatsApp e painel do autor em /admin.
 - pasta "capas" dentro de "public": as 30 capas dos livros.
@@ -61,7 +61,7 @@ PASSO 3 — CRIAR O BANCO NO SUPABASE
 3. No menu da esquerda, clique em "SQL Editor" → "New query".
 4. Abra o arquivo supabase/schema.sql deste pacote, copie TUDO,
    cole no editor e clique em "Run". Deve aparecer "Success".
-5. Repita com o arquivo supabase/seed.sql (ele cadastra os 30 livros
+5. Repita com o arquivo supabase/seed.sql (ele cadastra os 51 livros
    e as ofertas). Clique em "Run" de novo.
 
 
