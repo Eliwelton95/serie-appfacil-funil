@@ -6,6 +6,7 @@ const Biblioteca = lazy(() => import('./Library.jsx').then((m) => ({ default: m.
 const Leitor = lazy(() => import('./Library.jsx').then((m) => ({ default: m.Leitor })));
 import { BookBackCover, BookBackThumb, BookCover, BookShowcase3D } from './BookCover.jsx';
 import { InstallBanner } from './pwa.jsx';
+import { Chatbot } from './Chatbot.jsx';
 import { fmtBRL, uuid, insertRow, track, fetchCatalogFromSupabase, supabaseConfigured, getCustomerSession, fetchMyEmail, fetchMyEntitlements, entitledBookIds, mergeBooks, mergeOffers, getCachedStoreSettings, fetchStoreSettings, parseAuthCallback, authCallbackIntent } from './lib.js';
 import { searchBooks, suggestBooks, recommendBooks, readingEstimate, rememberViewed, readViewed, rememberSearch, readRecentSearches, readCompare, writeCompare } from './discovery.js';
 
@@ -242,7 +243,9 @@ export default function App() {
     else if (livro) page = <BookPage bookId={Number(livro[1])} />;
   }
   const showInstall = path !== '/admin' && window.location.hash !== '#/admin';
-  return <>{page}{showInstall && <InstallBanner />}</>;
+  const chatBook = path.match(/^\/livro\/(\d+)\/?$/);
+  const showChat = showInstall && !path.startsWith('/ler/');
+  return <>{page}{showInstall && <InstallBanner />}{showChat && <Chatbot bookId={chatBook ? Number(chatBook[1]) : null} />}</>;
 }
 
 
@@ -605,10 +608,6 @@ function Funil() {
         <p className="fineprint copyright-note">© AppFácil Livros · Capas, logomarca e conteúdo protegidos por direitos autorais. Reprodução ou uso sem autorização é proibido.</p>
       </footer>
 
-      <a className="whats-float" href={waLink('Olá! Vim pela AppFácil Livros e quero saber mais sobre os livros.')}
-         target="_blank" rel="noreferrer" aria-label="Falar no WhatsApp"
-         onClick={() => track('whatsapp_click', { source: 'flutuante' })}>💬</a>
-
       {aviso && <div className="toast" role="status" aria-live="polite">{aviso}</div>}
 
       {cartOpen&&<CartDrawer open onClose={()=>setCartOpen(false)} onCheckout={(items,total)=>{setCartOpen(false); if(items.length===1)abrirPedido({...avulso,price:Number(items[0].price)},items[0]); else setPedido({offer:{id:'carrinho',title:items.length+' livros da AppFácil Livros',price:total},book:null,books:items});}} />}
@@ -650,6 +649,7 @@ function BookPage({ bookId }) {
   const combine = recommendBooks(books,[bookId],{limit:8}).filter((b)=>b.collection!==book?.collection).slice(0,4);
 
   useEffect(() => { if (book) { document.title = `${book.title} — AppFácil Livros`; rememberViewed(book.id); track('book_view', { book_id: book.id, collection: book.collection, source: 'pagina-livro' }); } }, [bookId]); // eslint-disable-line
+  const [acessoConferido, setAcessoConferido] = useState(false);
   useEffect(() => {
     (async () => {
       try {
@@ -660,6 +660,7 @@ function BookPage({ bookId }) {
         const ents = await fetchMyEntitlements(email, sess.access_token);
         setLiberado(entitledBookIds(ents, catalogo.books).has(bookId));
       } catch { /* sem sessão: mostra comprar */ }
+      finally { setAcessoConferido(true); }
     })();
   }, [bookId]);
 
@@ -675,6 +676,22 @@ function BookPage({ bookId }) {
     track('offer_click', { offer_id: avulso.id, book_id: book.id, collection: book.collection, source: 'pagina-livro' });
     setPedido({ offer: { ...avulso, price: Number(book.price || avulso.price) }, book });
   };
+
+  // Atalhos do chatbot: ?comprar=1 abre o checkout e ?previa=1 abre a
+  // aba Leitura folheável. Quem já tem o livro não vê checkout de novo.
+  const atalhoFeito = useRef(false);
+  useEffect(() => {
+    if (atalhoFeito.current || liberado || !acessoConferido) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('previa') === '1') {
+      atalhoFeito.current = true;
+      setGaleria(2);
+      document.querySelector('.book-cover-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (params.get('comprar') === '1') {
+      atalhoFeito.current = true;
+      comprar();
+    }
+  }, [liberado, acessoConferido]); // eslint-disable-line
 
   return (
     <div className="page book-page">
@@ -846,7 +863,6 @@ function BookPage({ bookId }) {
         <p className="fineprint">Pagamento pela InfinitePay (Pix ou cartão em até 12x) e leitura na Minha Biblioteca.</p>
         <p className="fineprint copyright-note">© AppFácil Livros · Capas, logomarca e conteúdo protegidos por direitos autorais. Reprodução ou uso sem autorização é proibido.</p>
       </footer>
-      <a className="whats-float" href={waLink(`Olá! Quero o livro "${book.title}" (Vol. ${book.id}).`)} target="_blank" rel="noreferrer" aria-label="Falar no WhatsApp">💬</a>
       {aviso && <div className="toast" role="status" aria-live="polite">{aviso}</div>}
       {cartOpen&&<CartDrawer open onClose={()=>setCartOpen(false)} onCheckout={(items,total)=>{setCartOpen(false); if(items.length===1)setPedido({offer:{...avulso,price:Number(items[0].price)},book:items[0]}); else setPedido({offer:{id:'carrinho',title:items.length+' livros da AppFácil Livros',price:total},book:null,books:items});}} />}
       <CompareBar books={books} onOpen={()=>setCompareOpen(true)} />
