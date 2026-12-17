@@ -1,0 +1,1024 @@
+{
+ "1": {
+  "sumario": [
+   "Como usar este livro",
+   "A estrutura certa, antes de gastar um real",
+   "Objetivos de campanha: peça o que você quer",
+   "Criativos que vendem",
+   "Campanha para o site e campanha de leads",
+   "Escala: crescer sem quebrar",
+   "Políticas da Meta: reprovação e bloqueio",
+   "Plano de 30 dias",
+   "Checklists, glossário e perguntas frequentes"
+  ],
+  "trechos": [
+   {
+    "chapter": "A estrutura certa, antes de gastar um real",
+    "text": "Anunciar sem estrutura é o erro que mais custa caro depois: conta bloqueada sem dono claro, Página que ninguém administra, pixel na conta errada. A Meta organiza tudo em camadas. Entenda cada uma: A “empresa” dentro da Meta: guarda Página, Instagram, conta de anúncios, pixel e permissões."
+   },
+   {
+    "chapter": "Orçamento: quanto começar e como testar",
+    "text": "Não existe valor mágico. Existe valor de teste: dinheiro que você aceita gastar para aprender quanto custa uma conversa no seu nicho, sem comprometer o caixa. Para um negócio começando a anunciar no Brasil, uma faixa prática de teste é: Valores de referência para planejar o teste, não garantia de resultado. O número que manda é o seu…"
+   },
+   {
+    "chapter": "Plano de 30 dias",
+    "text": "Um mês, quatro semanas, cada uma com um trabalho claro. O plano assume que você começa do zero ou quase: estrutura por montar e nenhuma campanha no ar. • ☐ Criar a conta de anúncios (moeda BRL, fuso da sua cidade), forma de pagamento e limite de gastos da conta."
+   }
+  ],
+  "destaques": [
+   "Configurar a estrutura da conta e da campanha sem se perder nas telas da Meta",
+   "Escolher público, orçamento e criativo pensando em conversa no WhatsApp",
+   "Ler as métricas que importam e decidir o que pausar, manter ou escalar"
+  ]
+ },
+ "2": {
+  "sumario": [
+   "O que a chave realmente autoriza",
+   "Contas, Página, portfólio e contatos",
+   "Aplicativo, caso de uso e painel",
+   "Configuração da API, IDs e primeira mensagem",
+   "Ativos e permissões sem buracos",
+   "Segurança, rotação e resposta a vazamento",
+   "Webhook, eventos e sistemas",
+   "Janela, modelos e qualidade do número",
+   "Cenários para negócios reais",
+   "Conclusão e ferramentas"
+  ],
+  "trechos": [
+   {
+    "chapter": "Contas, Página, portfólio e contatos",
+    "text": "Grande parte dos travamentos nasce antes da API: a pessoa cria Página, aplicativo ou usuário do sistema na conta errada. Quando percebe, os ativos não aparecem juntos e o processo parece quebrado. Na verdade, cada peça foi guardada em uma gaveta diferente. Se houver mais de uma conta, trabalhe em uma janela separada e nomeie mentalmente…"
+   },
+   {
+    "chapter": "Ativos e permissões sem buracos",
+    "text": "• Em contas de mensagens, selecione a conta correspondente e conceda acesso total. Não confie apenas na memória do clique. Abra a lista de ativos atribuídos e leia cada linha. O aplicativo, a conta do WhatsApp e a conta de mensagens precisam estar presentes com o nível de acesso esperado."
+   },
+   {
+    "chapter": "Janela, modelos e qualidade do número",
+    "text": "Quando o cliente envia uma mensagem, abre-se uma janela de atendimento de 24 horas a partir da última mensagem dele. Dentro dela, a empresa pode responder com mensagens livres adequadas à conversa. Quando a janela fecha, para retomar o contato é preciso usar um modelo aprovado. Modelo é um texto pré-aprovado com variáveis. Ele deve dizer…"
+   }
+  ],
+  "destaques": [
+   "Entender o que é a API oficial do WhatsApp e quando ela vale a pena",
+   "Criar o aplicativo na Meta e gerar a chave permanente com segurança",
+   "Organizar custos, permissões e boas práticas para não perder o número"
+  ]
+ },
+ "3": {
+  "sumario": [
+   "Marketing digital hoje: atenção, celular e confiança",
+   "Isca digital e página de captura que geram lista",
+   "Recuperação de abandono, pós-venda e recompra",
+   "Tráfego pago: Meta, Google e TikTok Ads sem desperdício",
+   "E-mail e WhatsApp marketing: relacionamento que vende",
+   "Estudo de caso: o funil da Série AppFácil vendendo livros",
+   "Plano de 30 dias para tirar o funil do papel",
+   "Apêndice A: modelos prontos de captura e página de vendas",
+   "Apêndice D: funis rápidos por nicho",
+   "Apêndice G: checklist de lançamento de livro e infoproduto"
+  ],
+  "trechos": [
+   {
+    "chapter": "Isca digital e página de captura que geram lista",
+    "text": "Lista de contatos é patrimônio. Rede social pode mudar a regra, conta pode cair, anúncio pode ficar caro. Quem tem e-mail e WhatsApp de pessoas interessadas, com permissão, tem um canal próprio para vender toda semana. Isca digital é um material gratuito, rápido de consumir e ligado à dor do público: checklist, planilha, mini aula,…"
+   },
+   {
+    "chapter": "E-mail e WhatsApp marketing: relacionamento que vende",
+    "text": "Rede social é terreno alugado. E-mail e WhatsApp, com permissão, são canais seus. É neles que o meio do funil acontece: a pessoa que ainda não comprou recebe valor, prova e convite até decidir. Construa lista com isca digital e permissão clara. Envie sequência de boas-vindas, depois conteúdo útil com oferta na medida. Assunto curto e…"
+   },
+   {
+    "chapter": "Apêndice A: modelos prontos de captura e página de vendas",
+    "text": "Use estes modelos como ponto de partida e troque os colchetes pelos dados do seu negócio. Modelo bom economiza horas; cópia sem adaptação soa genérica. Headline: Baixe grátis o checklist [resultado] para [público]. Subheadline: Em [tempo curto], você descobre [benefício 1], [benefício 2] e [benefício 3], mesmo que esteja começando do…"
+   }
+  ],
+  "destaques": [
+   "Montar a jornada completa: isca, captura, página de vendas e oferta",
+   "Usar upsell e downsell para aumentar o valor de cada cliente",
+   "Executar um plano de 30 dias com copy e acompanhamento simples"
+  ]
+ },
+ "4": {
+  "sumario": [
+   "Por que o WhatsApp vende — e por que tanta gente perde venda nele",
+   "Catálogo que responde sozinho e vende por você",
+   "Como fazer o cliente chamar: link, QR Code e anúncios",
+   "Preço sem medo: como falar valor e não desconto",
+   "Fechamento: pedir a venda com naturalidade",
+   "Follow-up: retomar sem ser chato",
+   "Listas de transmissão, Status e grupos — com permissão",
+   "Métricas, rotina semanal e erros que custam caro",
+   "Plano de ação de 30 dias",
+   "Glossário"
+  ],
+  "trechos": [
+   {
+    "chapter": "Catálogo que responde sozinho e vende por você",
+    "text": "Catálogo bom não é depósito de tudo que você tem. É seleção do que mais vende, com foto boa e preço claro. Organize por momento do cliente, não pelo seu estoque: mais vendidos, promoções da semana, kits, serviços."
+   },
+   {
+    "chapter": "Fechamento: pedir a venda com naturalidade",
+    "text": "Depois da oferta e das dúvidas respondidas, a próxima mensagem é uma pergunta de decisão. Antes de cobrar, resuma item, valor total, prazo e forma de pagamento. Surpresa depois vira cancelamento."
+   },
+   {
+    "chapter": "API oficial do WhatsApp: janela de 24 horas e modelos",
+    "text": "Objetivo: Quando o negócio cresce, a API organiza atendimento em equipe — dentro das regras. O aplicativo comercial atende bem quem começa. A API oficial serve para volume, equipe e integração com sistemas."
+   }
+  ],
+  "destaques": [
+   "Responder rápido sem parecer robô e conduzir a conversa até o fechamento",
+   "Quebrar objeções de preço, prazo e confiança com mensagens prontas",
+   "Fazer follow-up e pós-venda sem virar spam"
+  ]
+ },
+ "5": {
+  "sumario": [
+   "Introdução: talento não sustenta venda",
+   "Identidade: quem vende todo dia",
+   "Prospecção diária: o coração da venda",
+   "Energia: o sono que vende",
+   "Ambiente que ajuda você a vender",
+   "Constância nos dias ruins",
+   "Aprender um pouco todo dia",
+   "Plano de 60 e 90 dias: subir o nível",
+   "Disciplina com o dinheiro que entra",
+   "Apêndice C — Glossário e perguntas frequentes"
+  ],
+  "trechos": [
+   {
+    "chapter": "Identidade: quem vende todo dia",
+    "text": "A mudança mais duradoura não começa na meta, começa na identidade. Há uma diferença enorme entre dizer eu quero vender mais e dizer eu sou uma pessoa que fala com clientes todos os dias. Quem mira só no resultado desanima quando o resultado demora. Quem constrói identidade encontra motivo para agir mesmo no dia em que nenhuma venda…"
+   },
+   {
+    "chapter": "Ambiente que ajuda você a vender",
+    "text": "Você não sobe ao nível da sua meta; você desce ao nível do seu ambiente. Mesa bagunçada, material espalhado, lista de clientes perdida e celular apitando criam atrito em cada ação. Ambiente arrumado faz o hábito acontecer quase sozinho. • Lista de clientes, roteiro e preços sempre no mesmo lugar, a um clique de distância."
+   },
+   {
+    "chapter": "Plano de 60 e 90 dias: subir o nível",
+    "text": "Com a base instalada, os próximos 60 dias são para aumentar a dose com inteligência e transformar esforço em sistema. • Crie modelos de mensagem para os momentos repetidos: abertura, retorno, proposta, pós-venda."
+   }
+  ],
+  "destaques": [
+   "Criar uma rotina diária de prospecção que cabe na agenda real",
+   "Manter constância mesmo nos dias sem resposta",
+   "Medir atividades e ajustar a semana para vender toda semana"
+  ]
+ },
+ "6": {
+  "sumario": [
+   "Atendimento é venda continuada",
+   "Escuta que vende: ouvir antes de oferecer",
+   "Atendimento na loja física: o balcão que abraça",
+   "Online além do WhatsApp: Instagram, Google e delivery",
+   "Pós-venda: aparecer depois que o dinheiro entrou",
+   "Avaliações e reputação: a prova que vende por você",
+   "Métricas simples: NPS e os números que importam",
+   "Plano de 30 dias para fidelizar de verdade",
+   "Apêndice C — Respostas para situações difíceis",
+   "Apêndice F — Perguntas frequentes"
+  ],
+  "trechos": [
+   {
+    "chapter": "Escuta que vende: ouvir antes de oferecer",
+    "text": "O erro mais comum no atendimento é oferecer antes de entender. O cliente chega com um problema, e a gente responde com o produto que quer vender. Escuta de verdade inverte a ordem: primeiro entender a pessoa, depois mostrar a solução — que, muitas vezes, vende sozinha depois de ser bem entendida. • \"É para você ou para presentear / para…"
+   },
+   {
+    "chapter": "Pós-venda: aparecer depois que o dinheiro entrou",
+    "text": "A maioria dos negócios só aparece para vender. O pós-venda inverte o jogo: você aparece para cuidar, quando não quer nada em troca. É esse contato, justamente por não ser venda, que constrói a confiança que gera a próxima venda. • Dia seguinte: \"Oi, Maria, chegou tudo certinho? Qualquer dúvida no uso, me chama aqui\""
+   },
+   {
+    "chapter": "Plano de 30 dias para fidelizar de verdade",
+    "text": "Teoria sem calendário vira intenção. Este plano organiza tudo o que você leu em quatro semanas práticas, uma frente por vez, sem contratar ninguém e sem gastar quase nada. Uma ação por dia, pequena e terminada, vale mais que um mutirão que nunca sai do papel. Repita o ciclo com calma, um tema por mês. Fidelização não é campanha com data…"
+   }
+  ],
+  "destaques": [
+   "Atender de um jeito que o cliente lembra e indica",
+   "Recuperar cliente sumido e transformar compra única em recorrência",
+   "Criar padrão de atendimento para você e sua equipe"
+  ]
+ },
+ "7": {
+  "sumario": [
+   "Instagram não é vitrine parada: é canal de venda",
+   "Identidade visual simples, bonita e reconhecível",
+   "Reels que atraem clientes, não só visualizações",
+   "Lives, collabs e parcerias que multiplicam alcance",
+   "Do perfil ao pedido: catálogo, WhatsApp e funil simples",
+   "Crescimento orgânico: ser encontrado sem pagar anúncio",
+   "Segurança da conta, regras e erros que custam caro",
+   "Apêndice A — Checklist do perfil profissional",
+   "Apêndice D — Modelos de legenda, chamada e Direct",
+   "Apêndice G — Glossário e perguntas frequentes"
+  ],
+  "trechos": [
+   {
+    "chapter": "Identidade visual simples, bonita e reconhecível",
+    "text": "Você não precisa de designer caro para ter um perfil profissional. Precisa de consistência: as mesmas cores, as mesmas fontes e o mesmo jeito de fotografar. Quando o cliente bate o olho e reconhece que é você, a marca fica na memória. Defina duas ou três cores, uma fonte para títulos e outra para textos, e um modelo de capa para Reels e…"
+   },
+   {
+    "chapter": "Do perfil ao pedido: catálogo, WhatsApp e funil simples",
+    "text": "Conteúdo atrai, mas é o caminho de compra que fecha. Se o cliente precisa caçar preço, adivinhar como pedir e esperar resposta para saber o básico, ele desiste no meio. Simplifique cada passo entre o interesse e o pagamento. Do post, o cliente vai ao perfil. Do perfil, clica no link. Do link, cai no WhatsApp com mensagem pronta, no…"
+   },
+   {
+    "chapter": "Apêndice A — Checklist do perfil profissional",
+    "text": "Use esta lista uma vez por mês. Marque o que está feito, corrija o que faltar na mesma semana e teste o caminho de compra como cliente. • Destaques: Comece aqui, Serviços, Preços, Depoimentos, Como pedir, Localização."
+   }
+  ],
+  "destaques": [
+   "Arrumar perfil, bio e destaques para o visitante entender e comprar",
+   "Planejar conteúdo que atrai, prova valor e chama para o WhatsApp",
+   "Crescer com estratégia, constância e leitura simples dos resultados"
+  ]
+ },
+ "8": {
+  "sumario": [
+   "O que é copywriting — e o que não é",
+   "Headlines que param o dedo",
+   "Benefícios, não características",
+   "Prova social e confiança",
+   "Chamada para ação: o pedido que fecha",
+   "Copy para landing pages e páginas de venda",
+   "Objeções respondidas no texto",
+   "Seu arquivo de referências: o swipe file",
+   "Plano de ação de 30 dias",
+   "Glossário"
+  ],
+  "trechos": [
+   {
+    "chapter": "Headlines que param o dedo",
+    "text": "No celular, a pessoa decide em menos de dois segundos se continua lendo. A headline precisa falar da dor ou do desejo dela, com clareza. Se o título não para o dedo, o resto do texto nem é lido. Você não precisa inventar do zero. Estruturas testadas ajudam a começar: “Como [benefício] sem [dor]”, “[Número] erros que [público] comete”,…"
+   },
+   {
+    "chapter": "Chamada para ação: o pedido que fecha",
+    "text": "Copy que pede tudo não pede nada: “curte, comenta, compartilha, salva e compra” dispersa. Escolha uma ação principal por texto e repita o pedido no fim, do mesmo jeito. Cada esforço extra perde gente: link direto para o WhatsApp com mensagem pronta, botão visível, número clicável. Se a pessoa precisa copiar, procurar ou adivinhar, parte…"
+   },
+   {
+    "chapter": "Copy para descrição de produto e catálogo",
+    "text": "No catálogo do WhatsApp, na loja virtual e no marketplace, a descrição trabalha sem você. Ela precisa dizer o que é, para quem é, o que a pessoa ganha, quanto custa e como compra — sem obrigar o cliente a perguntar o básico. Liste as 5 perguntas que todo cliente faz sobre o produto e responda na descrição. Cada dúvida respondida no texto…"
+   }
+  ],
+  "destaques": [
+   "Escrever títulos e chamadas que fazem a pessoa parar e ler",
+   "Transformar benefício em desejo sem promessa exagerada",
+   "Criar textos de anúncio, página e mensagem com chamada clara"
+  ]
+ },
+ "9": {
+  "sumario": [
+   "Tráfego orgânico: cliente chegando sem pagar por clique",
+   "Google e SEO local: aparecer quando procuram você",
+   "Palavras-chave sem complicação",
+   "Instagram orgânico: vitrine, prova e conversa",
+   "Facebook, grupos e comunidades locais",
+   "Marketplaces, diretórios e canais de descoberta",
+   "Métricas orgânicas: sair do achismo",
+   "Plano de 30 dias para sair do zero",
+   "Apêndice C — Roteiros prontos para copiar e adaptar",
+   "Apêndice F — Perguntas frequentes"
+  ],
+  "trechos": [
+   {
+    "chapter": "Google e SEO local: aparecer quando procuram você",
+    "text": "SEO local é o trabalho de fazer seu negócio ser encontrado nas buscas e mapas da região onde você atende. Para muitos pequenos negócios, é o canal orgânico mais perto da venda: a pessoa já digitou o serviço, comparou opções e está pronta para ligar, traçar rota ou mandar mensagem. Use o nome real do negócio, categoria principal correta,…"
+   },
+   {
+    "chapter": "Facebook, grupos e comunidades locais",
+    "text": "Nem todo cliente vive de vídeo curto. Facebook, grupos de bairro, comunidades profissionais e listas locais ainda geram descoberta, principalmente para serviços regionais, produtos de ocasião, imóveis, veículos, cursos e negócios com público mais amplo. Mantenha foto, capa, descrição, endereço, horário, telefone, botão de mensagem e…"
+   },
+   {
+    "chapter": "Plano de 30 dias para sair do zero",
+    "text": "Este plano organiza a implantação em quatro semanas. Ele não promete resultado garantido; promete direção. Adapte a carga à sua rotina, mas não pule a base. Tráfego orgânico cresce quando fundação, conteúdo, relacionamento e medição trabalham juntos. Defina público, oferta, frase principal e próximo passo. Complete Google Perfil da…"
+   }
+  ],
+  "destaques": [
+   "Ser encontrado no Google e nas buscas locais da sua cidade",
+   "Usar vídeo curto, conteúdo e parcerias para atrair sem anúncio",
+   "Criar uma rotina orgânica sustentável de captação"
+  ]
+ },
+ "10": {
+  "sumario": [
+   "Como a mente decide comprar",
+   "Prova social: gente como eu já comprou",
+   "Compromisso e coerência: o poder do pequeno sim",
+   "Ancoragem e contraste: preço precisa de referência",
+   "História e identificação: o cliente dentro da cena",
+   "Garantia e risco reverso: tirar o medo da mesa",
+   "Gatilhos por canal: anúncio, página, WhatsApp e loja",
+   "Scripts prontos de gatilhos éticos",
+   "Auditoria ética de gatilhos",
+   "Mapa da Série AppFácil: 30 livros"
+  ],
+  "trechos": [
+   {
+    "chapter": "Prova social: gente como eu já comprou",
+    "text": "Objetivo: transformar clientes reais satisfeitos na sua melhor propaganda, com depoimento, número e avaliação usados com verdade e autorização. Quando a pessoa não sabe decidir, ela olha para o lado: o que gente parecida comigo fez? Esse é o gatilho da prova social. Avaliação com estrela, depoimento com nome e foto autorizados, foto de…"
+   },
+   {
+    "chapter": "História e identificação: o cliente dentro da cena",
+    "text": "Objetivo: usar histórias verdadeiras e bem contadas para o cliente se enxergar na situação e sentir a decisão antes de calculá-la. A mente guarda história melhor que lista de características. Quando você conta como uma cliente chegou com agenda vazia, tentou desconto, continuou vazia e só virou o jogo ao organizar perfil, prova e…"
+   },
+   {
+    "chapter": "Scripts prontos de gatilhos éticos",
+    "text": "Objetivo: copiar, adaptar os trechos entre colchetes e usar hoje no WhatsApp, na página e no anúncio, sempre com fatos verdadeiros. Os scripts abaixo são modelos. Troque os colchetes pelos seus dados reais, leia em voz alta e ajuste para o seu jeito de falar. Script bom soa como você em um dia bom, não como robô de vendas. Nunca preencha…"
+   }
+  ],
+  "destaques": [
+   "Entender como o cliente decide antes de comprar",
+   "Usar prova, escassez honesta, autoridade e reciprocidade com ética",
+   "Aplicar gatilhos em anúncio, página e conversa sem manipular"
+  ]
+ },
+ "11": {
+  "sumario": [
+   "Dono ou funcionário da própria empresa?",
+   "Fluxo de caixa: o coração que não pode parar",
+   "Estoque: dinheiro dormindo na prateleira",
+   "A rotina do dia: abertura, operação e fechamento",
+   "Indicadores: o painel da sua empresa",
+   "Tecnologia e aplicativos de gestão",
+   "Qualidade e retrabalho: o custo invisível",
+   "Férias do dono e sucessão: a empresa além de você",
+   "Apêndice C — Checklists prontos para copiar",
+   "Apêndice F — Perguntas frequentes"
+  ],
+  "trechos": [
+   {
+    "chapter": "Fluxo de caixa: o coração que não pode parar",
+    "text": "Lucro no papel não paga boleto. Quem paga boleto é dinheiro na conta no dia certo. Fluxo de caixa é o calendário do dinheiro: o que entra, o que sai e o saldo dia a dia, olhando pelo menos 30 dias para frente. Toda segunda-feira, atualize o fluxo das próximas quatro semanas. Se algum dia ficar negativo, você tem tempo de agir: antecipar…"
+   },
+   {
+    "chapter": "Indicadores: o painel da sua empresa",
+    "text": "Você não dirige olhando só pelo retrovisor. Indicador é o velocímetro do negócio: poucos números, olhados com frequência, que avisam antes do problema virar prejuízo. Escolha meta simples para cada indicador e marque verde, amarelo ou vermelho. Vermelho pede ação na semana; amarelo pede atenção; verde pede manter o processo. Indicador…"
+   },
+   {
+    "chapter": "Férias do dono e sucessão: a empresa além de você",
+    "text": "O teste final da administração é simples: você consegue tirar 15 dias de férias sem o celular tocar o tempo todo? Se não, a empresa ainda é um emprego disfarçado. Férias do dono não são luxo: são prova de que o sistema funciona e recarga para decidir bem. Comece com um fim de semana prolongado, depois uma semana. Cada ausência revela um…"
+   }
+  ],
+  "destaques": [
+   "Organizar rotina, tarefas e processos do dia a dia",
+   "Delegar sem perder o controle da qualidade",
+   "Criar controles simples para o negócio não depender só de você"
+  ]
+ },
+ "12": {
+  "sumario": [
+   "Faturamento não é lucro",
+   "Custos variáveis: o que nasce junto com a venda",
+   "Margem de lucro: a fatia que sobra",
+   "A fórmula completa do preço: o divisor",
+   "Assinatura, setup e mensalidade: preço que se repete",
+   "Ticket médio e mix: vender melhor, não só mais",
+   "Concorrente, guerra de preço e posicionamento",
+   "Os erros que matam o lucro",
+   "Apêndice A: checklists de precificação",
+   "Conclusão: preço justo, lucro de verdade"
+  ],
+  "trechos": [
+   {
+    "chapter": "Custos variáveis: o que nasce junto com a venda",
+    "text": "Custo variável é o que só existe porque a venda aconteceu. Se não vendeu, não gastou. Entram aqui o custo da mercadoria, a matéria-prima, a embalagem, a entrega, a comissão, a taxa do cartão e o imposto sobre a venda. Alguns variáveis são valor fixo por unidade, como uma embalagem de R$ 2. Outros são percentual do preço, como 4% de taxa…"
+   },
+   {
+    "chapter": "Assinatura, setup e mensalidade: preço que se repete",
+    "text": "Modelo de assinatura é um dos mais poderosos para pequeno negócio e para quem vende aplicativo, sistema, plano de manutenção ou serviço recorrente. Mas ele só funciona se setup e mensalidade forem precificados separadamente, cada um pagando sua conta. Setup é o valor único de entrada: configuração, personalização, treinamento, migração e…"
+   },
+   {
+    "chapter": "Os erros que matam o lucro",
+    "text": "Depois de centenas de pequenos negócios, os erros se repetem. Conheça os principais para não pagar mensalidade nessa escola. Medo de perder cliente faz muita gente cobrar menos do que a conta pede. Mas cliente perdido por preço justo é menos grave que negócio perdido por preço errado. Quem fecha as portas perde todos os clientes de uma…"
+   }
+  ],
+  "destaques": [
+   "Calcular custo completo, margem, markup e preço final sem achismo",
+   "Precificar produto, serviço e assinatura com a conta certa",
+   "Saber até onde pode dar desconto sem trabalhar de graça"
+  ]
+ },
+ "13": {
+  "sumario": [
+   "Por que o dinheiro some no fim do mês",
+   "Plano de contas simples: categorias que fazem sentido",
+   "Pró-labore: seu salário, nem mais nem menos",
+   "Contas a pagar e a receber: nada vencendo no escuro",
+   "Capital de giro: o dinheiro que faz a roda girar",
+   "Margem de contribuição: o que cada venda deixa para a estrutura",
+   "Fechamento do mês: o ritual de duas horas",
+   "Exercícios resolvidos: três negócios, três leituras",
+   "Estudo de caso: noventa dias de controle numa loja realista",
+   "Cartões de consulta rápida: fórmulas e referências"
+  ],
+  "trechos": [
+   {
+    "chapter": "Plano de contas simples: categorias que fazem sentido",
+    "text": "Plano de contas é só a lista de categorias onde cada entrada e saída vai morar. Sem categoria, o extrato vira uma sopa de números e você não consegue descobrir onde o dinheiro foi parar. Com categoria demais, você desiste de preencher. O segredo é o meio-termo: poucas categorias, claras, iguais todo mês. Para a maioria dos pequenos…"
+   },
+   {
+    "chapter": "Capital de giro: o dinheiro que faz a roda girar",
+    "text": "Capital de giro é o dinheiro que fica preso no ciclo da operação: você compra mercadoria, espera vender, vende a prazo, espera receber — e nesse intervalo precisa pagar aluguel, equipe e fornecedor. Quanto maior o intervalo entre pagar e receber, mais capital de giro a empresa exige. Imagine uma oficina que compra peças por R$ 6.000 para…"
+   },
+   {
+    "chapter": "Exercícios resolvidos: três negócios, três leituras",
+    "text": "Teoria sem conta não fixa. Vamos aplicar o método em três negócios diferentes, com números redondos e leitura completa, para você enxergar o padrão e repetir no seu. Faturamento de R$ 14.000, produtos e insumos de R$ 1.400, aluguel R$ 2.200, barbeiros comissionados R$ 5.600, contas e sistema R$ 700, impostos e taxas R$ 900, pró-labore R$…"
+   }
+  ],
+  "destaques": [
+   "Separar dinheiro pessoal e da empresa de uma vez",
+   "Registrar entradas e saídas sem planilha complicada",
+   "Enxergar para onde vai cada real e cortar vazamento"
+  ]
+ },
+ "14": {
+  "sumario": [
+   "Fluxo de Caixa na Prática",
+   "Entradas: todo dinheiro que entra (e quando entra)",
+   "Montando sua planilha de fluxo de caixa",
+   "Capital de giro: o dinheiro que gira o negócio",
+   "Cobrança que funciona, sem perder o cliente",
+   "Reserva de caixa: o colchão que deixa você dormir",
+   "Indicadores do caixa: os números que avisam antes",
+   "Plano de ação de 30 dias",
+   "Apêndice C — Scripts de cobrança e negociação",
+   "Apêndice F — A Série AppFácil"
+  ],
+  "trechos": [
+   {
+    "chapter": "Entradas: todo dinheiro que entra (e quando entra)",
+    "text": "Entrada é qualquer dinheiro que cai na conta ou no caixa do negócio: venda no Pix, cartão que liquidou, boleto pago, fiado recebido, empréstimo liberado, aporte do sócio. O erro mais comum é registrar a entrada na data da venda, e não na data do recebimento. Para o fluxo de caixa, vale a data em que o dinheiro fica disponível. Separe as…"
+   },
+   {
+    "chapter": "Cobrança que funciona, sem perder o cliente",
+    "text": "Cobrar bem é processo, não confronto. A maioria dos atrasos nasce de esquecimento, desorganização ou aperto passageiro — e se resolve com lembrete educado na data certa. O segredo é ter uma régua: uma sequência de contatos combinada antes, igual para todos, sem depender do seu humor do dia. Três dias antes do vencimento, lembrete gentil…"
+   },
+   {
+    "chapter": "Plano de ação de 30 dias",
+    "text": "Teoria sem data vira intenção. Este plano transforma o livro em quatro semanas de execução, com tarefas curtas que cabem na rotina de quem toca o negócio. Faça na ordem: cada semana prepara a seguinte. Separe a conta da empresa da pessoal, se ainda não fez. Monte a planilha com as colunas do capítulo 6 e lance saldo atual, contas a pagar…"
+   }
+  ],
+  "destaques": [
+   "Projetar o caixa das próximas semanas antes do aperto chegar",
+   "Organizar contas a pagar e receber com datas e responsáveis",
+   "Cobrar cliente atrasado sem constrangimento e sem perder a relação"
+  ]
+ },
+ "15": {
+  "sumario": [
+   "Estoque é dinheiro parado na prateleira",
+   "Curva ABC: poucos itens mandam no caixa",
+   "Quanto comprar: lote certo, nem mais nem menos",
+   "Negociação de compra: custo total, não só preço",
+   "Validade, perdas e quebras: o lucro que evapora",
+   "Estoque por nicho: ajustes que mudam o jogo",
+   "Estoque e caixa: compra que cabe no fluxo",
+   "Apêndice A — Plano de 30 dias para organizar o estoque",
+   "Apêndice D — Calculadoras passo a passo",
+   "Apêndice G — A Série AppFácil e os próximos passos"
+  ],
+  "trechos": [
+   {
+    "chapter": "Curva ABC: poucos itens mandam no caixa",
+    "text": "Em quase toda empresa, uma minoria de itens responde pela maior parte do dinheiro que gira. A curva ABC separa o estoque em três grupos para você gastar atenção e caixa onde importa. Item A nunca pode faltar; item C não merece reunião. • Multiplique quantidade vendida pelo custo unitário: esse é o consumo em reais de cada item."
+   },
+   {
+    "chapter": "Inventário sem fechar a loja",
+    "text": "Inventário é a verdade contada. Sem ele, sistema vira ficção e compra vira chute. A boa notícia: contagem cíclica, um pouco toda semana, mantém a verdade sem fechar a loja nem virar a noite uma vez por ano. • Item com divergência repetida entra em contagem imediata e investigação de causa."
+   },
+   {
+    "chapter": "Auditoria trimestral e melhoria contínua",
+    "text": "A cada trimestre, pare por duas horas e audite o estoque como se fosse de outra pessoa. É o momento de refazer a curva ABC, revisar fornecedores, limpar cadastro, decidir o destino do estoque morto e ajustar pontos de pedido à demanda nova. • Refaça a curva ABC com os últimos 90 dias e promova ou rebaixe itens de classe."
+   }
+  ],
+  "destaques": [
+   "Comprar na quantidade certa e negociar melhor com fornecedor",
+   "Girar estoque parado e liberar dinheiro preso na prateleira",
+   "Controlar mínimo, máximo e ponto de reposição"
+  ]
+ },
+ "16": {
+  "sumario": [
+   "O dono que decide no achismo",
+   "KPIs de vendas: faturamento, ticket e conversão",
+   "KPIs financeiros: caixa, contas e inadimplência",
+   "KPIs de marketing: custo por cliente e origem das vendas",
+   "O painel simples de uma página",
+   "Exemplos por nicho: barbearia, loja e restaurante",
+   "Ferramentas simples: planilha, quadro e aplicativo",
+   "Apêndice A — Modelo de painel semanal",
+   "Apêndice D — Checklist semanal do dono",
+   "Apêndice G — A Série AppFácil e o próximo passo"
+  ],
+  "trechos": [
+   {
+    "chapter": "KPIs de vendas: faturamento, ticket e conversão",
+    "text": "Vendas é onde a maioria começa — e onde mora a maior ilusão. Faturamento alto com margem baixa é só movimento. Por isso o trio de vendas precisa andar junto: quanto vendeu, quanto cada cliente gastou em média e quantos dos interessados realmente compraram. Faturamento é a soma das vendas do período. Sozinho, ele só ganha sentido…"
+   },
+   {
+    "chapter": "O painel simples de uma página",
+    "text": "Chegou a hora de juntar tudo. O painel do dono é uma página — impressa na parede ou aberta no celular — com 8 a 12 indicadores, cada um com meta, valor atual e uma cor: verde quando está na meta, amarelo quando está perto do limite, vermelho quando saiu do trilho. Um modelo que serve para a maioria das pequenas empresas: faturamento da…"
+   },
+   {
+    "chapter": "Apêndice A — Modelo de painel semanal",
+    "text": "Copie esta estrutura para uma planilha, quadro ou folha impressa. Preencha meta, valor da semana e cor. Atualize sempre no mesmo dia. Verde: na meta ou acima. Amarelo: perto do limite, atenção. Vermelho: fora da faixa, ação obrigatória na reunião de números. Guarde as últimas oito semanas em colunas ao lado para enxergar a tendência."
+   }
+  ],
+  "destaques": [
+   "Escolher poucos indicadores que mostram a saúde do negócio",
+   "Acompanhar vendas, margem, caixa e clientes todo mês",
+   "Transformar número em decisão prática, não relatório bonito"
+  ]
+ },
+ "17": {
+  "sumario": [
+   "O dia em que a informalidade fica cara",
+   "Quando o MEI não serve mais: crescer sem tropeçar",
+   "Abrindo o CNPJ passo a passo",
+   "Conta PJ e o dinheiro separado",
+   "Contratar gente sem criar passivo",
+   "Alvarás e licenças: o CNPJ não é tudo",
+   "Escolhendo e usando bem o seu contador",
+   "Apêndice A — Plano de formalização em 30 dias",
+   "Apêndice D — Glossário sem economês",
+   "Apêndice G — Revisão anual da empresa organizada"
+  ],
+  "trechos": [
+   {
+    "chapter": "Quando o MEI não serve mais: crescer sem tropeçar",
+    "text": "Crescer é o objetivo. O problema não é estourar o teto do MEI; o problema é estourar sem perceber e descobrir depois, com imposto retroativo e multa. Quem acompanha o faturamento mês a mês transforma o desenquadramento em promoção planejada para microempresa. Se o excesso for pequeno — até 20% acima do limite, nas regras atuais — o MEI…"
+   },
+   {
+    "chapter": "Contratar gente sem criar passivo",
+    "text": "O primeiro funcionário é um marco — e a maior fonte de passivo do pequeno negócio quando feito no improviso. Contratar certo custa encargos conhecidos; contratar errado custa anos de reclamação trabalhista. • Funcionário com carteira (CLT): horário, subordinação e salário fixo. Custo total bem acima do salário, com FGTS, INSS, férias,…"
+   },
+   {
+    "chapter": "Apêndice A — Plano de formalização em 30 dias",
+    "text": "Quatro semanas para sair da informalidade ou organizar a empresa que já existe. Uma tarefa por dia útil, sem heroísmo. • Dia 2: escreva suas atividades em português claro e confira CNAE ou ocupação do MEI."
+   }
+  ],
+  "destaques": [
+   "Entender MEI, CNPJ, nota fiscal e obrigações sem juridiquês",
+   "Organizar documentos e rotina para crescer dentro das regras",
+   "Saber quando formalizar e o que muda na prática"
+  ]
+ },
+ "18": {
+  "sumario": [
+   "O que é inteligência artificial, sem mistério",
+   "Prompts que funcionam: a arte de pedir",
+   "Vendas e objeções: scripts que você adapta, não decora",
+   "Pós-venda, avaliações e recompra",
+   "Imagens e vídeos com IA, sem enganar o cliente",
+   "Financeiro, estoque e indicadores sem inventar número",
+   "Privacidade, LGPD e ética: o que nunca entra na conversa",
+   "Plano de 30 dias: da curiosidade à rotina",
+   "Apêndice C — Checklist semanal do negócio com IA",
+   "Apêndice F — A Série AppFácil: catálogo de 30 livros"
+  ],
+  "trechos": [
+   {
+    "chapter": "Prompts que funcionam: a arte de pedir",
+    "text": "Prompt é o pedido que você escreve para a IA. A diferença entre uma resposta genérica e uma resposta pronta para usar quase nunca está na ferramenta: está no pedido. Quem pede \"faz um texto aí\" recebe um texto qualquer. Quem pede com contexto, objetivo e formato recebe material de trabalho. Este capítulo ensina a fórmula que você vai…"
+   },
+   {
+    "chapter": "Imagens e vídeos com IA, sem enganar o cliente",
+    "text": "Imagem gerada por IA ficou boa e barata: fundo de produto, arte de promoção, ilustração para post, vídeo curto com narração. Para o pequeno negócio, isso significa material profissional sem depender de designer para tudo. Mas imagem também é promessa, e promessa falsa cobra caro. • Legenda automática em vídeo, corte de trechos e narração…"
+   },
+   {
+    "chapter": "Plano de 30 dias: da curiosidade à rotina",
+    "text": "Conhecimento sem calendário vira intenção esquecida. Este plano implanta a IA no seu negócio em quatro semanas, uma frente por vez, com tarefa pequena todo dia útil. Ao final, você terá atendimento mais rápido, conteúdo constante, gestão organizada e uma medida honesta do retorno. • Dia 1: escolha a ferramenta principal e crie a conta da…"
+   }
+  ],
+  "destaques": [
+   "Descobrir onde a IA realmente economiza tempo no seu negócio",
+   "Usar prompts prontos para marketing, atendimento e gestão",
+   "Evitar erro, exagero e dependência cega da ferramenta"
+  ]
+ },
+ "19": {
+  "sumario": [
+   "O que o ChatGPT faz — e o que ele não faz",
+   "O documento mestre do seu negócio",
+   "Pesquisa de mercado e concorrência com conferência",
+   "Persona, oferta e proposta de valor",
+   "Copy de anúncios que respeita o bolso e a verdade",
+   "Atendimento, reclamações e pós-venda que fideliza",
+   "Finanças, planilhas e precificação com conferência",
+   "Produtos digitais, e-books e cursos com IA como copiloto",
+   "Segurança, privacidade, direitos autorais e alucinação",
+   "Erros comuns, glossário e perguntas frequentes"
+  ],
+  "trechos": [
+   {
+    "chapter": "O documento mestre do seu negócio",
+    "text": "Todo negócio tem informações que se repetem em quase todo prompt: nome, cidade, público, produtos, preços, diferenciais, tom de voz e regras. Em vez de digitar tudo toda vez, monte um documento mestre — um texto único que você cola no início das conversas importantes. É o atalho que transforma resposta genérica em resposta com a cara da…"
+   },
+   {
+    "chapter": "Copy de anúncios que respeita o bolso e a verdade",
+    "text": "Anúncio bom é promessa clara para a pessoa certa, com prova e próximo passo. O ChatGPT gera variações de título, texto e chamada para você testar sem depender de inspiração. Mas atenção: anúncio não conserta oferta fraca nem página confusa. E toda promessa precisa ser verdadeira — plataforma reprova exagero e cliente cobra depois. Atue…"
+   },
+   {
+    "chapter": "Produtos digitais, e-books e cursos com IA como copiloto",
+    "text": "Produto digital transforma conhecimento em renda que não depende da sua hora. O ChatGPT acelera estrutura, capítulos, roteiros e página de venda; o conteúdo de valor vem da sua experiência real. Livro ou curso feito só de texto genérico de IA não sustenta avaliação nem reputação. Use a IA como copiloto de produção, nunca como autor…"
+   }
+  ],
+  "destaques": [
+   "Criar prompts que geram texto útil para o seu nicho",
+   "Produzir conteúdo, respostas e ideias em minutos",
+   "Revisar a saída do ChatGPT para manter sua voz e verdade"
+  ]
+ },
+ "20": {
+  "sumario": [
+   "Automação sem perder o toque humano",
+   "CRM: a memória do negócio",
+   "Chatbots que ajudam de verdade",
+   "Funis automatizados: da captura à recompra",
+   "Pós-venda, avaliação e recompra automáticos",
+   "Segmentação e personalização que vendem",
+   "Privacidade, LGPD e regras das plataformas",
+   "Plano de 30 dias para automatizar seu negócio",
+   "Reativação de clientes e campanhas sazonais",
+   "Apêndice B: checklists, glossário e perguntas frequentes"
+  ],
+  "trechos": [
+   {
+    "chapter": "CRM: a memória do negócio",
+    "text": "CRM é o sistema que guarda, de forma organizada, quem são seus contatos, em que etapa cada um está e o que já aconteceu com ele. O nome vem do inglês, mas a ideia é simples: é a memória do negócio fora da cabeça das pessoas. Sem CRM, automação vira disparo no escuro; com CRM, cada mensagem sabe para quem vai, por quê e em que momento.…"
+   },
+   {
+    "chapter": "Pós-venda, avaliação e recompra automáticos",
+    "text": "A venda mais barata é a próxima venda para quem já comprou e ficou satisfeito. Mesmo assim, o pós-venda é a etapa mais esquecida do pequeno negócio, porque a equipe está ocupada apagando o incêndio do dia. É exatamente por isso que ele deve ser automatizado: o sistema agradece, acompanha, pede avaliação e convida de volta, sempre, sem…"
+   },
+   {
+    "chapter": "Plano de 30 dias para automatizar seu negócio",
+    "text": "Este plano transforma o livro inteiro em execução, uma semana de cada vez, sem parar a operação. Cada semana entrega algo funcionando e medido, para você sentir retorno antes de avançar. Se atrasar, não abandone: termine a semana atual antes de começar a próxima. Desenhe o caminho do cliente em cinco etapas e anote o vazamento de cada…"
+   }
+  ],
+  "destaques": [
+   "Organizar leads e clientes em um CRM simples",
+   "Automatizar respostas, lembretes e funis sem perder o toque humano",
+   "Vender e atender mesmo fora do horário comercial"
+  ]
+ },
+ "21": {
+  "sumario": [
+   "Por que seu negócio precisa de casa própria na internet",
+   "Plataformas comparadas: onde construir",
+   "Página inicial que vende",
+   "Catálogo que organiza e vende",
+   "Frete, entrega e retirada sem prejuízo",
+   "Conteúdo, prova social e relacionamento",
+   "Lançamento: testar como cliente antes de anunciar",
+   "Custos, manutenção e quando contratar ajuda",
+   "Apêndice C — Modelos de texto para copiar e adaptar",
+   "Apêndice F — Perguntas frequentes"
+  ],
+  "trechos": [
+   {
+    "chapter": "Plataformas comparadas: onde construir",
+    "text": "Não existe plataforma perfeita; existe a que combina com seu momento, seu bolso e sua habilidade. Compare pelo custo total no ano, facilidade de uso, pagamento, frete, suporte em português e liberdade de sair levando seus dados. Serviços como Wix e similares montam site institucional e landing page arrastando blocos, sem código. São…"
+   },
+   {
+    "chapter": "Frete, entrega e retirada sem prejuízo",
+    "text": "Frete decide compra e pode comer o lucro. Cliente quer prazo curto e preço justo; lojista precisa embalar, postar e rastrear sem perder dinheiro. Operação de entrega bem desenhada vira diferencial, principalmente na cidade onde você já é conhecido. • Correios e transportadoras para envio nacional, com cálculo por peso, dimensão e CEP."
+   },
+   {
+    "chapter": "Custos, manutenção e quando contratar ajuda",
+    "text": "Site e loja têm custo de construção e custo de manter. Quem só olha o preço de montar descobre depois mensalidade, taxa, tema, aplicativo e tempo de operação. Conta completa evita surpresa e mostra quando vale fazer sozinho ou contratar. Some tudo e divida pelos pedidos do mês para saber custo por pedido. Preço de venda precisa cobrir…"
+   }
+  ],
+  "destaques": [
+   "Planejar site e loja virtual pensando em venda, não só beleza",
+   "Configurar checkout com Pix e página que converte",
+   "Usar SEO local para ser encontrado por quem quer comprar"
+  ]
+ },
+ "22": {
+  "sumario": [
+   "API sem medo: a conversa entre sistemas",
+   "URL, endpoint e o endereço do pedido",
+   "Headers, parâmetros e corpo do pedido",
+   "Autenticação e OAuth sem juridiquês",
+   "Como ler documentação sem travar",
+   "API de pagamento: Pix, cartão e confirmação sem achismo",
+   "Erros, timeout, nova tentativa e idempotência",
+   "Como escolher uma API e um fornecedor",
+   "Plano de estudo e implantação em 14 dias",
+   "Checklists finais e o mapa da Série AppFácil"
+  ],
+  "trechos": [
+   {
+    "chapter": "URL, endpoint e o endereço do pedido",
+    "text": "Se a API é o balcão, o endpoint é a janela certa daquele balcão. Cada endpoint representa um recurso ou ação: clientes, pedidos, produtos, mensagens, pagamentos. Enviar o pedido para o endereço errado é como pedir sobremesa na janela de entregas. Um endereço de API costuma ter domínio, versão e caminho do recurso. Veja um exemplo…"
+   },
+   {
+    "chapter": "Como ler documentação sem travar",
+    "text": "Documentação de API parece parede de texto, mas tem estrutura repetida. Quando você aprende onde olhar, ela vira mapa. Não é preciso ler tudo de uma vez; é preciso encontrar a página certa e extrair o essencial. Primeiro, visão geral e autenticação. Depois, limites e ambiente de teste. Só então o endpoint desejado: método, endereço,…"
+   },
+   {
+    "chapter": "Como escolher uma API e um fornecedor",
+    "text": "Escolher API é escolher sócio operacional. Se ela cai, seu atendimento cai junto. Se ela muda regra sem aviso, seu processo quebra. Avalie além do preço e da página bonita de vendas. Documentação clara, ambiente de teste, limites transparentes, suporte que responde, histórico de estabilidade, política de versão, segurança, exportação de…"
+   }
+  ],
+  "destaques": [
+   "Entender o que é uma API com exemplos do dia a dia",
+   "Conectar sistemas e automatizar tarefas repetidas",
+   "Falar com desenvolvedor e fornecedor sem ficar refém do copiar e colar"
+  ]
+ },
+ "23": {
+  "sumario": [
+   "A oportunidade real: produzir rápido sem produzir qualquer coisa",
+   "Escolher nicho e problema que alguém paga para resolver",
+   "Método de produção com IA e revisão humana",
+   "Curso e videoaulas sem estúdio caro",
+   "Qualidade: o que separa produto de arquivo",
+   "Preço e pacotes: cobrar com conta, não com chute",
+   "Lançamento e tráfego sem queimar dinheiro",
+   "Escalar com catálogo: de um produto a uma série",
+   "Apêndice C — Glossário",
+   "Catálogo da Série AppFácil — 30 livros em 4 coleções"
+  ],
+  "trechos": [
+   {
+    "chapter": "Escolher nicho e problema que alguém paga para resolver",
+    "text": "Ideia boa não é a mais criativa; é a que junta dor reconhecida, público alcançável e solução que você consegue entregar melhor que o genérico. Sua melhor matéria-prima é experiência real: o trabalho que você faz, o negócio que você toca, o problema que você já resolveu para si ou para clientes. A IA ajuda a organizar e escrever, mas quem…"
+   },
+   {
+    "chapter": "Qualidade: o que separa produto de arquivo",
+    "text": "Com produção barata, qualidade virou o filtro do mercado. Avaliação, reembolso e indicação decidem se o produto vive ou morre. Teste de verdade: cada fato, conta, passo e instrução foi conferido. Teste de uso: alguém do público usou sem sua ajuda e chegou ao resultado. Teste de clareza: título, página e conteúdo dizem a mesma coisa, sem…"
+   },
+   {
+    "chapter": "Escalar com catálogo: de um produto a uma série",
+    "text": "Um produto vende; um catálogo constrói empresa. Série, pacote e recorrência transformam esforço de produção em patrimônio comercial. Produtos que conversam entre si vendem um ao outro: quem compra o livro de vendas quer o de atendimento; quem usa a planilha quer o treinamento. Identidade visual comum, numeração clara e coleções por tema…"
+   }
+  ],
+  "destaques": [
+   "Validar a ideia antes de produzir o produto digital",
+   "Criar e-book, curso ou planilha com IA e revisão humana",
+   "Precificar, lançar e vender o primeiro produto digital"
+  ]
+ },
+ "24": {
+  "sumario": [
+   "Ocupado não é produtivo",
+   "Prioridades: importante não é o mesmo que urgente",
+   "Tarefas em passos pequenos: de 5 a 15 minutos",
+   "Celular e distrações: o ladrão silencioso",
+   "Delegar e automatizar: sair do centro de tudo",
+   "Ferramentas simples que funcionam",
+   "Foco para vender: prospecção e follow-up",
+   "Apêndice A — Checklists prontos",
+   "Apêndice D — Exercícios guiados",
+   "Apêndice G — Perguntas frequentes"
+  ],
+  "trechos": [
+   {
+    "chapter": "Prioridades: importante não é o mesmo que urgente",
+    "text": "Urgente é o que grita: o cliente esperando resposta, o boleto vencendo hoje, a máquina que quebrou. Importante é o que constrói: prospectar, treinar a equipe, revisar preços, cuidar da saúde. O dono que só vive no urgente apaga incêndio para sempre, porque nunca sobra tempo para prevenir o próximo. • Urgente e importante: faça agora.…"
+   },
+   {
+    "chapter": "Delegar e automatizar: sair do centro de tudo",
+    "text": "Se tudo depende de você, o negócio tem o tamanho das suas horas — e você não tem folga nem para adoecer. Delegar não é luxo de empresa grande: é o caminho para o dono gastar tempo onde só ele gera valor, como vender, negociar e decidir. Liste tudo que você faz numa semana e marque três categorias. Só eu faço: decisões, negociação…"
+   },
+   {
+    "chapter": "Apêndice A — Checklists prontos",
+    "text": "Copie estes checklists para um caderno ou imprima e deixe visível. Checklist bom é curto: se passar de dez itens, divida em dois."
+   }
+  ],
+  "destaques": [
+   "Escolher prioridade e proteger o foco do dia",
+   "Criar rotina produtiva sem se esgotar",
+   "Dizer não ao que rouba tempo e energia do negócio"
+  ]
+ },
+ "25": {
+  "sumario": [
+   "Negociar não é brigar: é construir acordo",
+   "Objeções: o “não” que ainda pode virar “sim”",
+   "Clientes difíceis: firmeza sem perder a educação",
+   "Comunicação que evita metade dos problemas",
+   "Feedback que melhora sem humilhar",
+   "Reuniões curtas que decidem de verdade",
+   "Ética na negociação e na liderança",
+   "Plano de 30 dias: negociação e liderança na prática",
+   "Apêndice A — Banco de scripts prontos",
+   "Apêndice D — Perguntas frequentes"
+  ],
+  "trechos": [
+   {
+    "chapter": "Objeções: o “não” que ainda pode virar “sim”",
+    "text": "Objeção não é rejeição; é pedido de informação, segurança ou tempo. “Está caro”, “vou pensar”, “meu sócio precisa ver”, “o concorrente faz mais barato” — cada frase dessas esconde uma preocupação real. Quem discute com a objeção perde. Quem acolhe, investiga e responde à preocupação de verdade mantém a conversa viva. E quem percebe que…"
+   },
+   {
+    "chapter": "Feedback que melhora sem humilhar",
+    "text": "Feedback é a ferramenta mais barata e mais mal usada da liderança. Ou nunca acontece — e a pessoa descobre o problema só quando é demitida — ou acontece como explosão acumulada, na frente de todo mundo. Feedback bom é frequente, específico e voltado para o futuro: mostra o comportamento, o impacto e o caminho. Quem recebe feedback justo…"
+   },
+   {
+    "chapter": "Erros clássicos de quem negocia e lidera",
+    "text": "Depois de nove volumes de técnica, vale olhar para os erros que mais custam dinheiro e gente no pequeno negócio. Quase todos têm a mesma raiz: pressa, medo de desagradar ou excesso de controle. Reconhecer o padrão é o primeiro passo para trocá-lo — e cada erro abaixo tem antídoto simples, já apresentado neste livro. Dar desconto antes de…"
+   }
+  ],
+  "destaques": [
+   "Negociar preço, prazo e condição sem perder cliente nem margem",
+   "Lidar com fornecedor e equipe com firmeza e respeito",
+   "Liderar pessoas mantendo padrão e clima"
+  ]
+ },
+ "26": {
+  "sumario": [
+   "O que é mentalidade empreendedora",
+   "Identidade antes do resultado",
+   "Dinheiro sem tabu",
+   "Pensar em sistemas, não em tarefas soltas",
+   "Aprender rápido: ler, testar, medir",
+   "Preço, merecimento e coragem de cobrar",
+   "Risco calculado: nem covardia, nem aposta",
+   "Apêndice A — Diagnóstico de mentalidade",
+   "Apêndice D — Glossário essencial",
+   "Apêndice G — Revisão semanal do dono"
+  ],
+  "trechos": [
+   {
+    "chapter": "Identidade antes do resultado",
+    "text": "A maioria tenta mudar pelo resultado: quando eu vender mais, vou me sentir empreendedor. Funciona ao contrário. Primeiro você decide quem é — sou uma pessoa que prospecta todo dia, que conhece os números, que cumpre o que promete — e depois age como essa pessoa age. O resultado vem como consequência da repetição. Identidade se prova com…"
+   },
+   {
+    "chapter": "Resiliência e disciplina emocional",
+    "text": "Resiliência não é aguentar tudo calado até adoecer. É cair, registrar, ajustar e continuar — com descanso no meio. Empreendedor que não descansa decide pior, atende pior e desiste mais fácil. Sono, movimento e pausa são parte da estratégia, não prêmio depois do sucesso. Disciplina emocional é não decidir no pico: nem no pico da euforia,…"
+   },
+   {
+    "chapter": "Do pensamento à agenda: mentalidade vira execução",
+    "text": "Mentalidade que não entra na agenda é só opinião bonita. O fechamento deste livro é simples: transforme cada princípio em compromisso com dia e hora. Prospecção tem bloco, caixa tem dia, estudo tem horário, família tem limite, revisão tem data. Monte sua semana de dono em uma página: três prioridades do trimestre, blocos fixos de venda e…"
+   }
+  ],
+  "destaques": [
+   "Decidir com risco calculado em vez de medo ou impulso",
+   "Manter constância quando o resultado demora",
+   "Pensar como dono: caixa, cliente e longo prazo"
+  ]
+ },
+ "27": {
+  "sumario": [
+   "Pouco dinheiro é uma vantagem disfarçada",
+   "Escolha um nicho pequeno o bastante para dominar",
+   "Pré-venda: o teste que paga o começo",
+   "Monte uma oferta que a pessoa entende em 10 segundos",
+   "Precificação: preço barato demais também quebra",
+   "Canais gratuitos que realmente trazem cliente",
+   "Formalização sem medo: o caminho do MEI",
+   "Os erros que quebram quem começa com pouco",
+   "Plano de 30, 60 e 90 dias",
+   "Apêndices"
+  ],
+  "trechos": [
+   {
+    "chapter": "Escolha um nicho pequeno o bastante para dominar",
+    "text": "Nicho é um grupo específico de pessoas com um problema específico. Em vez de 'comida saudável para todos', pense 'marmita saudável para quem trabalha em escritório no centro e tem 40 minutos de almoço'. Quanto mais específico, mais fácil acertar a mensagem, o preço e o canal — e mais barato fica conquistar os primeiros clientes. Para…"
+   },
+   {
+    "chapter": "Precificação: preço barato demais também quebra",
+    "text": "O erro mais comum de quem começa com pouco é precificar pelo medo: cobrar barato para 'não espantar o cliente'. O resultado é vender, se cansar, não sobrar dinheiro para repor material nem para viver — e concluir que negócio não dá lucro, quando o problema era o preço. Preço certo cobre todos os custos, paga seu tempo e ainda deixa lucro…"
+   },
+   {
+    "chapter": "Os erros que quebram quem começa com pouco",
+    "text": "Quase todo negócio pequeno quebra por um de poucos erros conhecidos — e evitáveis. Negócios não quebram por um grande desastre; quebram por uma sequência de decisões caras tomadas cedo demais. Conhecer os erros clássicos é uma forma barata de aprender: você usa a experiência dos outros em vez de pagar pela sua."
+   }
+  ],
+  "destaques": [
+   "Validar a ideia com pouco dinheiro antes de investir pesado",
+   "Montar um MVP simples e conseguir os primeiros clientes",
+   "Evitar dívida e gasto que mata o negócio no começo"
+  ]
+ },
+ "28": {
+  "sumario": [
+   "Planejar não é adivinhar: é escolher o caminho",
+   "Análise SWOT simples, sem complicar",
+   "Cliente ideal e proposta de valor",
+   "Caminhos de crescimento: as quatro alavancas",
+   "Pessoas e operação: quem faz o plano acontecer",
+   "Plano de ação 5W2H: quem faz o quê, até quando",
+   "Riscos, cenários e plano B",
+   "Plano de 90 dias: do papel para a prática",
+   "Apêndice A — Modelos prontos para copiar",
+   "Apêndice D — Perguntas frequentes"
+  ],
+  "trechos": [
+   {
+    "chapter": "Análise SWOT simples, sem complicar",
+    "text": "A SWOT é a ferramenta de diagnóstico mais conhecida do planejamento — e a mais mal usada. Na versão simples e útil, ela organiza em quatro caixas o que ajuda e o que atrapalha a empresa, separando o que está dentro de casa do que está fora. Forças e fraquezas são internas, você controla. Oportunidades e ameaças são externas, você não…"
+   },
+   {
+    "chapter": "Pessoas e operação: quem faz o plano acontecer",
+    "text": "Estratégia não se executa sozinha: quem executa é gente, dentro de uma operação que aguenta ou não aguenta o plano. Muita meta morre porque foi desenhada para uma empresa imaginária, com equipe que não existe e processo que nunca foi escrito. Este capítulo coloca pessoas e operação dentro do planejamento: capacidade real, papéis claros,…"
+   },
+   {
+    "chapter": "Erros clássicos de quem planeja",
+    "text": "Quase todo planejamento que fracassa fracassa do mesmo jeito. Não é falta de inteligência: é um punhado de erros repetidos, que dá para reconhecer e evitar. Este capítulo lista os mais comuns no pequeno negócio, para você conferir seu plano contra eles antes que a realidade faça a conferência por você — cobrando mais caro. O erro número…"
+   }
+  ],
+  "destaques": [
+   "Transformar meta vaga em plano com prazo e responsável",
+   "Acompanhar o plano e corrigir a rota sem abandonar tudo",
+   "Sair do improviso e crescer com direção"
+  ]
+ },
+ "29": {
+  "sumario": [
+   "Marca não é logo: é a promessa que o cliente lembra",
+   "Logo que funciona em todo tamanho",
+   "Tom de voz: a marca falando como gente",
+   "Fachada e ponto de venda que chamam de longe",
+   "WhatsApp, Google e site: a marca onde compram",
+   "Experiência: onde a marca se confirma ou quebra",
+   "Rebranding sem perder o cliente que já confia",
+   "Auditoria, métricas e os próximos 30 dias",
+   "Apêndice C — Glossário da marca",
+   "Apêndice F — Ficha do manual de identidade para preencher"
+  ],
+  "trechos": [
+   {
+    "chapter": "Logo que funciona em todo tamanho",
+    "text": "Logo bom continua legível no avatar do WhatsApp, no carimbo, na fachada e bordado no uniforme. Se só funciona grande e colorido, não funciona. Logo forte tem uma ideia visual, não cinco. Um símbolo simples ligado à promessa ou à inicial, acompanhado do nome em letra clara, resolve a maioria dos pequenos negócios. Desenho cheio de detalhe…"
+   },
+   {
+    "chapter": "WhatsApp, Google e site: a marca onde compram",
+    "text": "A maioria dos clientes conhece você primeiro na tela. Se Google, WhatsApp e site contam histórias diferentes, a confiança vaza. Perfil da empresa completo: categoria certa, horário atualizado inclusive feriado, fotos reais recentes, serviços com descrição, link de WhatsApp e respostas a avaliações. Quem procura perto de mim decide entre…"
+   },
+   {
+    "chapter": "Auditoria, métricas e os próximos 30 dias",
+    "text": "Marca forte se mede: reconhecimento, avaliação, recompra e indicação. O resto é opinião. Fotografe e pontue de 0 a 2: fachada, vitrine, uniforme, embalagem, cardápio ou tabela, Instagram, WhatsApp, Google, orçamento, pós-venda. Some e ataque os zeros mais visíveis primeiro. Auditoria honesta de uma hora vale mais que um mês de achismo."
+   }
+  ],
+  "destaques": [
+   "Escolher nome, visual e posicionamento que o cliente lembra",
+   "Ser percebido como a opção certa, não a mais barata",
+   "Aplicar a marca em rede social, embalagem e atendimento"
+  ]
+ },
+ "30": {
+  "sumario": [
+   "Crescer não é escalar",
+   "Oferta que aguenta escala",
+   "Processos que tiram o dono do gargalo",
+   "Canais de aquisição repetíveis",
+   "Estoque, fornecedores e capacidade",
+   "Indicadores e ritmo de gestão",
+   "Riscos de escalar rápido demais",
+   "Apêndice A: diagnóstico de escala em uma página",
+   "Apêndice D: contratação e treinamento sem desperdício",
+   "Apêndice G: glossário e perguntas frequentes"
+  ],
+  "trechos": [
+   {
+    "chapter": "Oferta que aguenta escala",
+    "text": "Negócio que vende de tudo para todo mundo costuma depender de improviso. Cada pedido vira um projeto novo, cada cliente pede uma exceção e a equipe nunca fica realmente boa em entregar. Para escalar, a oferta precisa ser clara, repetível e lucrativa. Isso não significa abandonar personalização. Significa separar o padrão do especial. O…"
+   },
+   {
+    "chapter": "Estoque, fornecedores e capacidade",
+    "text": "Estoque parado é dinheiro dormindo na prateleira. Estoque faltando é venda perdida e cliente irritado. Escalar exige comprar com base em giro, prazo, margem e caixa, não apenas em promoção do fornecedor. Itens de alto giro e alta margem precisam de disponibilidade e reposição confiável. Itens lentos devem ter compra menor, encomenda ou…"
+   },
+   {
+    "chapter": "Apêndice A: diagnóstico de escala em uma página",
+    "text": "Use este roteiro a cada trimestre. Responda com números dos últimos 90 dias e marque cada item como forte, atenção ou crítico. Resultado do diagnóstico: um gargalo principal, uma meta de 90 dias, três ações prioritárias, responsáveis e limites de caixa e qualidade."
+   }
+  ],
+  "destaques": [
+   "Encontrar o gargalo que trava o crescimento",
+   "Escalar margem, processo e recorrência sem perder qualidade",
+   "Crescer sem quebrar caixa, equipe ou atendimento"
+  ]
+ },
+ "31": {
+  "sumario": [
+   "Por que GitHub e Vercel juntos mudam o jogo",
+   "Preparando os arquivos do aplicativo",
+   "Subindo os arquivos: upload e estrutura de pastas",
+   "Conectando a Vercel: login e equipe",
+   "Instalando o aplicativo da Vercel no GitHub",
+   "Deploy: o site entra no ar",
+   "Domínio próprio e endereço profissional",
+   "Segurança: senhas, tokens e o que nunca fazer",
+   "Checklist final: do zero ao site no ar",
+   "Apêndice A — Glossário sem juridiquês"
+  ],
+  "trechos": [
+   {
+    "chapter": "Preparando os arquivos do aplicativo",
+    "text": "No caso real, o aplicativo chegou como um ZIP já organizado. Ao descompactar, a estrutura era esta: na raiz, index.html (a página inicial), package.json e package-lock.json (a lista de ingredientes do projeto), vite.config.js (configuração do Vite), vercel.json (instruções para a Vercel), .env.example (modelo das chaves, sem segredos),…"
+   },
+   {
+    "chapter": "Instalando o aplicativo da Vercel no GitHub",
+    "text": "Depois da verificação, vem a etapa 'Install the GitHub application': a Vercel abre uma janela do GitHub pedindo autorização para acessar seus repositórios. Essa autorização é sua, feita na sua conta — no caso real, foi o próprio Eliwelton quem autorizou com a conta Eliwelton95 e liberou o acesso ao repositório serie-appfacil-funil. Você…"
+   },
+   {
+    "chapter": "Segurança: senhas, tokens e o que nunca fazer",
+    "text": "Três regras que protegem o seu negócio. Primeira: senha e código de verificação nunca se manda em chat, WhatsApp ou e-mail — digita-se apenas na tela oficial do serviço, ou em cofre seguro quando houver. Segunda: token e chave secreta nunca vão para o repositório, nem em arquivo .env commitado por engano; o .gitignore existe para barrar…"
+   }
+  ],
+  "destaques": [
+   "Criar repositório no GitHub e subir os arquivos do aplicativo",
+   "Conectar a Vercel, autorizar o acesso e fazer o deploy",
+   "Atualizar o site a cada commit, com segurança de senhas e chaves"
+  ]
+ }
+}

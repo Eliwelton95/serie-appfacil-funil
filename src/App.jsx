@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import catalogo from './catalogo.json';
+import previas from './previas.json';
 import Admin from './Admin.jsx';
 import { Biblioteca, Leitor } from './Library.jsx';
 import { InstallBanner } from './pwa.jsx';
@@ -526,6 +527,35 @@ function BookPage({ bookId }) {
             : <button className="btn btn-gold btn-big" onClick={comprar}>🛒 Comprar agora — {fmtBRL(book.price)}</button>}
         </article>
       </section>
+
+      {previas[String(book.id)] && (
+      <section className="card preview-section protected-area" onContextMenu={(e)=>e.preventDefault()}>
+        <span className="preview-badge">👀 Prévia gratuita</span>
+        <h2>Sinta o gostinho antes de comprar</h2>
+        <p className="section-sub">Capítulos importantes e trechos reais deste livro. O restante continua na sua biblioteca após a compra.</p>
+        <div className="preview-grid">
+          <div className="preview-sumario">
+            <h3>📌 Capítulos em destaque</h3>
+            <ol>{previas[String(book.id)].sumario.map((t)=><li key={t}>{t}</li>)}</ol>
+            <h3>🎯 Você vai dominar</h3>
+            <ul className="learn-list">{previas[String(book.id)].destaques.map((t)=><li key={t}>✅ {t}</li>)}</ul>
+          </div>
+          <div className="preview-trechos">
+            {previas[String(book.id)].trechos.map((t)=>(
+              <blockquote key={t.chapter} className="preview-quote">
+                <strong>{t.chapter}</strong>
+                <p>“{t.text}”</p>
+                <span className="preview-continua">…continua na biblioteca 🔒</span>
+              </blockquote>
+            ))}
+          </div>
+        </div>
+        {liberado
+          ? <a className="btn btn-gold btn-big" href={`/ler/${book.id}`}>📖 Continuar lendo na biblioteca</a>
+          : <button className="btn btn-gold btn-big" onClick={comprar}>🔓 Comprar para continuar lendo — {fmtBRL(book.price)}</button>}
+        <p className="fineprint">Pix ou cartão em até 12x pela InfinitePay · acesso digital após a confirmação.</p>
+      </section>
+      )}
 
       <section className="card product-details"><h2>Detalhes do produto</h2><dl>
         <div><dt>Título</dt><dd>{book.title}</dd></div><div><dt>Autor</dt><dd>{catalogo.autor}</dd></div>
