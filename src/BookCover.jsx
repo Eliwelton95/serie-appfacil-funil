@@ -62,7 +62,10 @@ export function BookShowcase3D({ book, author = '', alt = '' }) {
       style={{ '--book-dark': dark, '--book-main': main, '--book-accent': accent }}
     >
       <div className="book-showcase-object" aria-hidden="true">
+        <span className="book-showcase-backboard" />
+        <span className="book-showcase-pageblock" />
         <span className="book-showcase-top" />
+        <span className="book-showcase-bottom" />
         <span className="book-showcase-pages" />
         <span className="book-showcase-spine">
           <img draggable={false} src={coverSrc(book)} onError={coverFallback} alt="" />
@@ -110,6 +113,8 @@ export function BookBackCover({ book, author = '' }) {
       style={{ '--book-dark': dark, '--book-main': main, '--book-accent': accent }}
     >
       <span className="book-backcover-pages" aria-hidden="true" />
+      <span className="book-backcover-top" aria-hidden="true" />
+      <span className="book-backcover-bottom" aria-hidden="true" />
       <div className="book-backcover-face">
         <header>
           <span>{book.collection_name}</span>
@@ -142,7 +147,7 @@ export function BookBackCover({ book, author = '' }) {
           </div>
         </footer>
       </div>
-      <span className="book-backcover-spine" aria-hidden="true" />
+      <span className="book-backcover-spine" aria-hidden="true"><b>{book.title}</b><i>AppFácil</i></span>
     </article>
   );
 }
