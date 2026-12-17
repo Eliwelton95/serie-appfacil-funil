@@ -2383,3 +2383,10 @@ html{scroll-padding-top:190px}section[id]{scroll-margin-top:190px}@media(max-wid
 .admin-chat-transcript p{max-width:92%;padding:10px 12px;border-radius:15px;background:#f7fbff;line-height:1.5}
 .admin-chat-transcript p.user{justify-self:end;background:#e9f7ef}.admin-chat-transcript small{display:block;margin-top:5px}
 @media(max-width:640px){.admin-chat-card header{display:grid}.admin-chat-actions{justify-content:flex-start}.admin-chat-transcript p{max-width:100%}}
+
+/* Chatbot abre na entrada: fechamento fácil e sem cobrir ações no mobile */
+.chat-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}
+.chat-foot button{flex:0 0 auto;min-height:36px;padding:7px 12px;border:1px solid #dbe7f5;border-radius:999px;background:#fff;color:#486581;font-weight:800;cursor:pointer}
+.chat-foot button:hover{background:#f3f8ff;color:#102f4c}
+.chat-close:focus-visible,.chat-foot button:focus-visible,.chat-fab:focus-visible{outline:3px solid rgba(255,210,63,.9);outline-offset:2px}
+@media(max-width:640px){.chat-panel{height:min(82dvh,720px)}.chat-foot{padding-bottom:calc(10px + env(safe-area-inset-bottom))}}

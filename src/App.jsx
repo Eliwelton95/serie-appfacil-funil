@@ -245,7 +245,7 @@ export default function App() {
   const showInstall = path !== '/admin' && window.location.hash !== '#/admin';
   const chatBook = path.match(/^\/livro\/(\d+)\/?$/);
   const showChat = showInstall && !path.startsWith('/ler/');
-  return <>{page}{showInstall && <InstallBanner />}{showChat && <Chatbot bookId={chatBook ? Number(chatBook[1]) : null} />}</>;
+  return <>{page}{showInstall && <InstallBanner />}{showChat && <Chatbot bookId={chatBook ? Number(chatBook[1]) : null} autoOpen={path === '/' || Boolean(chatBook)} />}</>;
 }
 
 

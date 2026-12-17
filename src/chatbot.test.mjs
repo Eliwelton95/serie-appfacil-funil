@@ -77,3 +77,23 @@ assert.equal(conversa.lead.whatsapp, '81999998888');
 assert.equal(conversa.lead.consent, true);
 conversa = answerChat('Ver prévia do primeiro', data, {}, conversa.state);
 assert.ok(conversa.actions.some((a) => a.href === '/livro/43?previa=1'));
+
+
+// Funil ético: dor -> 1 livro -> prévia -> checkout; saída sem insistência
+let funil = answerChat('Preciso sair das dívidas', data);
+assert.match(funil.text, /começar por 1 livro só/);
+assert.equal(funil.state.selectedBookId, 43);
+funil = answerChat('Ver prévia do primeiro', data, {}, funil.state);
+assert.ok(funil.actions.some((a) => a.href === '/livro/43?previa=1'));
+assert.ok(funil.chips.includes('Comprar esse livro'));
+funil = answerChat('Comprar esse livro', data, {}, funil.state);
+assert.equal(funil.intent, 'checkout');
+assert.ok(funil.actions.some((a) => a.href === '/livro/43?comprar=1'));
+let compraDireta = answerChat('Quero vender mais', data);
+compraDireta = answerChat('Comprar o primeiro', data, {}, compraDireta.state);
+assert.equal(compraDireta.intent, 'checkout');
+assert.ok(compraDireta.actions.some((a) => a.kind === 'buy'));
+const pausa = answerChat('Só estou olhando', data);
+assert.equal(pausa.intent, 'pausa');
+assert.equal(pausa.books.length, 0);
+assert.match(pausa.text, /Não vou insistir/);

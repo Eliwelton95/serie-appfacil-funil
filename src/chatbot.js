@@ -72,11 +72,12 @@ function recommend(text, books, intro, state) {
     state.selectedBookId = found[0]?.id || state.selectedBookId;
     state.stage = 'recomendacao'; state.awaiting = 'escolha'; state.lastIntent = 'recomendacao';
   }
+  const first = found[0];
   return {
-    text: intro || `${state ? hello(state) : ''}pelo que você me contou, estes são os que mais combinam com a sua dor agora. Quer começar pelo primeiro, ver a prévia gratuita ou comparar preço?`,
+    text: intro || `${state ? hello(state) : ''}entendi sua dor. Para não te confundir, minha indicação é começar por 1 livro só: "${first.title}" (${first.pages} páginas, ${fmtChatBRL(first.price)}).\nFolheie a prévia gratuita; se fizer sentido, você compra esse e já começa. Deixei outras opções abaixo só como alternativa.`,
     books: found,
     actions: [],
-    chips: ['Ver prévia do primeiro', 'Quanto custa?', 'Salvar recomendação', 'Outro tema'],
+    chips: ['Ver prévia do primeiro', 'Comprar o primeiro', 'Achei caro', 'Outro tema'],
   };
 }
 
@@ -344,6 +345,25 @@ export function answerChat(input, data, context = {}, previousState = null) {
     }, 'descoberta');
   }
 
+  // Saída fácil e respeitosa: não insiste depois do não.
+  if (has(text, 'so estou olhando', 'só estou olhando', 'agora nao', 'agora não', 'quero olhar sozinho', 'deixa eu olhar')) {
+    state.stage = 'pausa'; state.awaiting = null;
+    return finish({
+      text: 'Perfeito, fique à vontade. Não vou insistir. Se travar na escolha, toque no botão do chat que eu te ajudo a achar 1 livro pela sua dor.',
+      chips: [],
+    }, 'pausa');
+  }
+  // Fechamento direto do livro já escolhido/recomendado.
+  if (selected() && has(text, 'comprar esse livro', 'comprar este livro', 'quero comprar esse', 'comprar agora')) {
+    const book = selected();
+    state.stage = 'checkout'; state.awaiting = null;
+    return finish({
+      text: `Ótimo. Vamos fechar só "${book.title}" por ${fmtChatBRL(book.price)} no Pix ou cartão em até 12x. Toque em Comprar abaixo; depois da confirmação, ele libera na sua Minha Biblioteca.`,
+      books: [book], actions: bookActions(book),
+      chips: ['Ver prévia grátis', 'Como recebo o livro?', 'Falar com humano'],
+    }, 'checkout');
+  }
+
   // Escolhas contextuais sobre recomendações anteriores.
   const ordem = text.match(/\b(primeiro|segundo|terceiro|1|2|3)\b/);
   if (state.recommendedIds.length && (ordem || has(text, 'esse ai', 'esse mesmo', 'este mesmo', 'o primeiro'))) {
@@ -352,20 +372,24 @@ export function answerChat(input, data, context = {}, previousState = null) {
     if (book) {
       state.selectedBookId = book.id; state.awaiting = null; state.stage = 'decisao';
       const querPrevia = has(text, 'previa', 'folhear', 'ler antes');
+      const querComprar = has(text, 'comprar', 'fechar', 'checkout');
+      if (querComprar) state.stage = 'checkout';
       return finish({
-        text: querPrevia
-          ? `Boa, ${hello(state)}vamos de "${book.title}". A prévia é gratuita e mostra páginas reais antes de você pagar.`
-          : `Boa escolha${state.name ? ', ' + firstName(state) : ''}: "${book.title}" tem ${book.pages} páginas e sai por ${fmtChatBRL(book.price)}. Quer folhear a prévia ou já comprar?`,
+        text: querComprar
+          ? `Perfeito. Toque em Comprar para fechar só "${book.title}" por ${fmtChatBRL(book.price)} no Pix ou cartão em até 12x. Após a confirmação, ele entra na sua Minha Biblioteca.`
+          : querPrevia
+            ? `Boa, ${hello(state)}vamos de "${book.title}". A prévia é gratuita e mostra páginas reais antes de você pagar. Se gostar, volte e toque em Comprar esse livro.`
+            : `Boa escolha${state.name ? ', ' + firstName(state) : ''}: "${book.title}" tem ${book.pages} páginas e sai por ${fmtChatBRL(book.price)}. Quer folhear a prévia ou já comprar?`,
         books: [book], actions: bookActions(book),
-        chips: ['Salvar recomendação', 'Como recebo o livro?', 'Falar com humano'],
-      }, querPrevia ? 'previa' : 'escolha');
+        chips: querPrevia ? ['Comprar esse livro', 'Achei caro', 'Outro tema'] : ['Salvar recomendação', 'Como recebo o livro?', 'Falar com humano'],
+      }, querComprar ? 'checkout' : querPrevia ? 'previa' : 'escolha');
     }
   }
   if (state.stage === 'recomendacao' && isYes(text)) {
     const book = selected();
     if (book) return finish({
       text: `Então vamos pelo caminho seguro: folheie a prévia de "${book.title}" e só compre se fizer sentido para você.`,
-      books: [book], actions: bookActions(book), chips: ['Salvar recomendação', 'Quanto custa?'],
+      books: [book], actions: bookActions(book), chips: ['Comprar esse livro', 'Achei caro', 'Outro tema'],
     }, 'previa');
   }
   if (state.stage === 'recomendacao' && isNo(text)) {

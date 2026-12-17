@@ -13,15 +13,28 @@ const waHref = (settings, text) => {
   return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 };
 
+const ENTRY_CHIPS = [
+  'Quero vender mais',
+  'Preciso sair das dívidas',
+  'Livros de fé e família',
+  'Preciso de foco e disciplina',
+  'Quero usar IA',
+  'Só estou olhando',
+];
+
 const welcome = (book) => ({
   from: 'bot',
   text: book
-    ? `Olá! 👋 Posso te ajudar com "${book.title}" — prévia gratuita, preço e como receber. Ou me conta sua maior dor que indico outro livro.`
-    : `Olá! 👋 Sou o assistente da AppFácil Livros. Me conta sua maior dor hoje que eu indico o livro certo — todos com prévia gratuita.`,
+    ? `Olá! 👋 Você está vendo "${book.title}". Quer folhear a prévia gratuita ou me contar sua maior dor para eu confirmar se este é o melhor livro para começar?`
+    : `Olá! 👋 Posso te ajudar a escolher só 1 livro certo para o seu momento, sem você precisar olhar os 51.\nQual dor você quer resolver primeiro? Toque numa opção ou escreva com suas palavras.`,
   books: [],
   actions: [],
-  chips: CHAT_CHIPS,
+  chips: book ? ['Ver prévia grátis', 'Quanto custa?', 'Quero vender mais', 'Só estou olhando'] : ENTRY_CHIPS,
 });
+
+const AUTO_OPEN_SESSION_KEY = 'appfacil-chat-auto-abriu-v1';
+const AUTO_OPEN_DISMISSED_KEY = 'appfacil-chat-fechou-em-v1';
+const AUTO_OPEN_COOLDOWN = 24 * 60 * 60 * 1000;
 
 const CHAT_STORAGE_KEY = 'appfacil_chat_conversa_v2';
 function restoreChat(bookId) {
@@ -33,7 +46,7 @@ function restoreChat(bookId) {
   return { sessionId: uuid(), messages: null, state: createChatState({ bookId }), savedAt: Date.now() };
 }
 
-export function Chatbot({ bookId = null }) {
+export function Chatbot({ bookId = null, autoOpen = false }) {
   const [restored] = useState(() => restoreChat(bookId));
   const [sessionId, setSessionId] = useState(restored.sessionId);
   const [chatState, setChatState] = useState(restored.state || createChatState({ bookId }));
@@ -64,25 +77,42 @@ export function Chatbot({ bookId = null }) {
     return () => { alive = false; clearTimeout(timerRef.current); };
   }, []);
 
-  // Convite discreto uma vez, sem abrir sozinho nem tremer a página.
-  useEffect(() => {
+  const closeChat = (dismissed = true) => {
+    setOpen(false);
     try {
-      if (sessionStorage.getItem('appfacil-chat-convite')) return;
-      const t = setTimeout(() => {
-        setUnread(true);
-        sessionStorage.setItem('appfacil-chat-convite', '1');
-      }, 9000);
-      return () => clearTimeout(t);
-    } catch { /* sem sessionStorage: sem convite */ }
-  }, []);
+      sessionStorage.setItem(AUTO_OPEN_SESSION_KEY, '1');
+      if (dismissed) localStorage.setItem(AUTO_OPEN_DISMISSED_KEY, String(Date.now()));
+    } catch { /* armazenamento indisponível */ }
+  };
+
+  // Abre ao acessar a vitrine/página do livro para iniciar a conversa.
+  // Ética anti-spam: uma vez por sessão; se a pessoa fechar, não reabre
+  // automaticamente por 24h. Não interrompe checkout, prévia, biblioteca,
+  // pagamento ou leitura (autoOpen só vem ligado na home e no livro).
+  useEffect(() => {
+    if (!autoOpen) return undefined;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has('comprar') || params.has('previa')) return undefined;
+      if (sessionStorage.getItem(AUTO_OPEN_SESSION_KEY)) return undefined;
+      const dismissedAt = Number(localStorage.getItem(AUTO_OPEN_DISMISSED_KEY) || 0);
+      if (dismissedAt && Date.now() - dismissedAt < AUTO_OPEN_COOLDOWN) return undefined;
+    } catch { /* se não der para ler a preferência, ainda abre uma vez */ }
+    const t = setTimeout(() => {
+      try { sessionStorage.setItem(AUTO_OPEN_SESSION_KEY, '1'); } catch { /* ignora */ }
+      setOpen(true);
+      track('chatbot_auto_open', { book_id: bookId || null, source: 'chatbot' });
+    }, 1100);
+    return () => clearTimeout(t);
+  }, [autoOpen, bookId]);
 
   useEffect(() => {
     if (!open) return;
     setUnread(false);
     const prev = document.body.style.overflow;
     if (window.innerWidth <= 640) document.body.style.overflow = 'hidden';
-    const t = setTimeout(() => inputRef.current?.focus(), 60);
-    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+    const t = setTimeout(() => { if (window.matchMedia('(min-width: 641px) and (pointer: fine)').matches) inputRef.current?.focus(); }, 60);
+    const onKey = (e) => { if (e.key === 'Escape') closeChat(); };
     window.addEventListener('keydown', onKey);
     return () => {
       clearTimeout(t);
@@ -117,6 +147,11 @@ export function Chatbot({ bookId = null }) {
   const send = (raw) => {
     const text = String(raw || '').trim();
     if (!text || typing) return;
+    if (/^(só estou olhando|so estou olhando|agora não|agora nao)$/i.test(text)) {
+      track('chatbot_dismissed', { book_id: currentBook?.id || null, source: 'chatbot' });
+      closeChat();
+      return;
+    }
     setDraft('');
     setMessages((prev) => [...prev, { from: 'user', text, books: [], actions: [], chips: [] }]);
     setTyping(true);
@@ -165,7 +200,7 @@ export function Chatbot({ bookId = null }) {
               target="_blank" rel="noreferrer" aria-label="Falar com humano no WhatsApp"
               onClick={() => track('whatsapp_click', { source: 'chatbot-cabecalho' })}>💬 Humano</a>
             <button type="button" className="chat-reset" onClick={resetChat} aria-label="Começar conversa nova">↺</button>
-            <button type="button" className="chat-close" onClick={() => setOpen(false)} aria-label="Fechar chat">✕</button>
+            <button type="button" className="chat-close" onClick={() => closeChat()} aria-label="Fechar chat" title="Fechar">✕</button>
           </header>
 
           <div className="chat-messages" ref={listRef} aria-live="polite">
@@ -225,11 +260,11 @@ export function Chatbot({ bookId = null }) {
               placeholder={chatState.awaiting === 'contato' ? 'Nome e WhatsApp ou e-mail…' : chatState.awaiting === 'consentimento' ? 'Sim, autorizo / Não quero…' : 'Ex.: preciso vender mais…'} autoComplete="off" enterKeyHint="send" maxLength={240} />
             <button type="submit" disabled={!draft.trim() || typing} aria-label="Enviar mensagem">➤</button>
           </form>
-          <p className="chat-foot">Conversa guardada neste aparelho · contato só com sua autorização · humano no WhatsApp</p>
+          <div className="chat-foot"><span>Sem pressão · contato só com sua autorização</span><button type="button" onClick={() => closeChat()}>Agora não</button></div>
         </section>
       )}
 
-      <button type="button" className={`chat-fab${open ? ' open' : ''}`} onClick={() => setOpen((v) => !v)}
+      <button type="button" className={`chat-fab${open ? ' open' : ''}`} onClick={() => (open ? closeChat() : setOpen(true))}
         aria-expanded={open} aria-label={open ? 'Fechar chat de ajuda' : 'Abrir chat de ajuda para escolher um livro'}>
         <span aria-hidden="true">{open ? '✕' : '💬'}</span>
         {!open && <strong>Ajuda para escolher</strong>}
