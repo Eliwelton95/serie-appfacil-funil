@@ -19,8 +19,8 @@ export function json(res, status, body) {
 export async function readBody(req) {
   if (req.body && typeof req.body === 'object') return req.body;
   if (typeof req.body === 'string') { try { return JSON.parse(req.body); } catch { return {}; } }
-  const chunks = [];
-  for await (const c of req) chunks.push(c);
+  const chunks = []; let size=0;
+  for await (const c of req) { size+=c.length; if(size>65536) return {}; chunks.push(c); }
   const raw = Buffer.concat(chunks).toString('utf8');
   try { return raw ? JSON.parse(raw) : {}; } catch { return {}; }
 }
@@ -28,9 +28,7 @@ export async function readBody(req) {
 export function origin(req) {
   const site = (process.env.SITE_URL || '').trim().replace(/\/$/, '');
   if (site) return site;
-  const host = req.headers['x-forwarded-host'] || req.headers.host;
-  const proto = req.headers['x-forwarded-proto'] || 'https';
-  return host ? `${proto}://${host}` : 'https://serie-appfacil-funil.vercel.app';
+  return 'https://serie-appfacil-funil.vercel.app';
 }
 
 // Valida oferta/livro e devolve preço do servidor. O front nunca manda preço.
@@ -54,7 +52,7 @@ export function resolveOffer(offerId, bookId) {
 export async function infinitepay(path, payload) {
   const headers = { 'Content-Type': 'application/json' };
   if (apiKey()) headers['X-Api-Key'] = apiKey();
-  const res = await fetch(`${API}${path}`, { method: 'POST', headers, body: JSON.stringify(payload) });
+  const res = await fetch(`${API}${path}`, { method: 'POST', headers, body: JSON.stringify(payload), signal: AbortSignal.timeout(10000) });
   const data = await res.json().catch(() => ({}));
   return { ok: res.ok, status: res.status, data };
 }
@@ -141,7 +139,7 @@ export function paymentAmountMatches(order, paymentData) {
   const paidAmount = Number(paymentData?.paid_amount);
   const hasAmount = Number.isFinite(amount) && amount > 0;
   const hasPaidAmount = Number.isFinite(paidAmount) && paidAmount > 0;
-  if (!hasAmount && !hasPaidAmount) return { matches: true, checked: false, reason: null };
+  if (!hasAmount && !hasPaidAmount) return { matches: false, checked: false, reason: 'valor_nao_confirmado' };
   const matches = (!hasAmount || Math.round(amount) === expected)
     && (!hasPaidAmount || Math.round(paidAmount) >= expected);
   return { matches, checked: true, reason: matches ? null : 'valor_divergente' };
@@ -270,21 +268,25 @@ async function supabaseSelect(path) {
     });
     if (!res.ok) return null;
     const rows = await res.json();
-    return Array.isArray(rows) && rows.length ? rows : null;
+    return Array.isArray(rows) ? rows : null;
   } catch { return null; }
 }
 const cents = (v) => Math.round(Number(v || 0) * 100);
 
 export async function resolveOfferAsync(offerId, bookId) {
   const fallback = resolveOffer(offerId, bookId);
-  const rows = await supabaseSelect(`offers?select=*&id=eq.${encodeURIComponent(String(offerId || ''))}&active=eq.true`);
+  const alias={'avulso':'livro-avulso','catalogo-completo':'biblioteca-completa'}[String(offerId||'')];
+  let rows = await supabaseSelect(`offers?select=*&id=eq.${encodeURIComponent(String(offerId || ''))}&active=eq.true`);
+  if(rows && !rows.length && alias) rows=await supabaseSelect(`offers?select=*&id=eq.${alias}&active=eq.true`);
   const dbOffer = rows?.[0];
+  if (rows && !dbOffer) return null; // inativo/inexistente no banco: não vender pelo fallback
   if (!dbOffer || !(cents(dbOffer.price) > 0)) return fallback;
   if (dbOffer.kind === 'book') {
     const bookRows = await supabaseSelect(`books?select=*&id=eq.${Number(bookId)}&active=eq.true`);
     const dbBook = bookRows?.[0];
     const known = BOOKS[Number(bookId)];
     // Livro conhecido: exige slug coerente com o catálogo p/ não cobrar livro trocado.
+    if (bookRows && !dbBook) return null;
     if (!dbBook || (known && dbBook.collection !== known.collection)) return fallback;
     const price = cents(dbBook.price) > 0 ? cents(dbBook.price) : cents(dbOffer.price);
     return { id: dbOffer.id, title: dbOffer.title, kind: 'book', collection: dbOffer.collection,
@@ -301,7 +303,8 @@ export async function resolveCartAsync(bookIds) {
   const ids = [...new Set((Array.isArray(bookIds) ? bookIds : []).map(Number))].filter((id) => id > 0);
   if (ids.length < 2 || ids.length > 60) return fallback;
   const rows = await supabaseSelect(`books?select=id,title,price&active=eq.true&id=in.(${ids.join(',')})`);
-  if (!rows || rows.length !== ids.length) return fallback;
+  if (rows && rows.length !== ids.length) return null;
+  if (!rows) return fallback;
   const items = rows.map((b) => ({ quantity: 1, price: cents(b.price) > 0 ? cents(b.price) : 2990,
     description: `${b.title} — Série AppFácil (livro digital)` }));
   return { id: 'carrinho', title: `${ids.length} livros da Série AppFácil`, book_id: null, book_ids: ids,

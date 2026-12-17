@@ -4,8 +4,8 @@
 import { json, readBody, paymentCheck, confirmPaidOrder } from './_lib.js';
 
 export default async function handler(req, res) {
-  if (req.method !== 'POST' && req.method !== 'GET') return json(res, 405, { error: 'Método não permitido.' });
-  const body = req.method === 'POST' ? await readBody(req) : {};
+  if (req.method !== 'POST') return json(res, 405, { error: 'Método não permitido.' });
+  const body = await readBody(req);
   const q = new URL(req.url, 'https://x').searchParams;
   const order_nsu = String(body.order_nsu || q.get('order_nsu') || '').trim();
   const transaction_nsu = String(body.transaction_nsu || q.get('transaction_nsu') || '').trim() || undefined;

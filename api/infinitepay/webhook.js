@@ -22,6 +22,6 @@ export default async function handler(req, res) {
     });
   } catch {
     // 200 para a InfinitePay não ficar reenviando; confirmação pode ser refeita no retorno/admin.
-    return json(res, 200, { received: true, paid: false });
+    console.error('webhook_confirmacao_falhou'); return json(res, 502, { received: false, paid: false });
   }
 }

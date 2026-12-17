@@ -32,25 +32,21 @@ export default async function handler(req, res) {
     customer: { name, email, ...(whatsapp ? { phone_number: whatsapp } : {}) },
   };
 
-  let result;
-  try {
-    result = await infinitepay('/links', payload);
-  } catch {
-    return json(res, 502, { error: 'Não foi possível falar com a InfinitePay agora. Tente de novo ou chame no WhatsApp.' });
-  }
-  const url = result.data?.url || result.data?.checkout_url || result.data?.link || '';
-  if (!result.ok || !url) {
-    return json(res, 502, { error: 'A InfinitePay não gerou o link de pagamento. Confira se o checkout integrado está habilitado na conta e tente de novo.' });
-  }
-
-  // Pedido no Supabase (se service role configurada). Falha aqui não bloqueia
-  // o pagamento: o webhook/retorno confirmam e o admin libera o acesso.
+  // Pedido PRIMEIRO: sem pedido gravado não há liberação automática.
   const order_saved = await insertOrder({
     id: order_nsu, customer_name: name, email, whatsapp,
     offer_id: offer.id, book_id: offer.book_id, book_ids: offer.book_ids || null,
     amount: offer.price_cents / 100, status: 'aguardando_pagamento',
     notes: `InfinitePay · ${offer.description}`,
   });
+  if (!order_saved) return json(res, 503, { error: 'Não foi possível registrar seu pedido agora. Tente de novo ou chame no WhatsApp.' });
+  let result;
+  try { result = await infinitepay('/links', payload); }
+  catch { return json(res, 502, { error: 'Não foi possível falar com a InfinitePay agora. Tente de novo ou chame no WhatsApp.' }); }
+  const url = result.data?.url || result.data?.checkout_url || result.data?.link || '';
+  if (!result.ok || !url || !/^https:\/\/checkout\.infinitepay\.io\//.test(url)) {
+    return json(res, 502, { error: 'A InfinitePay não gerou o link de pagamento. Tente de novo ou chame no WhatsApp.' });
+  }
 
   return json(res, 200, { url, order_nsu, amount_cents: offer.price_cents, order_saved });
 }
