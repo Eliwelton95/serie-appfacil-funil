@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import catalogo from './catalogo.json';
 import Admin from './Admin.jsx';
 import { Biblioteca, Leitor } from './Library.jsx';
+import { InstallBanner } from './pwa.jsx';
 import { fmtBRL, uuid, insertRow, track, fetchCatalogFromSupabase, supabaseConfigured, coverSrc, coverFallback, getCustomerSession, fetchMyEmail, fetchMyEntitlements, entitledBookIds } from './lib.js';
 
 const WHATSAPP = catalogo.whatsapp; // 5581982680294 (número comercial AppFácil)
@@ -101,14 +102,18 @@ const QUIZ = [
 
 export default function App() {
   const path = window.location.pathname;
-  if (path === '/admin' || window.location.hash === '#/admin') return <Admin />;
-  if (path === '/minha-biblioteca') return <Biblioteca />;
-  if (path === '/pagamento-concluido') return <PagamentoConcluido />;
-  const ler = path.match(/^\/ler\/(\d+)\/?$/);
-  if (ler) return <Leitor bookId={ler[1]} />;
-  const livro = path.match(/^\/livro\/(\d+)\/?$/);
-  if (livro) return <BookPage bookId={Number(livro[1])} />;
-  return <Funil />;
+  let page = <Funil />;
+  if (path === '/admin' || window.location.hash === '#/admin') page = <Admin />;
+  else if (path === '/minha-biblioteca') page = <Biblioteca />;
+  else if (path === '/pagamento-concluido') page = <PagamentoConcluido />;
+  else {
+    const ler = path.match(/^\/ler\/(\d+)\/?$/);
+    const livro = path.match(/^\/livro\/(\d+)\/?$/);
+    if (ler) page = <Leitor bookId={ler[1]} />;
+    else if (livro) page = <BookPage bookId={Number(livro[1])} />;
+  }
+  const showInstall = path !== '/admin' && window.location.hash !== '#/admin';
+  return <>{page}{showInstall && <InstallBanner />}</>;
 }
 
 function Funil() {

@@ -429,3 +429,21 @@ p{text-wrap:pretty}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .fan-cover{animation:none!important}
 }
+
+/* PWA — banner de instalação do aplicativo */
+.install-banner{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:1200;display:flex;align-items:center;gap:14px;width:min(480px,calc(100vw - 32px));padding:14px 44px 14px 14px;background:linear-gradient(135deg,#102f4c,#0b4f6c 55%,#0e7a5f);color:#fff;border:1px solid rgba(245,179,1,.55);border-radius:20px;box-shadow:0 24px 60px rgba(16,47,76,.42),0 4px 14px rgba(16,47,76,.25);animation:installIn .45s var(--ease,cubic-bezier(.22,1,.36,1))}
+@keyframes installIn{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+.install-banner img{width:58px;height:58px;border-radius:15px;flex:0 0 auto;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.install-banner-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.install-banner-text strong{font-size:1.02rem;line-height:1.25;color:#fff}
+.install-banner-text span{font-size:.88rem;line-height:1.45;color:#dbeafe}
+.install-banner-text b{color:#ffd34d}
+.install-banner-cta{flex:0 0 auto;white-space:nowrap;min-height:48px}
+.install-banner-close{position:absolute;top:8px;right:8px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:.95rem;cursor:pointer}
+.install-banner-close:hover{background:rgba(255,255,255,.28)}
+@media(max-width:640px){
+  .install-banner{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;flex-wrap:wrap;padding:14px 42px 14px 14px}
+  .install-banner img{width:50px;height:50px}
+  .install-banner-cta{flex:1 1 100%;width:100%}
+}
+@media(prefers-reduced-motion:reduce){.install-banner{animation:none}}
