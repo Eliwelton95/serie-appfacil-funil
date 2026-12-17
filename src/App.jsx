@@ -4,7 +4,7 @@ import previas from './previas.json';
 import Admin from './Admin.jsx';
 import { Biblioteca, Leitor } from './Library.jsx';
 import { InstallBanner } from './pwa.jsx';
-import { fmtBRL, uuid, insertRow, track, fetchCatalogFromSupabase, supabaseConfigured, coverSrc, coverFallback, getCustomerSession, fetchMyEmail, fetchMyEntitlements, entitledBookIds, mergeBooks, getCachedStoreSettings, fetchStoreSettings } from './lib.js';
+import { fmtBRL, uuid, insertRow, track, fetchCatalogFromSupabase, supabaseConfigured, coverSrc, coverFallback, getCustomerSession, fetchMyEmail, fetchMyEntitlements, entitledBookIds, mergeBooks, getCachedStoreSettings, fetchStoreSettings, parseAuthCallback, authCallbackIntent } from './lib.js';
 
 // WhatsApp editável no /admin (Configurações); padrão: número comercial AppFácil.
 const waNumber = () => String(getCachedStoreSettings()?.whatsapp || catalogo.whatsapp).replace(/\D/g, '');
@@ -179,6 +179,15 @@ const QUIZ = [
 
 export default function App() {
   const path = window.location.pathname;
+  // Retorno do link de e-mail caindo fora da tela certa (ex.: raiz, quando o
+  // redirect não estava liberado no Supabase): preserva hash/query e manda
+  // para onde o link foi pedido (/admin ou /minha-biblioteca), sem perder
+  // os tokens. Sem intenção registrada, vai para a biblioteca do cliente.
+  if (parseAuthCallback().isCallback && path !== '/admin' && path !== '/minha-biblioteca') {
+    const destino = authCallbackIntent() || '/minha-biblioteca';
+    window.location.replace(destino + window.location.search + window.location.hash);
+    return <div className="page"><p>✅ Link confirmado. Entrando...</p></div>;
+  }
   let page = <Funil />;
   if (path === '/admin' || window.location.hash === '#/admin') page = <Admin />;
   else if (path === '/minha-biblioteca') page = <Biblioteca />;

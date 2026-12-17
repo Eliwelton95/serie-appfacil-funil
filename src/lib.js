@@ -168,32 +168,189 @@ export function getCustomerSession() {
 export function saveCustomerSession(s) { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); }
 export function clearCustomerSession() { localStorage.removeItem(SESSION_KEY); }
 
-export async function sendMagicLink(email, redirectPath = '/minha-biblioteca') {
+// Intenção do link (admin/biblioteca) + último envio, p/ retorno cair na tela
+// certa mesmo se o Supabase voltar para a raiz (redirect fora da allowlist) e
+// para respeitar o limite de reenvio sem bater no rate limit de novo.
+const AUTH_INTENT_KEY = 'appfacil_auth_intent';
+const MAGIC_LAST_SENT_KEY = 'appfacil_magic_last_sent';
+export const MAGIC_COOLDOWN_SECONDS = 60;
+export function magicCooldownRemaining() {
+  try {
+    const last = Number(localStorage.getItem(MAGIC_LAST_SENT_KEY) || 0);
+    if (!last) return 0;
+    return Math.max(0, MAGIC_COOLDOWN_SECONDS - Math.floor((Date.now() - last) / 1000));
+  } catch { return 0; }
+}
+
+export async function sendMagicLink(email, redirectPath = '/minha-biblioteca', { createUser = true } = {}) {
   const path = redirectPath.startsWith('/') ? redirectPath : `/${redirectPath}`;
-  const res = await fetch(`${SUPABASE_URL}/auth/v1/otp`, {
-    method: 'POST',
-    headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, create_user: true, options: { email_redirect_to: `${window.location.origin}${path}` } }),
-  });
-  if (!res.ok) throw new Error('Não foi possível enviar o link agora. Confira o e-mail e tente de novo.');
+  try {
+    localStorage.setItem(AUTH_INTENT_KEY, JSON.stringify({
+      path, email: String(email || '').toLowerCase(), at: Date.now(),
+    }));
+  } catch { /* sem armazenamento: segue */ }
+  let res;
+  try {
+    res = await fetch(`${SUPABASE_URL}/auth/v1/otp`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, create_user: createUser, options: { email_redirect_to: `${window.location.origin}${path}` } }),
+    });
+  } catch {
+    throw new Error('Sem conexão para enviar o link. Confira sua internet e tente de novo.');
+  }
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    const raw = String(data.msg || data.message || data.error_description || data.error || '');
+    const retryAfter = Number(res.headers.get('retry-after')) || null;
+    const segundos = raw.match(/after (\d+) seconds?/i)?.[1];
+    let msg;
+    let wait = retryAfter || (segundos ? Number(segundos) : null);
+    if (res.status === 429 || /rate limit|too many|only request this after/i.test(raw)) {
+      wait = wait || MAGIC_COOLDOWN_SECONDS;
+      msg = `⏳ Calma: por segurança, o Supabase só deixa pedir outro link depois de ${wait} segundo(s). `
+        + 'Use o link do e-mail que já chegou (confira também spam/lixo eletrônico) ou aguarde a contagem e peça de novo.';
+      try { localStorage.setItem(MAGIC_LAST_SENT_KEY, String(Date.now() - (MAGIC_COOLDOWN_SECONDS - wait) * 1000)); } catch { /* ignora */ }
+    } else if (/user not found|signups? not allowed|not found/i.test(raw)) {
+      msg = 'Este e-mail ainda não tem usuário criado. Confira se digitou o e-mail de administrador certinho.';
+    } else if (/redirect/i.test(raw)) {
+      msg = 'O endereço de retorno do link não está liberado no Supabase. Avise o suporte para liberar /admin nas Redirect URLs.';
+    } else {
+      msg = `Não foi possível enviar o link agora${raw ? ` (${raw})` : ''}. Confira o e-mail e tente de novo.`;
+    }
+    const err = new Error(msg);
+    err.retryAfterSeconds = wait;
+    throw err;
+  }
+  try { localStorage.setItem(MAGIC_LAST_SENT_KEY, String(Date.now())); } catch { /* ignora */ }
   return true;
 }
-// Retorno de magic link (ex.: /admin): lê os tokens do hash, limpa a URL e
-// devolve a sessão parcial; quem chama busca o usuário com fetchAuthUser.
-export function consumeMagicLinkSession() {
-  const hash = window.location.hash.slice(1);
-  if (!hash.includes('access_token=') && !hash.includes('error=')) return null;
-  const p = new URLSearchParams(hash);
-  history.replaceState(null, '', window.location.pathname + window.location.search);
-  if (p.get('error')) {
-    throw new Error('O link de acesso expirou ou já foi usado. Peça um novo link abaixo.');
-  }
-  return {
-    access_token: p.get('access_token'),
-    refresh_token: p.get('refresh_token'),
-    expires_in: Number(p.get('expires_in')) || null,
-    token_type: p.get('token_type') || 'bearer',
+
+// Lê o retorno do link em qualquer formato que o Supabase usa:
+// 1) implícito: #access_token=...&refresh_token=...
+// 2) PKCE: ?code=...  (troca por sessão em /auth/v1/token?grant_type=pkce)
+// 3) token_hash: ?token_hash=...&type=magiclink (verifica em /auth/v1/verify)
+// 4) erro: ?error=... / #error=... com error_code/error_description
+export function parseAuthCallback() {
+  const hash = new URLSearchParams(window.location.hash.slice(1));
+  const query = new URLSearchParams(window.location.search);
+  const get = (k) => hash.get(k) || query.get(k);
+  const out = {
+    access_token: get('access_token'),
+    refresh_token: get('refresh_token'),
+    expires_in: Number(get('expires_in')) || null,
+    expires_at: Number(get('expires_at')) || null,
+    token_type: get('token_type') || 'bearer',
+    code: get('code'),
+    token_hash: get('token_hash'),
+    type: get('type'),
+    error: get('error'),
+    error_code: get('error_code'),
+    error_description: get('error_description'),
   };
+  out.isCallback = Boolean(out.access_token || out.code || out.token_hash || out.error);
+  return out;
+}
+export function authCallbackIntent() {
+  try {
+    const intent = JSON.parse(localStorage.getItem(AUTH_INTENT_KEY) || 'null');
+    if (intent?.path && Date.now() - (intent.at || 0) < 24 * 60 * 60 * 1000) return intent.path;
+  } catch { /* ignora */ }
+  return null;
+}
+function limparUrlCallback() {
+  history.replaceState(null, '', window.location.pathname);
+}
+function erroCallback(cb) {
+  const desc = (cb.error_description || '').replace(/\+/g, ' ');
+  if (cb.error_code === 'otp_expired' || /expired|invalid.*link|already.*used/i.test(desc)) {
+    return new Error('⌛ Este link expirou ou já foi usado (link de e-mail só vale uma vez). Peça um novo link abaixo e toque nele assim que chegar, sem pedir outro em seguida.');
+  }
+  return new Error(`Não foi possível entrar pelo link${desc ? `: ${desc}` : ''}. Peça um novo link abaixo.`);
+}
+async function trocarCodigoPkce(code) {
+  let verifier = null;
+  try { verifier = localStorage.getItem('appfacil_pkce_verifier'); } catch { /* ignora */ }
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=pkce`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ auth_code: code, ...(verifier ? { code_verifier: verifier } : {}) }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.access_token) {
+    throw new Error('⌛ Este link expirou, já foi usado ou foi aberto em outro navegador. Peça um novo link abaixo e abra no mesmo aparelho/navegador.');
+  }
+  return data;
+}
+async function verificarTokenHash(tokenHash, type) {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/verify`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: type || 'magiclink', token_hash: tokenHash }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.access_token) {
+    throw new Error('⌛ Este link expirou ou já foi usado (link de e-mail só vale uma vez). Peça um novo link abaixo.');
+  }
+  return data;
+}
+export function normalizeSession(data) {
+  if (!data?.access_token) return data;
+  return {
+    ...data,
+    expires_at: data.expires_at
+      || (data.expires_in ? Math.floor(Date.now() / 1000) + Number(data.expires_in) : null),
+  };
+}
+// Retorno de magic link (ex.: /admin): resolve hash/código/token_hash, limpa a
+// URL e devolve a sessão; quem chama busca o usuário com fetchAuthUser.
+export async function consumeMagicLinkSession() {
+  const cb = parseAuthCallback();
+  if (!cb.isCallback) return null;
+  limparUrlCallback();
+  if (cb.error) throw erroCallback(cb);
+  if (cb.access_token) return normalizeSession(cb);
+  if (cb.code) return normalizeSession(await trocarCodigoPkce(cb.code));
+  if (cb.token_hash) return normalizeSession(await verificarTokenHash(cb.token_hash, cb.type));
+  return null;
+}
+
+// Sessão do admin persistida (localStorage, não some ao fechar a aba) +
+// renovação pelo refresh_token quando o access_token expira.
+const ADMIN_SESSION_KEY = 'appfacil_admin';
+export function getAdminSession() {
+  try {
+    return JSON.parse(localStorage.getItem(ADMIN_SESSION_KEY) || sessionStorage.getItem(ADMIN_SESSION_KEY) || 'null');
+  } catch { return null; }
+}
+export function saveAdminSession(sess) {
+  const norm = normalizeSession(sess);
+  try { localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(norm)); } catch { /* ignora */ }
+  return norm;
+}
+export function clearAdminSession() {
+  try { localStorage.removeItem(ADMIN_SESSION_KEY); sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch { /* ignora */ }
+}
+export async function refreshAdminSession(sess) {
+  if (!sess?.refresh_token) return null;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: sess.refresh_token }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.access_token) return null;
+    return saveAdminSession({ ...sess, ...data, user: data.user || sess.user });
+  } catch { return null; }
+}
+export async function ensureFreshAdminSession(sess) {
+  if (!sess?.access_token) return null;
+  const exp = sess.expires_at || null;
+  if (exp && exp * 1000 < Date.now() + 60000) {
+    return (await refreshAdminSession(sess)) || null;
+  }
+  return sess;
 }
 export async function fetchAuthUser(token) {
   const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: headers(token) });

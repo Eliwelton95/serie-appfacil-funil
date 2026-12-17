@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import catalogo from './catalogo.json';
 import {
   supabaseConfigured, sendMagicLink, getCustomerSession, saveCustomerSession, clearCustomerSession,
-  fetchMyEmail, fetchMyEntitlements, fetchChapters, saveProgress, localProgress, fetchMyProgress, entitledBookIds, track, coverSrc, coverFallback,
+  fetchMyEmail, fetchMyEntitlements, consumeMagicLinkSession, parseAuthCallback, fetchChapters, saveProgress, localProgress, fetchMyProgress, entitledBookIds, track, coverSrc, coverFallback,
 } from './lib.js';
 
 const waLink = (t) => `https://wa.me/${catalogo.whatsapp}?text=${encodeURIComponent(t)}`;
@@ -24,6 +24,18 @@ export function demoChapters(book) {
 function useCustomer() {
   const [session, setSession] = useState(() => getCustomerSession());
   const [email, setEmail] = useState(session?.email || '');
+  // Retorno do link em formato código/token_hash/erro (hash já é lido acima)
+  useEffect(() => {
+    if (session?.access_token || !supabaseConfigured || !parseAuthCallback().isCallback) return;
+    consumeMagicLinkSession()
+      .then(async (sess) => {
+        if (!sess?.access_token) return;
+        const em = await fetchMyEmail(sess.access_token);
+        const completa = { ...sess, email: em };
+        saveCustomerSession(completa); setSession(completa); if (em) setEmail(em);
+      })
+      .catch(() => { /* mensagem de link expirado aparece ao pedir novo link */ });
+  }, []); // eslint-disable-line
   useEffect(() => {
     if (session?.access_token && !session.email && supabaseConfigured) {
       fetchMyEmail(session.access_token).then((em) => {

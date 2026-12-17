@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import catalogo from './catalogo.json';
 import {
   fmtBRL, supabaseConfigured, readLocal, writeLocal, signIn,
-  sendMagicLink, consumeMagicLinkSession, fetchAuthUser,
+  sendMagicLink, consumeMagicLinkSession, fetchAuthUser, magicCooldownRemaining,
+  getAdminSession, saveAdminSession, clearAdminSession, ensureFreshAdminSession, refreshAdminSession,
   adminSelect, adminCount, adminPatch, adminInsert, adminDelete, uuid, downloadCSV,
   coverSrc, coverFallback, getCachedStoreSettings, fetchStoreSettings, saveStoreSettings,
 } from './lib.js';
@@ -18,15 +19,14 @@ const slugify = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[
 const colecaoNome = (id) => catalogo.collections.find((c) => c.id === id)?.nome || id || '—';
 
 export default function Admin() {
-  const [session, setSession] = useState(() => {
-    try { return JSON.parse(sessionStorage.getItem('appfacil_admin') || 'null'); } catch { return null; }
-  });
+  const [session, setSession] = useState(() => getAdminSession());
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState('');
   const [mensagemLink, setMensagemLink] = useState('');
   const [entrando, setEntrando] = useState(false);
   const [enviandoLink, setEnviandoLink] = useState(false);
+  const [esperaLink, setEsperaLink] = useState(() => magicCooldownRemaining());
   const processandoLinkRef = useRef(false);
   const [aba, setAba] = useState('dashboard');
   const [dados, setDados] = useState(null);
@@ -35,6 +35,13 @@ export default function Admin() {
   const modoLocal = !supabaseConfigured;
 
   const dizer = (msg, ms = 4500) => { setAviso(msg); setTimeout(() => setAviso(''), ms); };
+
+  // Contagem regressiva do reenvio do link (limite do Supabase: ~60s)
+  useEffect(() => {
+    if (esperaLink <= 0) return undefined;
+    const t = setInterval(() => setEsperaLink(magicCooldownRemaining()), 1000);
+    return () => clearInterval(t);
+  }, [esperaLink > 0]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const carregarLocal = () => {
     const livrosLocais = readLocal('admin_books');
@@ -52,13 +59,28 @@ export default function Admin() {
   const carregarSupabase = async (sess) => {
     setCarregando(true); setErro('');
     try {
-      const token = sess.access_token;
-      const admins = await adminSelect('app_admins', token, `select=user_id&user_id=eq.${sess.user.id}`);
+      let atual = await ensureFreshAdminSession(sess);
+      if (!atual) {
+        clearAdminSession(); setSession(null); setDados(null);
+        setErro('Sua sessão expirou. Peça um novo link de acesso por e-mail abaixo para entrar de novo.');
+        return;
+      }
+      if (atual.access_token !== sess.access_token) setSession(atual);
+      let admins;
+      try {
+        admins = await adminSelect('app_admins', atual.access_token, `select=user_id,email&user_id=eq.${atual.user.id}`);
+      } catch {
+        const renovada = await refreshAdminSession(atual);
+        if (!renovada) throw new Error('sessao-expirada');
+        atual = renovada; setSession(atual);
+        admins = await adminSelect('app_admins', atual.access_token, `select=user_id,email&user_id=eq.${atual.user.id}`);
+      }
+      const token = atual.access_token;
       if (!admins.length) {
-        sessionStorage.removeItem('appfacil_admin');
+        clearAdminSession();
         setSession(null);
         setMensagemLink('');
-        setErro(`Você entrou com ${sess.user.email || 'este e-mail'}, mas ele ainda não está autorizado como administrador. Use o e-mail de administrador ou inclua este usuário na tabela app_admins do Supabase.`);
+        setErro(`Você entrou com ${atual.user.email || 'este e-mail'}, mas esse usuário ainda não está na lista de administradores (app_admins). Peça o link com o e-mail de administrador cadastrado.`);
         setDados(null); return;
       }
       const [leads, quiz, orders, books, offers, clicks, clicksCount, entitlements, profiles, settingsRows] = await Promise.all([
@@ -80,37 +102,38 @@ export default function Admin() {
         settingsFonte: settingsRows === null ? 'sem-tabela' : 'supabase',
       });
     } catch {
-      setErro('Não foi possível carregar os dados. Sua sessão pode ter expirado — saia e entre de novo.');
+      setErro('Não foi possível carregar os dados. Se a sessão expirou, saia e peça um novo link de acesso por e-mail.');
     } finally { setCarregando(false); }
   };
 
   useEffect(() => {
     if (modoLocal) { carregarLocal(); return; }
     if (processandoLinkRef.current) return;
+    processandoLinkRef.current = true;
+    (async () => {
     let sessaoLink = null;
     try {
-      sessaoLink = consumeMagicLinkSession();
+      sessaoLink = await consumeMagicLinkSession();
     } catch (err) {
       setErro(err.message);
+      setEsperaLink(magicCooldownRemaining());
     }
     if (!sessaoLink) {
+      processandoLinkRef.current = false;
       if (session) carregarSupabase(session);
       return;
     }
     // Voltou do link enviado por e-mail: completa a sessão com o usuário e
     // entra direto no painel (a autorização de admin é conferida no banco).
-    processandoLinkRef.current = true;
     setEntrando(true); setErro(''); setMensagemLink('✅ Link confirmado. Entrando no painel...');
-    (async () => {
       try {
         const user = await fetchAuthUser(sessaoLink.access_token);
         if (!user?.id) throw new Error('Não foi possível confirmar seu acesso pelo link. Peça um novo link abaixo.');
-        const sess = { ...sessaoLink, user };
-        sessionStorage.setItem('appfacil_admin', JSON.stringify(sess));
+        const sess = saveAdminSession({ ...sessaoLink, user });
         setSession(sess);
         await carregarSupabase(sess);
       } catch (err) {
-        sessionStorage.removeItem('appfacil_admin');
+        clearAdminSession();
         setSession(null);
         setMensagemLink('');
         setErro(err.message);
@@ -125,8 +148,7 @@ export default function Admin() {
   const entrar = async (e) => {
     e.preventDefault(); setEntrando(true); setErro(''); setMensagemLink('');
     try {
-      const sess = await signIn(email.trim(), senha);
-      sessionStorage.setItem('appfacil_admin', JSON.stringify(sess));
+      const sess = saveAdminSession(await signIn(email.trim(), senha));
       setSession(sess);
       await carregarSupabase(sess);
     } catch (err) { setErro(err.message); } finally { setEntrando(false); }
@@ -141,11 +163,12 @@ export default function Admin() {
     }
     setEnviandoLink(true);
     try {
-      await sendMagicLink(em, '/admin');
+      await sendMagicLink(em, '/admin', { createUser: false });
+      setEsperaLink(magicCooldownRemaining());
       setMensagemLink(`✅ Enviamos um link de acesso para ${em}. Abra seu e-mail, toque no link e você entra direto neste painel — sem precisar de senha. Se não achar, confira o spam/lixo eletrônico.`);
-    } catch (err) { setErro(err.message); } finally { setEnviandoLink(false); }
+    } catch (err) { setErro(err.message); setEsperaLink(err.retryAfterSeconds || magicCooldownRemaining()); } finally { setEnviandoLink(false); }
   };
-  const sair = () => { sessionStorage.removeItem('appfacil_admin'); setSession(null); setDados(null); };
+  const sair = () => { clearAdminSession(); setSession(null); setDados(null); };
   const atualizar = () => (modoLocal ? carregarLocal() : carregarSupabase(session));
 
   // ---------- ações genéricas (Supabase ou local) ----------
@@ -288,9 +311,17 @@ export default function Admin() {
               {entrando ? 'Entrando...' : 'Entrar com senha'}
             </button>
             <button type="button" className="btn btn-ghost btn-big" onClick={receberLink}
-              disabled={entrando || enviandoLink}>
-              {enviandoLink ? 'Enviando link...' : '✉️ Receber link de acesso por e-mail'}
+              disabled={entrando || enviandoLink || esperaLink > 0}>
+              {enviandoLink ? 'Enviando link...'
+                : esperaLink > 0 ? `⏳ Aguarde ${esperaLink}s para pedir outro link`
+                : '✉️ Receber link de acesso por e-mail'}
             </button>
+            {esperaLink > 0 && (
+              <p className="admin-link-help" role="status">
+                Já foi pedido um link há pouco. Abra o e-mail que chegou (confira spam/lixo
+                eletrônico) e toque nele — pedir outro agora só bloqueia por mais tempo.
+              </p>
+            )}
             <p className="admin-link-help">
               Não sabe ou esqueceu a senha? Digite seu e-mail de administrador acima e toque em
               “Receber link de acesso por e-mail”. Depois abra o e-mail e toque no link para
