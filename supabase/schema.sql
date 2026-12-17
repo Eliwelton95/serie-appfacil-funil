@@ -168,7 +168,7 @@ security definer
 set search_path = public
 as $$
 begin
-  if lower(coalesce(new.email, '')) = 'eliweltonoliver1995@gmail.com' then
+  if lower(coalesce(new.email, '')) = 'eliweltonoliver1995@gmail.com' and new.email_confirmed_at is not null then
     insert into public.app_admins (user_id, email)
     values (new.id, lower(new.email))
     on conflict (user_id) do update set email = excluded.email;
@@ -190,7 +190,7 @@ create trigger appfacil_admin_automatico_update
 -- Se o usuário já existir, libera agora também.
 insert into public.app_admins (user_id, email)
 select id, lower(email) from auth.users
-where lower(email) = 'eliweltonoliver1995@gmail.com'
+where lower(email) = 'eliweltonoliver1995@gmail.com' and email_confirmed_at is not null
 on conflict (user_id) do update set email = excluded.email;
 
 -- Proteção: esse acesso de admin não pode ser apagado depois.
