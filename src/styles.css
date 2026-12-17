@@ -1504,3 +1504,27 @@ img{height:auto}
   .hero-v2 .fan-cover{width:clamp(64px,20.5vw,88px)}
   .hero-visual-caption{font-size:.84rem;padding-inline:8px}
 }
+
+/* Fundo fotográfico do hero: livraria clara desfocada atrás das capas.
+   Overlay branco mais forte à esquerda (texto) e mais leve à direita
+   (prateleiras). Sem parallax, sem attachment fixed e sem animação:
+   a imagem é estática para não tremer nem deslocar o layout. */
+.hero-v2{
+  background:
+    linear-gradient(100deg,rgba(255,253,247,.94) 0%,rgba(255,253,247,.88) 42%,rgba(255,250,242,.62) 72%,rgba(255,250,242,.48) 100%),
+    url('/fundo-hero.jpg') center 42%/cover no-repeat,
+    linear-gradient(120deg,#fff,#eaf7ff 55%,#fff3d6);
+}
+.hero-v2 .hero-visual{
+  background:
+    radial-gradient(420px 240px at 50% 18%,rgba(255,210,63,.34),transparent 68%),
+    linear-gradient(160deg,rgba(255,255,255,.78),rgba(234,247,255,.58));
+}
+@media(max-width:900px){
+  .hero-v2{
+    background:
+      linear-gradient(180deg,rgba(255,253,247,.94) 0%,rgba(255,253,247,.90) 46%,rgba(255,250,242,.74) 100%),
+      url('/fundo-hero.jpg') 72% 38%/cover no-repeat,
+      linear-gradient(120deg,#fff,#eaf7ff 55%,#fff3d6);
+  }
+}
