@@ -1,6 +1,6 @@
 # AppFácil Livros — Loja especialista em livros (Série AppFácil) + Minha Biblioteca (leitura sem PDF)
 
-Site de vendas dos 31 livros com área do cliente: o cliente compra, o admin libera o
+Site de vendas dos 51 livros com área do cliente: o cliente compra, o admin libera o
 acesso e ele lê dentro do site (`/minha-biblioteca` → `/ler/:id`). **Nenhum PDF é
 enviado ao cliente.** O conteúdo completo fica no banco, por capítulos, protegido por RLS.
 
@@ -16,7 +16,7 @@ acessos localmente. Para valer de verdade, conecte o Supabase (abaixo).
 
 ## Conectar o Supabase (uma vez)
 1. Crie um projeto em supabase.com (plano gratuito serve para começar).
-2. SQL Editor → cole e rode `supabase/schema.sql`, depois `supabase/seed.sql` (31 livros + ofertas).
+2. SQL Editor → cole e rode `supabase/schema.sql`, depois `supabase/seed.sql` (51 livros + ofertas).
 3. Authentication → Providers → Email: deixe ativado (magic link). Em
    Authentication → URL Configuration, cadastre a URL do site e
    `https://SEU-SITE.vercel.app/minha-biblioteca` como Redirect URL.
@@ -41,7 +41,7 @@ Publicar: commit no GitHub → a Vercel republica sozinha.
 4. Revogar: aba Acessos → **Revogar** (o livro some da biblioteca dele na hora).
 
 ## Conteúdo completo dos livros (importante)
-Os 838 capítulos dos 31 livros foram carregados na tabela `book_chapters`; sem acesso
+Os 838 capítulos antigos + 280 novos (1.118 no total, após rodar os SQL privados) dos 51 livros foram carregados na tabela `book_chapters`; sem acesso
 liberado o leitor usa demonstração. Para atualizar o texto, altere `book_chapters` —
 pelo SQL Editor, importação CSV no Table Editor ou script com a chave service_role
 **fora do site**. O RLS só entrega capítulo para quem tem acesso liberado àquele livro.

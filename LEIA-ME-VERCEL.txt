@@ -158,14 +158,14 @@ CHECKLIST DE LANÇAMENTO — PLATAFORMA SÉRIE APPFÁCIL (31 LIVROS)
        where email='eliweltonoliver1995@gmail.com'
        on conflict(user_id) do nothing;
        Entrar em /admin e confirmar que leads/pedidos carregam.
-[ ] 2. CAPÍTULOS PRIVADOS: rodar no SQL Editor, um a um, os 31 SQL
+[ ] 2. CAPÍTULOS PRIVADOS: rodar no SQL Editor, um a um, os 51 SQL
        de supabase/private-chapters/ (pasta local, fora do GitHub).
        Conferir: select book_id,count(*) from public.book_chapters
        group by book_id order by book_id; (esperado: ver RELATORIO)
 [ ] 3. TESTE DE LIBERAÇÃO: /admin > Acessos > liberar CATÁLOGO
        para eliweltonoliver1995@gmail.com.
 [ ] 4. MAGIC LINK: sair, abrir /minha-biblioteca, pedir link com
-       esse e-mail, tocar no link recebido e ver os 31 livros.
+       esse e-mail, tocar no link recebido e ver os 51 livros.
        Abrir um livro: topo deve dizer "livro completo" (não
        "demonstração"), avançar capítulo e conferir progresso.
 [ ] 5. PEDIDO -> PAGO -> LIBERAR: fazer pedido de teste no site
