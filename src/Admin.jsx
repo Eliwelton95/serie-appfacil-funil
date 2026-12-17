@@ -147,7 +147,7 @@ export default function Admin() {
     const livrosLocais = readLocal('admin_books');
     const ofertasLocais = readLocal('admin_offers');
     setDados({
-      leads: readLocal('leads'), quiz: readLocal('quiz_responses'), orders: readLocal('orders'),
+      leads: readLocal('leads'), quiz: readLocal('quiz_responses'), chat: readLocal('chat_messages'), orders: readLocal('orders'),
       books: livrosLocais.length ? livrosLocais : catalogo.books,
       offers: ofertasLocais.length ? ofertasLocais : catalogo.offers,
       entitlements: readLocal('entitlements'), profiles: [],
@@ -183,9 +183,10 @@ export default function Admin() {
         setErro(`Você entrou com ${atual.user.email || 'este e-mail'}, mas esse e-mail não é o administrador autorizado.`);
         setDados(null); return;
       }
-      const [leads, quiz, orders, books, offers, clicks, clicksCount, entitlements, profiles, settingsRows, audit] = await Promise.all([
+      const [leads, quiz, chat, orders, books, offers, clicks, clicksCount, entitlements, profiles, settingsRows, audit] = await Promise.all([
         adminSelect('leads', token),
         adminSelect('quiz_responses', token),
+        adminSelect('chat_messages', token, 'select=*&order=created_at.desc&limit=500').catch(() => []),
         adminSelect('orders', token),
         adminSelect('books', token, 'select=*&order=id.asc'),
         adminSelect('offers', token, 'select=*&order=price.asc'),
@@ -197,7 +198,7 @@ export default function Admin() {
         adminSelect('admin_audit_log', token, 'select=*&order=at.desc&limit=100').catch(() => null),
       ]);
       setDados({
-        leads, quiz, orders, books, offers, clicks, entitlements, profiles,
+        leads, quiz, chat, orders, books, offers, clicks, entitlements, profiles,
         clicksCount: clicksCount ?? clicks.length,
         settings: settingsRows?.[0]?.value || getCachedStoreSettings() || {},
         settingsFonte: settingsRows === null ? 'sem-tabela' : 'supabase', audit: audit || [], auditFonte: audit === null ? 'sem-tabela' : 'supabase',
@@ -526,7 +527,7 @@ export default function Admin() {
   const ABAS = [
     ['dashboard', '📊 Dashboard'], ['bi', '📈 BI Executivo'], ['livros', '📖 Livros'], ['ofertas', '🏷️ Ofertas/Preços'],
     ['pedidos', `🛒 Pedidos${dados ? ` (${dados.orders.length})` : ''}`],
-    ['clientes', '🧑 Clientes/Acessos'], ['leads', '👥 Leads/Quiz'],
+    ['clientes', '🧑 Clientes/Acessos'], ['leads', '👥 Leads/Chat'],
     ['relatorios', '📥 Relatórios'], ['auditoria', '🧾 Auditoria'], ['config', '⚙️ Configurações'],
   ];
 
@@ -598,7 +599,7 @@ export default function Admin() {
                                  entitlements={dados.entitlements || []}
                                  onLiberar={liberarAcesso} onAlternar={alternarAcesso} />
               )}
-              {aba === 'leads' && <LeadsQuiz leads={dados.leads} quiz={dados.quiz} />}
+              {aba === 'leads' && <LeadsQuiz leads={dados.leads} quiz={dados.quiz} chat={dados.chat || []} />}
               {aba === 'relatorios' && <Relatorios dados={dados} clientes={clientes} />}
               {aba === 'auditoria' && <Auditoria audit={dados.audit || []} fonte={dados.auditFonte} />}
               {aba === 'config' && (
@@ -664,6 +665,7 @@ function Dashboard({ dados, clientes, irPara, irParaPedidos }) {
     ['🔑 Acessos ativos', acessosAtivos, 'clientes'],
     ['👥 Leads', dados.leads.length, 'leads'],
     ['🧭 Quiz', dados.quiz.length, 'leads'],
+    ['💬 Conversas chat', new Set((dados.chat || []).map((m) => m.session_id)).size, 'leads'],
     ['👆 Cliques', dados.clicksCount, 'relatorios'],
     ['🎯 Conversão lead→pago', `${conversao.toFixed(1).replace('.', ',')}%`, 'relatorios'],
   ];
@@ -1839,20 +1841,98 @@ function ClientesAcessos({ clientes, books, entitlements, onLiberar, onAlternar 
 }
 
 // ================= Leads / Quiz =================
-function LeadsQuiz({ leads, quiz }) {
+function LeadsQuiz({ leads, quiz, chat = [] }) {
   const [sub, setSub] = useState('leads');
+  const [busca, setBusca] = useState('');
+  const [aberta, setAberta] = useState(null);
+  const conversas = useMemo(() => {
+    const grupos = new Map();
+    [...chat].sort((a, b) => new Date(a.created_at) - new Date(b.created_at)).forEach((m) => {
+      if (!grupos.has(m.session_id)) grupos.set(m.session_id, []);
+      grupos.get(m.session_id).push(m);
+    });
+    return [...grupos.entries()].map(([session_id, mensagens]) => {
+      const ultima = mensagens[mensagens.length - 1];
+      const leadMeta = mensagens.find((m) => m.metadata?.lead)?.metadata?.lead;
+      const lead = leadMeta || leads.find((l) => l.source === 'chatbot'
+        && mensagens.some((m) => m.intent === 'lead-capturado')
+        && Math.abs(new Date(l.created_at) - new Date(ultima.created_at)) < 10 * 60 * 1000);
+      return { session_id, mensagens, ultima, lead,
+        dor: mensagens.find((m) => m.metadata?.pain)?.metadata?.pain || mensagens.find((m) => m.role === 'user')?.message || '—',
+        humano: mensagens.some((m) => String(m.intent || '').includes('humano') || /humano|reembolso|não liberou/i.test(m.message || '')),
+      };
+    }).sort((a, b) => new Date(b.ultima.created_at) - new Date(a.ultima.created_at));
+  }, [chat, leads]);
+  const termo = normalizarBusca(busca);
+  const conversasFiltradas = conversas.filter((c) => !termo
+    || normalizarBusca([c.dor, c.lead?.name, c.lead?.email, c.lead?.whatsapp,
+      ...c.mensagens.map((m) => m.message)].join(' ')).includes(termo));
+  const chatCSV = chat.map((m) => ({ sessao: m.session_id, papel: m.role, mensagem: m.message,
+    intencao: m.intent || '', livro: m.book_id || '', data: m.created_at }));
+  const whatsappLead = (lead) => {
+    let numero = apenasDigitos(lead?.whatsapp);
+    if (numero.length === 10 || numero.length === 11) numero = `55${numero}`;
+    return numero.length >= 12 && numero.length <= 13
+      ? `https://wa.me/${numero}?text=${encodeURIComponent(`Olá, ${String(lead.name || '').split(/\s+/)[0]}! Aqui é da AppFácil Livros. Vi sua conversa no chatbot e posso te ajudar a escolher seu livro.`)}`
+      : null;
+  };
   return (
     <>
       <div className="chips admin-tabs">
         <button className={sub === 'leads' ? 'chip active' : 'chip'} onClick={() => setSub('leads')}>👥 Leads ({leads.length})</button>
+        <button className={sub === 'chat' ? 'chip active' : 'chip'} onClick={() => setSub('chat')}>💬 Chatbot ({conversas.length})</button>
         <button className={sub === 'quiz' ? 'chip active' : 'chip'} onClick={() => setSub('quiz')}>🧭 Quiz ({quiz.length})</button>
         <button className="chip" onClick={() => downloadCSV('leads-appfacil-livros.csv', leads)}>⬇️ CSV leads</button>
-        <button className="chip" onClick={() => downloadCSV('quiz-appfacil-livros.csv', quiz)}>⬇️ CSV quiz</button>
+        <button className="chip" onClick={() => downloadCSV('chatbot-appfacil-livros.csv', chatCSV)}>⬇️ CSV chat</button>
       </div>
       {sub === 'leads' ? (
         <Tabela cols={['Nome', 'E-mail', 'WhatsApp', 'Coleção', 'Origem', 'Data']}
                 linhas={leads.map((l) => [l.name, l.email || '—', l.whatsapp || '—', l.collection ? colecaoNome(l.collection) : 'todas', l.source || 'funil', dataFmt(l.created_at)])}
                 vazio="Nenhum lead ainda." />
+      ) : sub === 'chat' ? (
+        <div className="admin-card">
+          <h3>💬 Conversas do chatbot</h3>
+          <p className="section-sub">Histórico real agrupado por cliente. Contato só aparece quando a pessoa autorizou guardar.</p>
+          <label className="admin-search">Buscar conversa
+            <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome, dor, e-mail, WhatsApp ou palavra da conversa" />
+          </label>
+          {!chat.length && <div className="notice">Nenhuma conversa registrada ainda. Se a loja já recebeu mensagens, rode a migration 09 do chatbot no Supabase.</div>}
+          <div className="admin-chat-list">
+            {conversasFiltradas.map((c) => {
+              const wa = whatsappLead(c.lead);
+              const expandida = aberta === c.session_id;
+              return (
+                <article key={c.session_id} className="admin-chat-card">
+                  <header>
+                    <div>
+                      <strong>{c.lead?.name || 'Visitante do chatbot'}</strong>
+                      <small>{dataFmt(c.ultima.created_at)} · {c.mensagens.length} mensagens{c.humano ? ' · ⚠️ pediu/precisa humano' : ''}</small>
+                      <p><b>Dor:</b> {c.dor}</p>
+                      {c.lead && <p>{c.lead.email || ''}{c.lead.email && c.lead.whatsapp ? ' · ' : ''}{c.lead.whatsapp || ''}</p>}
+                    </div>
+                    <div className="admin-chat-actions">
+                      {wa && <a className="btn btn-ghost btn-small" href={wa} target="_blank" rel="noreferrer">💬 WhatsApp</a>}
+                      <button className="btn btn-ghost btn-small" onClick={() => setAberta(expandida ? null : c.session_id)}>
+                        {expandida ? 'Fechar' : 'Ver conversa'}
+                      </button>
+                    </div>
+                  </header>
+                  {expandida && (
+                    <div className="admin-chat-transcript">
+                      {c.mensagens.map((m) => (
+                        <p key={m.id} className={m.role}>
+                          <b>{m.role === 'user' ? 'Cliente' : m.role === 'bot' ? 'Assistente' : 'Sistema'}:</b> {m.message}
+                          <small>{dataFmt(m.created_at)}{m.intent ? ` · ${m.intent}` : ''}</small>
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+            {chat.length > 0 && !conversasFiltradas.length && <p>Nenhuma conversa encontrada para essa busca.</p>}
+          </div>
+        </div>
       ) : (
         <Tabela cols={['Coleção recomendada', 'Trilha (volumes)', 'Respostas', 'Data']}
                 linhas={quiz.map((q) => [
@@ -1889,6 +1969,7 @@ function Relatorios({ dados, clientes }) {
     { indicador: 'Acessos ativos', valor: (dados.entitlements || []).filter((e) => e.active !== false).length },
     { indicador: 'Leads', valor: dados.leads.length },
     { indicador: 'Quiz respondidos', valor: dados.quiz.length },
+    { indicador: 'Conversas chatbot', valor: new Set((dados.chat || []).map((m) => m.session_id)).size },
     { indicador: 'Cliques', valor: dados.clicksCount },
   ];
   const botoes = [
@@ -1898,6 +1979,7 @@ function Relatorios({ dados, clientes }) {
     ['🔑 Acessos', 'acessos-appfacil-livros.csv', dados.entitlements || []],
     ['👥 Leads', 'leads-appfacil-livros.csv', dados.leads],
     ['🧭 Quiz', 'quiz-appfacil-livros.csv', dados.quiz],
+    ['💬 Chatbot', 'chatbot-appfacil-livros.csv', dados.chat || []],
     ['📖 Livros', 'livros-appfacil-livros.csv', dados.books],
     ['🏷️ Ofertas', 'ofertas-appfacil-livros.csv', dados.offers],
     ['👆 Cliques (últimos)', 'cliques-appfacil-livros.csv', dados.clicks],

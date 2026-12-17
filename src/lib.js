@@ -591,3 +591,22 @@ export async function saveStoreSettings(settings, token) {
     return res.ok ? 'supabase' : 'local';
   } catch { return 'local'; }
 }
+
+// ---------- chatbot: histórico append-only + lead consentido ----------
+// Público só INSERE mensagens; leitura é exclusiva do admin via RLS.
+export async function saveChatMessage(row) {
+  return insertRow('chat_messages', {
+    id: uuid(), session_id: row.session_id, role: row.role,
+    message: String(row.message || '').slice(0, 1200), intent: row.intent || null,
+    book_id: row.book_id || null, source: row.source || 'chatbot',
+    metadata: row.metadata || {},
+  });
+}
+export async function saveChatLead(lead) {
+  if (!lead?.consent) return 'sem-consentimento';
+  return insertRow('leads', {
+    id: uuid(), name: lead.name, email: lead.email || null,
+    whatsapp: lead.whatsapp || null, collection: lead.collection || null,
+    source: 'chatbot', consent: true,
+  });
+}
