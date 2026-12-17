@@ -1,4 +1,5 @@
 import { Suspense, lazy, memo, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import catalogo from './catalogo.json';
 import previas from './previas.json';
 const Admin = lazy(() => import('./Admin.jsx'));
@@ -28,7 +29,8 @@ function StoreHeader({busca,setBusca,onCategoria,cartCount,onCart,settings}){
  const closeMenu=()=>{setMenuOpen(false);setInstallHint('');menuBtnRef.current?.focus()};
  useEffect(()=>{
    if(!menuOpen)return;
-   const prev=document.body.style.overflow; document.body.style.overflow='hidden';
+   const prev=document.body.style.overflow; const prevHtml=document.documentElement.style.overflow;
+   document.body.style.overflow='hidden'; document.documentElement.style.overflow='hidden';
    const t=setTimeout(()=>closeBtnRef.current?.focus(),30);
    const onKey=(e)=>{
      if(e.key==='Escape'){e.preventDefault();closeMenu()}
@@ -41,7 +43,7 @@ function StoreHeader({busca,setBusca,onCategoria,cartCount,onCart,settings}){
      }
    };
    window.addEventListener('keydown',onKey);
-   return()=>{clearTimeout(t);document.body.style.overflow=prev;window.removeEventListener('keydown',onKey)};
+   return()=>{clearTimeout(t);document.body.style.overflow=prev;document.documentElement.style.overflow=prevHtml;window.removeEventListener('keydown',onKey)};
  },[menuOpen]);
  const submit=(e)=>{e.preventDefault(); if(setBusca){setBusca(q);document.getElementById('catalogo')?.scrollIntoView({behavior:'smooth'})} else window.location.href='/?q='+encodeURIComponent(q)};
  const goSection=(id)=>{
@@ -87,7 +89,7 @@ function StoreHeader({busca,setBusca,onCategoria,cartCount,onCart,settings}){
   </nav></header>
   <nav className="cat-nav" aria-label="Categorias"><button type="button" onClick={()=>setMenuOpen(true)} aria-expanded={menuOpen} aria-controls="menu-lateral">☰ Todas as categorias</button>{catalogo.collections.map(c=><button key={c.id} onClick={()=>onCategoria?onCategoria(c.id):window.location.href='/?cat='+c.id}>{c.icone} {c.nome}</button>)}<a href="/#ofertas">Ofertas do dia</a><a href="/#quiz">Quiz de leitura</a><a href="/minha-biblioteca">Minha Biblioteca</a></nav>
   <div className="benefits" aria-label="Benefícios da loja"><span>⚡ Acesso digital após o pagamento</span><span>💳 Pix ou cartão em até 12x</span>{loja?.aviso_loja ? <span>📣 {loja.aviso_loja}</span> : <span className="benefits-placeholder" aria-hidden="true">📣</span>}</div>
-  {menuOpen&&<div className="menu-backdrop" onClick={closeMenu}>
+  {menuOpen&&createPortal(<div className="menu-backdrop" onClick={closeMenu}>
    <aside id="menu-lateral" ref={drawerRef} className="menu-drawer" onClick={e=>e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Menu de seções e categorias">
     <div className="menu-drawer-head">
       <div><span>Olá, leitor 👋</span><strong>Seções e categorias</strong></div>
@@ -110,7 +112,7 @@ function StoreHeader({busca,setBusca,onCategoria,cartCount,onCart,settings}){
     </nav>
     <p className="menu-admin"><a href="/admin">Área do autor</a></p>
    </aside>
-  </div>}
+  </div>,document.body)}
  </div>
 }
 function CartDrawer({open,onClose,onCheckout}){
