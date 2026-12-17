@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import catalogo from './catalogo.json';
 import {
-  fmtBRL, supabaseConfigured, readLocal, writeLocal, signIn,
+  fmtBRL, supabaseConfigured, readLocal, writeLocal, signIn, signUp, updatePassword,
   sendMagicLink, consumeMagicLinkSession, fetchAuthUser, magicCooldownRemaining,
   getAdminSession, saveAdminSession, clearAdminSession, ensureFreshAdminSession, refreshAdminSession,
   adminSelect, adminCount, adminPatch, adminInsert, adminDelete, uuid, downloadCSV,
@@ -22,6 +22,8 @@ export default function Admin() {
   const [session, setSession] = useState(() => getAdminSession());
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
+  const [senha2, setSenha2] = useState('');
+  const [modoAuth, setModoAuth] = useState('entrar'); // entrar | criar
   const [erro, setErro] = useState('');
   const [mensagemLink, setMensagemLink] = useState('');
   const [entrando, setEntrando] = useState(false);
@@ -152,6 +154,36 @@ export default function Admin() {
       setSession(sess);
       await carregarSupabase(sess);
     } catch (err) { setErro(err.message); } finally { setEntrando(false); }
+  };
+
+  const criarConta = async (e) => {
+    e.preventDefault(); setErro(''); setMensagemLink('');
+    const em = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { setErro('Digite um e-mail válido.'); return; }
+    if (senha.length < 8) { setErro('Crie uma senha com pelo menos 8 caracteres, misturando letras e números.'); return; }
+    if (senha !== senha2) { setErro('As duas senhas não são iguais. Digite a mesma senha nos dois campos.'); return; }
+    setEntrando(true);
+    try {
+      const r = await signUp(em, senha, '/admin');
+      setSenha(''); setSenha2('');
+      if (r.jaExistia) {
+        setModoAuth('entrar');
+        setMensagemLink(`ℹ️ O e-mail ${em} já tem conta criada. Entre com sua senha — ou toque em “Receber link de acesso por e-mail”, entre no painel e defina sua senha em ⚙️ Configurações.`);
+        return;
+      }
+      if (r.access_token) {
+        const user = r.user?.id ? r.user : await fetchAuthUser(r.access_token);
+        const sess = saveAdminSession({ ...r, user });
+        setSession(sess);
+        await carregarSupabase(sess);
+        return;
+      }
+      setModoAuth('entrar');
+      setMensagemLink(`✅ Conta criada para ${em}! Agora abra seu e-mail e toque no link de confirmação que o Supabase enviou (confira spam/lixo eletrônico). Depois volte aqui e entre com seu e-mail e a senha que você criou.`);
+    } catch (err) {
+      if (err.code === 'already-registered') setModoAuth('entrar');
+      setErro(err.message);
+    } finally { setEntrando(false); }
   };
 
   const receberLink = async () => {
@@ -294,38 +326,57 @@ export default function Admin() {
         <div className="quiz-box admin-login">
           <img draggable={false} className="footer-logo footer-logo-light" src="/logo-appfacil-livros.png" alt="AppFácil Livros" />
           <p className="badge">Painel de gestão</p>
-          <h2>🔐 Entrar no painel</h2>
-          <p className="section-sub">Entre com e-mail e senha ou receba um link de acesso por e-mail — sem precisar lembrar a senha.</p>
-          <form onSubmit={entrar} className="form">
+          <h2>{modoAuth === 'criar' ? '🆕 Criar conta de administrador' : '🔐 Entrar no painel'}</h2>
+          <p className="section-sub">{modoAuth === 'criar'
+            ? 'Crie sua conta com seu e-mail e uma senha escolhida por você. Chega um e-mail de confirmação; depois é só entrar com e-mail e senha.'
+            : 'Entre com e-mail e senha ou receba um link de acesso por e-mail — sem precisar lembrar a senha.'}</p>
+          <div className="admin-auth-tabs" role="tablist" aria-label="Entrar ou criar conta">
+            <button type="button" role="tab" aria-selected={modoAuth === 'entrar'}
+                    className={modoAuth === 'entrar' ? 'admin-auth-tab active' : 'admin-auth-tab'}
+                    onClick={() => { setModoAuth('entrar'); setErro(''); }}>Entrar</button>
+            <button type="button" role="tab" aria-selected={modoAuth === 'criar'}
+                    className={modoAuth === 'criar' ? 'admin-auth-tab active' : 'admin-auth-tab'}
+                    onClick={() => { setModoAuth('criar'); setErro(''); }}>Criar conta</button>
+          </div>
+          <form onSubmit={modoAuth === 'criar' ? criarConta : entrar} className="form">
             <label>E-mail de administrador
               <input type="email" inputMode="email" autoComplete="email" value={email}
                 onChange={(e) => setEmail(e.target.value)} required placeholder="voce@email.com" />
             </label>
-            <label>Senha
-              <input type="password" autoComplete="current-password" value={senha}
+            <label>{modoAuth === 'criar' ? 'Crie sua senha (mínimo 8 caracteres)' : 'Senha'}
+              <input type="password" autoComplete={modoAuth === 'criar' ? 'new-password' : 'current-password'} value={senha}
                 onChange={(e) => setSenha(e.target.value)} required placeholder="Sua senha" />
             </label>
+            {modoAuth === 'criar' && (
+              <label>Repita a senha
+                <input type="password" autoComplete="new-password" value={senha2}
+                  onChange={(e) => setSenha2(e.target.value)} required placeholder="Repita a mesma senha" />
+              </label>
+            )}
             {erro && <p className="erro" role="alert">{erro}</p>}
             {mensagemLink && <p className="notice admin-link-msg" role="status">{mensagemLink}</p>}
             <button className="btn btn-gold btn-big" disabled={entrando || enviandoLink}>
-              {entrando ? 'Entrando...' : 'Entrar com senha'}
+              {entrando ? (modoAuth === 'criar' ? 'Criando conta...' : 'Entrando...')
+                : modoAuth === 'criar' ? '✅ Criar minha conta' : 'Entrar com senha'}
             </button>
-            <button type="button" className="btn btn-ghost btn-big" onClick={receberLink}
-              disabled={entrando || enviandoLink || esperaLink > 0}>
-              {enviandoLink ? 'Enviando link...'
-                : esperaLink > 0 ? `⏳ Aguarde ${esperaLink}s para pedir outro link`
-                : '✉️ Receber link de acesso por e-mail'}
-            </button>
-            {esperaLink > 0 && (
+            {modoAuth === 'entrar' && (
+              <button type="button" className="btn btn-ghost btn-big" onClick={receberLink}
+                disabled={entrando || enviandoLink || esperaLink > 0}>
+                {enviandoLink ? 'Enviando link...'
+                  : esperaLink > 0 ? `⏳ Aguarde ${esperaLink}s para pedir outro link`
+                  : '✉️ Receber link de acesso por e-mail'}
+              </button>
+            )}
+            {modoAuth === 'entrar' && esperaLink > 0 && (
               <p className="admin-link-help" role="status">
                 Já foi pedido um link há pouco. Abra o e-mail que chegou (confira spam/lixo
                 eletrônico) e toque nele — pedir outro agora só bloqueia por mais tempo.
               </p>
             )}
             <p className="admin-link-help">
-              Não sabe ou esqueceu a senha? Digite seu e-mail de administrador acima e toque em
-              “Receber link de acesso por e-mail”. Depois abra o e-mail e toque no link para
-              entrar direto aqui no painel.
+              {modoAuth === 'criar'
+                ? 'Sua senha fica só com você: não mande senha para ninguém, nem aqui no chat. O painel só abre para o e-mail de administrador já autorizado.'
+                : 'Não sabe ou esqueceu a senha? Toque em “Receber link de acesso por e-mail”, entre no painel e defina sua senha em ⚙️ Configurações. Ou crie sua conta na aba “Criar conta” acima.'}
             </p>
           </form>
           <p className="fineprint"><a href="/">← Voltar à loja</a></p>
@@ -405,6 +456,7 @@ export default function Admin() {
               {aba === 'config' && (
                 <Configuracoes settings={dados.settings || {}} fonte={dados.settingsFonte}
                                modoLocal={modoLocal} dizer={dizer}
+                               adminEmail={session?.user?.email || ''} adminToken={modoLocal ? null : session?.access_token}
                                salvar={async (settings) => {
                                  const onde = await saveStoreSettings(settings, modoLocal ? null : session.access_token);
                                  setDados((d) => ({ ...d, settings, settingsFonte: onde === 'supabase' ? 'supabase' : d.settingsFonte }));
@@ -1392,7 +1444,7 @@ function Relatorios({ dados, clientes }) {
 }
 
 // ================= Configurações =================
-function Configuracoes({ settings, fonte, modoLocal, dizer, salvar }) {
+function Configuracoes({ settings, fonte, modoLocal, dizer, salvar, adminEmail, adminToken }) {
   const [form, setForm] = useState({
     whatsapp: settings.whatsapp || catalogo.whatsapp,
     whatsapp_display: settings.whatsapp_display || catalogo.whatsapp_display,
@@ -1460,6 +1512,7 @@ function Configuracoes({ settings, fonte, modoLocal, dizer, salvar }) {
           <a className="btn btn-ghost" href="/" target="_blank" rel="noreferrer">Ver a loja</a>
         </div>
       </form>
+      {!modoLocal && adminToken && <DefinirSenha adminEmail={adminEmail} adminToken={adminToken} dizer={dizer} />}
       <div className="card">
         <h3>🔐 Acesso e segurança</h3>
         <p className="fineprint">
@@ -1470,6 +1523,48 @@ function Configuracoes({ settings, fonte, modoLocal, dizer, salvar }) {
         </p>
       </div>
     </>
+  );
+}
+
+function DefinirSenha({ adminEmail, adminToken, dizer }) {
+  const [nova, setNova] = useState('');
+  const [nova2, setNova2] = useState('');
+  const [salvando, setSalvando] = useState(false);
+  const [erroSenha, setErroSenha] = useState('');
+  const enviar = async (e) => {
+    e.preventDefault(); setErroSenha('');
+    if (nova.length < 8) { setErroSenha('Use pelo menos 8 caracteres, misturando letras e números.'); return; }
+    if (nova !== nova2) { setErroSenha('As duas senhas não são iguais. Digite a mesma senha nos dois campos.'); return; }
+    setSalvando(true);
+    try {
+      await updatePassword(adminToken, nova);
+      setNova(''); setNova2('');
+      dizer(`✅ Senha definida para ${adminEmail || 'seu e-mail'}! Da próxima vez, entre em /admin com e-mail e essa senha.`, 7000);
+    } catch (err) { setErroSenha(err.message); } finally { setSalvando(false); }
+  };
+  return (
+    <form className="card admin-form" onSubmit={enviar}>
+      <h3>🔑 Definir / trocar minha senha</h3>
+      <p className="fineprint">
+        Você está logado como <strong>{adminEmail || 'administrador'}</strong>. Crie aqui a senha
+        que você quer usar para entrar no painel com e-mail + senha (vale também se você entrou
+        pelo link do e-mail). A senha fica só com você — não mande para ninguém.
+      </p>
+      <div className="admin-form-grid">
+        <label>Nova senha (mínimo 8 caracteres)
+          <input type="password" autoComplete="new-password" value={nova}
+                 onChange={(e) => setNova(e.target.value)} required placeholder="Sua nova senha" />
+        </label>
+        <label>Repita a nova senha
+          <input type="password" autoComplete="new-password" value={nova2}
+                 onChange={(e) => setNova2(e.target.value)} required placeholder="Repita a mesma senha" />
+        </label>
+      </div>
+      {erroSenha && <p className="erro" role="alert">{erroSenha}</p>}
+      <div className="admin-form-actions">
+        <button className="btn btn-gold" disabled={salvando}>{salvando ? 'Salvando senha...' : '✅ Salvar minha senha'}</button>
+      </div>
+    </form>
   );
 }
 

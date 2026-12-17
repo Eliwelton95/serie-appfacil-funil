@@ -112,6 +112,57 @@ export async function signIn(email, password) {
   return data; // { access_token, user: { id, email }, ... }
 }
 
+// Criar conta (e-mail + senha digitada pela pessoa). O Supabase envia e-mail
+// de confirmação; o retorno cai em /admin. Criar conta NÃO vira admin sozinho:
+// o painel só abre para quem já está em app_admins (Eliwelton já está).
+export async function signUp(email, password, redirectPath = '/admin') {
+  const path = redirectPath.startsWith('/') ? redirectPath : `/${redirectPath}`;
+  try { localStorage.setItem('appfacil_auth_intent', JSON.stringify({ path, email: String(email || '').toLowerCase(), at: Date.now() })); } catch { /* ignora */ }
+  let res;
+  try {
+    res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email, password,
+        options: { email_redirect_to: `${window.location.origin}${path}` },
+      }),
+    });
+  } catch { throw new Error('Sem conexão para criar a conta. Confira sua internet e tente de novo.'); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const raw = String(data.msg || data.message || data.error_description || data.error || '');
+    if (/already registered|already exists|user already/i.test(raw)) {
+      const e = new Error('Este e-mail já tem conta criada. Entre com sua senha — ou peça o link por e-mail, entre no painel e defina sua senha em Configurações.');
+      e.code = 'already-registered'; throw e;
+    }
+    if (/password/i.test(raw)) throw new Error('Senha recusada: use pelo menos 8 caracteres, misturando letras e números.');
+    if (res.status === 429 || /rate limit|too many/i.test(raw)) throw new Error('⏳ Muitos pedidos seguidos. Aguarde alguns minutos e tente uma vez só.');
+    throw new Error(`Não foi possível criar a conta agora${raw ? ` (${raw})` : ''}. Confira o e-mail e tente de novo.`);
+  }
+  // E-mail já cadastrado: Supabase devolve usuário "fantasma" sem identities
+  // (proteção contra enumeração) e sem sessão.
+  const user = data.user || data;
+  const jaExistia = Boolean(user?.id) && Array.isArray(user.identities) && user.identities.length === 0;
+  return { ...data, user, jaExistia, precisaConfirmar: !data.access_token && !jaExistia };
+}
+
+// Definir/alterar a própria senha já logado (ex.: entrou pelo link do e-mail).
+export async function updatePassword(token, newPassword) {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+    method: 'PUT',
+    headers: headers(token),
+    body: JSON.stringify({ password: newPassword }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const raw = String(data.msg || data.message || data.error_description || '');
+    if (/password/i.test(raw)) throw new Error('Senha recusada: use pelo menos 8 caracteres, misturando letras e números.');
+    throw new Error('Não foi possível salvar a senha. Saia, peça um novo link por e-mail e tente de novo.');
+  }
+  return data;
+}
+
 export async function adminSelect(table, token, query = 'select=*&order=created_at.desc&limit=500') {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, { headers: headers(token) });
   if (!res.ok) throw new Error(`Erro ao ler ${table} (${res.status})`);
