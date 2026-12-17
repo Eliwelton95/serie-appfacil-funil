@@ -117,7 +117,7 @@ function Funil() {
   return (
     <div className="page">
       <header className="topbar">
-        <div className="brand">📚 Série <span>AppFácil</span></div>
+        <div className="brand"><img src="/logo-appfacil.jpg" alt="Série AppFácil" style={{height:44,width:"auto",borderRadius:8,display:"block"}} /></div>
         <nav>
           <button onClick={() => irPara(catalogoRef)}>Livros</button>
           <button onClick={() => irPara(ofertasRef)}>Ofertas</button>
