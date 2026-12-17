@@ -41,8 +41,8 @@ Publicar: commit no GitHub → a Vercel republica sozinha.
 4. Revogar: aba Acessos → **Revogar** (o livro some da biblioteca dele na hora).
 
 ## Conteúdo completo dos livros (importante)
-Hoje o leitor mostra capítulos de **demonstração** gerados dos metadados. Para o livro
-inteiro, cadastre o texto na tabela `book_chapters` (book_id, position, title, body) —
+Os 838 capítulos dos 31 livros foram carregados na tabela `book_chapters`; sem acesso
+liberado o leitor usa demonstração. Para atualizar o texto, altere `book_chapters` —
 pelo SQL Editor, importação CSV no Table Editor ou script com a chave service_role
 **fora do site**. O RLS só entrega capítulo para quem tem acesso liberado àquele livro.
 Não coloque PDF em pasta pública nem no GitHub: PDF público = link compartilhável.
@@ -56,3 +56,26 @@ Ver seção final de `LEIA-ME-VERCEL.txt`: criar admin, rodar os SQL privados
 de capítulos (fora do GitHub), liberar catálogo de teste para
 eliweltonoliver1995@gmail.com, testar magic link, fluxo
 pedido → pago → liberar acesso, domínio, Pix/checkout e links Amazon.
+
+
+## Pagamentos integrados (Pix + cartão)
+O checkout registra o pedido no Supabase (ou local) e oferece:
+- **Pix copia e cola** gerado com valor e código do pedido, se `VITE_PIX_KEY` estiver
+  configurada na Vercel (com `VITE_PIX_NAME` e `VITE_PIX_CITY`). Sem chave, o cliente
+  recebe a chave pelo WhatsApp. Nunca coloque chave de outra pessoa.
+- **Cartão** por link de pagamento do provedor: configure `VITE_PAYMENT_LINK` ou links
+  por oferta (`VITE_PAYMENT_LINK_CATALOGO_COMPLETO`, `..._COLECAO_VENDAS`, `..._AVULSO`
+  etc.) com links criados no Mercado Pago, Stripe ou similar. O cartão é digitado só
+  na página do provedor — nunca neste site.
+- **WhatsApp** como reserva e para envio do comprovante.
+
+Variáveis `VITE_*` são públicas no navegador: só coloque chave Pix de recebimento e
+links públicos de pagamento. Nunca coloque token secreto, service_role ou senha.
+
+### Confirmação automática (próxima etapa, exige provedor)
+Hoje a confirmação é: cliente paga → envia comprovante → admin marca **pago** →
+botão **Liberar acesso**. Para aprovar sozinho, crie conta no Mercado Pago/Stripe,
+gere credenciais de servidor e um webhook (função serverless na Vercel, fora do
+front-end) que valide a assinatura do provedor, marque `orders.status='pago'` e
+insira em `entitlements` usando service_role guardada só no servidor. Sem esse
+webhook, não prometa aprovação automática.
