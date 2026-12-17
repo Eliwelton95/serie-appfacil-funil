@@ -1610,3 +1610,172 @@ img{height:auto}
     grid-column:1/-1;
   }
 }
+
+/* ===== Livro físico 3D limpo em TODAS as capas =====
+   Capa frontal plana e reta, lombada fina à esquerda e bloco de
+   páginas reto à direita. Sem warp, sem lateral abaulada e sem
+   animação contínua. A profundidade já faz parte da caixa
+   (aspect-ratio 27/40), portanto não há tremor nem sobreposição. */
+.book3d{
+  --book-depth:7.4%;
+  position:relative;
+  display:block;
+  width:100%;
+  aspect-ratio:27/40;
+  flex:0 0 auto;
+  isolation:isolate;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+}
+.book3d-pages{
+  position:absolute;
+  z-index:0;
+  top:.9%;
+  right:0;
+  bottom:.9%;
+  width:calc(var(--book-depth) + 2px);
+  border:1px solid rgba(112,96,72,.38);
+  border-left:0;
+  border-radius:0 3px 3px 0;
+  background:
+    linear-gradient(90deg,rgba(92,72,45,.24),rgba(255,255,255,.18) 42%,rgba(92,72,45,.14)),
+    repeating-linear-gradient(180deg,#fffdf4 0 2px,#e8dfca 2px 3px,#fffaf0 3px 5px);
+  box-shadow:inset -2px 0 3px rgba(92,72,45,.16),3px 5px 10px rgba(23,55,110,.14);
+}
+.book3d .book3d-cover{
+  position:absolute;
+  z-index:1;
+  inset:0 auto 0 0;
+  width:calc(100% - var(--book-depth));
+  height:100%;
+  max-width:none;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:3px 6px 6px 3px!important;
+  object-fit:cover;
+  display:block;
+  background:linear-gradient(160deg,#eef7f2,#fff6df);
+  box-shadow:
+    inset 1px 0 0 rgba(255,255,255,.38),
+    inset -1px 0 0 rgba(8,28,48,.20),
+    0 14px 26px rgba(23,55,110,.22);
+  transform:none!important;
+  transition:none!important;
+}
+.book3d-spine{
+  position:absolute;
+  z-index:2;
+  top:0;
+  bottom:0;
+  left:0;
+  width:6.2%;
+  border-radius:3px 0 0 3px;
+  background:linear-gradient(90deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,.18) 38%,rgba(255,255,255,.30) 68%,rgba(0,0,0,.20) 100%);
+  box-shadow:inset -1px 0 0 rgba(255,255,255,.22);
+  pointer-events:none;
+}
+.book3d-sheen{
+  position:absolute;
+  z-index:3;
+  top:0;
+  bottom:0;
+  left:6.2%;
+  width:calc(93.8% - var(--book-depth));
+  border-radius:0 6px 6px 0;
+  background:linear-gradient(105deg,rgba(255,255,255,.16),transparent 34%,transparent 78%,rgba(255,255,255,.08));
+  pointer-events:none;
+}
+/* Nenhum hover deforma a capa; só o card/link pode levantar. */
+.shelf-card:hover .book3d-cover,
+.book-card:hover .book3d-cover,
+.gallery-main:hover .book3d-cover,
+.fan:hover .book3d-cover,
+.fan-cover:hover .book3d-cover{transform:none!important;box-shadow:inset 1px 0 0 rgba(255,255,255,.38),inset -1px 0 0 rgba(8,28,48,.20),0 14px 26px rgba(23,55,110,.22)}
+
+/* Hero: livros retos no leque, sem borda branca grossa. */
+.hero-v2 .fan-cover.book3d{
+  width:clamp(98px,12.2vw,158px);
+  aspect-ratio:27/40;
+  margin:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  animation:none;
+  transform:none;
+}
+.hero-v2 .fan-link:focus-visible{outline:3px solid rgba(7,89,199,.55);outline-offset:4px}
+
+/* Prateleiras, catálogo, relacionados e biblioteca. */
+.book3d-shelf{width:100%}
+.book-card .book3d-card{
+  width:calc(100% - 24px);
+  margin:12px auto 0;
+}
+@media(max-width:760px){
+  .book-card .book3d-card{width:calc(100% - 16px);margin-top:8px}
+}
+
+/* Página do livro: contido na galeria, nunca cobre os botões. */
+.gallery-main>.book-cover-big.book3d{
+  grid-area:1/1;
+  align-self:center;
+  justify-self:center;
+  width:auto;
+  height:100%;
+  max-width:100%;
+  max-height:100%;
+  aspect-ratio:27/40;
+}
+.gallery-thumbs .book3d-thumb{
+  width:auto;
+  height:100%;
+  max-width:100%;
+  aspect-ratio:27/40;
+  margin-inline:auto;
+}
+.gallery-thumb-label{z-index:4}
+
+/* Carrinho, quiz/trilha e leitor. */
+.cart-item .book3d-cart{width:58px}
+.trail .book3d-trail{width:46px}
+.reader .reader-cover.book3d{
+  width:min(300px,76%);
+  margin:0 auto 26px;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+}
+@media(max-width:560px){
+  .cart-item .book3d-cart{width:50px}
+  .hero-v2 .fan-cover.book3d{width:clamp(74px,22.5vw,110px)}
+}
+@media(max-width:430px){
+  .hero-v2 .fan-cover.book3d{width:clamp(68px,22vw,94px)}
+}
+
+/* Admin: prévia, tabela e cards mobile. */
+.admin-cover-preview.book3d{width:96px;box-shadow:none}
+.admin-thumb.book3d{width:40px;box-shadow:none}
+.admin-shell .admin-thumb.book3d{width:34px}
+.admin-book-cover.book3d{
+  width:64px;
+  height:auto;
+  aspect-ratio:27/40;
+  box-shadow:none;
+}
+@media(max-width:380px){
+  .admin-book-cover.book3d{width:54px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .book3d,.book3d-cover{animation:none!important;transition:none!important}
+}
+@media print{
+  .book3d{display:none!important}
+}
+.hero-v2 .fan-cover.book3d:hover,
+.gallery-main:hover>.book-cover-big.book3d{transform:none!important}
+.fan:hover .fan-cover.book3d{box-shadow:none}

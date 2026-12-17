@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import catalogo from './catalogo.json';
+import { BookCover } from './BookCover.jsx';
 import {
   fmtBRL, supabaseConfigured, readLocal, writeLocal, signIn, signUp, updatePassword,
   consumeMagicLinkSession, fetchAuthUser,
   getAdminSession, saveAdminSession, clearAdminSession, ensureFreshAdminSession, refreshAdminSession,
   adminSelect, adminCount, adminPatch, adminInsert, adminDelete, uuid, downloadCSV,
-  coverSrc, coverFallback, getCachedStoreSettings, fetchStoreSettings, saveStoreSettings,
+  getCachedStoreSettings, fetchStoreSettings, saveStoreSettings,
 } from './lib.js';
 
 // Painel completo de gestão AppFácil Livros (/admin).
@@ -1284,8 +1285,7 @@ function Livros({ books, modoLocal, dizer, salvar, criar, excluir, verificarExcl
                      onChange={(e) => setForm({ ...form, active: e.target.checked })} /> Ativo na loja
             </label>
             {form.cover && (
-              <img draggable={false} width="800" height="1280" loading="lazy" decoding="async" className="admin-cover-preview" src={coverSrc(form)}
-                   onError={coverFallback} alt="Prévia da capa" />
+              <BookCover book={form} className="admin-cover-preview" alt="Prévia da capa" />
             )}
           </div>
           <div className="admin-form-actions">
@@ -1302,7 +1302,7 @@ function Livros({ books, modoLocal, dizer, salvar, criar, excluir, verificarExcl
           <tbody>
             {lista.map((b) => (
               <tr key={b.id}>
-                <td><img draggable={false} width="800" height="1280" loading="lazy" decoding="async" className="admin-thumb" src={coverSrc(b)} onError={coverFallback} alt="" /></td>
+                <td><BookCover book={b} className="admin-thumb" /></td>
                 <td>{b.id}</td><td><strong>{b.title}</strong></td>
                 <td>{colecaoNome(b.collection)}</td><td>{b.pages || '—'}</td>
                 <td>{fmtBRL(b.price)}</td>
@@ -1317,7 +1317,7 @@ function Livros({ books, modoLocal, dizer, salvar, criar, excluir, verificarExcl
       <div className="admin-book-cards" aria-label="Livros">
         {lista.map((b) => (
           <article key={b.id} className="card admin-book-card">
-            <img draggable={false} width="800" height="1280" loading="lazy" decoding="async" className="admin-book-cover" src={coverSrc(b)} onError={coverFallback} alt="" />
+            <BookCover book={b} className="admin-book-cover" />
             <div className="admin-book-info">
               <div className="admin-card-head">
                 <strong>Vol. {b.id} — {b.title}</strong>

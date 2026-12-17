@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import catalogo from './catalogo.json';
+import { BookCover } from './BookCover.jsx';
 import {
   supabaseConfigured, sendMagicLink, getCustomerSession, saveCustomerSession, clearCustomerSession,
-  fetchMyEmail, fetchMyEntitlements, consumeMagicLinkSession, parseAuthCallback, fetchChapters, saveProgress, localProgress, fetchMyProgress, entitledBookIds, track, coverSrc, coverFallback,
+  fetchMyEmail, fetchMyEntitlements, consumeMagicLinkSession, parseAuthCallback, fetchChapters, saveProgress, localProgress, fetchMyProgress, entitledBookIds, track,
 } from './lib.js';
 
 const waLink = (t) => `https://wa.me/${catalogo.whatsapp}?text=${encodeURIComponent(t)}`;
@@ -120,7 +121,7 @@ export function Biblioteca() {
               <div className="grid grid-books">
                 {meus.map((b) => (
                   <article key={b.id} className="card book-card">
-                    <img draggable={false} width="800" height="1280" src={coverSrc(b)} alt={`Capa de ${b.title}`} loading="lazy" decoding="async" onError={coverFallback} />
+                    <BookCover book={b} className="book3d-card" alt={`Capa de ${b.title}`} />
                     <div className="book-info">
                       <span className="book-collection">{b.collection_name}</span>
                       <h3>{b.title}</h3>
@@ -195,7 +196,7 @@ export function Leitor({ bookId }) {
         <div className="watermark" aria-hidden="true">{Array.from({ length: 12 }).map((_, i) => <span key={i}>{email}</span>)}</div>
         <p className="badge">{book.collection_name}</p>
         <h2>{cap.title}</h2>
-        {idx === 0 && <img draggable={false} width="800" height="1280" loading="eager" decoding="async" className="reader-cover" src={coverSrc(book)} alt={`Capa de ${book.title}`} onError={coverFallback} />}
+        {idx === 0 && <BookCover book={book} className="reader-cover" loading="eager" alt={`Capa de ${book.title}`} />}
         {String(cap.body).split('\n').filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}
         <p className="fineprint">Leitura pessoal de {email}. Este conteúdo é protegido e não deve ser copiado ou compartilhado.</p>
       </article>
