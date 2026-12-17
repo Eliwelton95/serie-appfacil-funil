@@ -34,6 +34,12 @@ export function origin(req) {
 }
 
 // Valida oferta/livro e devolve preço do servidor. O front nunca manda preço.
+export function resolveCart(bookIds) {
+  const ids=[...new Set((Array.isArray(bookIds)?bookIds:[]).map(Number))].filter(id=>BOOKS[id]);
+  if(ids.length<2||ids.length>31) return null;
+  const items=ids.map(id=>({quantity:1,price:2990,description:`${BOOKS[id].title} — Série AppFácil (livro digital)`}));
+  return {id:'carrinho',title:`${ids.length} livros da Série AppFácil`,book_id:null,book_ids:ids,price_cents:items.reduce((a,i)=>a+i.price,0),items,description:ids.map(id=>BOOKS[id].title).join(' + ')};
+}
 export function resolveOffer(offerId, bookId) {
   const offer = OFFERS[String(offerId || '')];
   if (!offer) return null;

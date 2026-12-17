@@ -6,6 +6,54 @@ import { fmtBRL, uuid, insertRow, track, fetchCatalogFromSupabase, supabaseConfi
 
 const WHATSAPP = catalogo.whatsapp; // 5581982680294 (número comercial AppFácil)
 const waLink = (text) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+const CART_KEY='appfacil-cart-v1';
+const readCart=()=>{try{return JSON.parse(localStorage.getItem(CART_KEY)||'[]')}catch{return[]}};
+const writeCart=(ids)=>{localStorage.setItem(CART_KEY,JSON.stringify([...new Set(ids)]));window.dispatchEvent(new Event('appfacil-cart'))};
+const addToCart=(id)=>{writeCart([...readCart(),id]);};
+function useCart(){const [ids,setIds]=useState(readCart);useEffect(()=>{const f=()=>setIds(readCart());window.addEventListener('appfacil-cart',f);window.addEventListener('storage',f);return()=>{window.removeEventListener('appfacil-cart',f);window.removeEventListener('storage',f)}},[]);return ids}
+function StoreHeader({busca,setBusca,onCategoria,cartCount,onCart}){
+ const [q,setQ]=useState(busca||'');
+ const submit=(e)=>{e.preventDefault(); if(setBusca){setBusca(q);document.getElementById('catalogo')?.scrollIntoView({behavior:'smooth'})} else window.location.href='/?q='+encodeURIComponent(q)};
+ return <div className="store-head-wrap"><header className="store-head">
+  <a className="brand store-brand" href="/" aria-label="Série AppFácil — loja de livros"><img src="/logo-appfacil.png" alt="Série AppFácil"/></a>
+  <div className="deliver-box"><span>Entrega digital</span><strong>Na Minha Biblioteca</strong></div>
+  <form className="store-search" onSubmit={submit} role="search">
+    <select aria-label="Categoria" onChange={(e)=>onCategoria&&onCategoria(e.target.value)} defaultValue="todas"><option value="todas">Todos</option>{catalogo.collections.map(c=><option key={c.id} value={c.id}>{c.nome}</option>)}</select>
+    <input value={q} onChange={(e)=>{setQ(e.target.value);setBusca&&setBusca(e.target.value)}} placeholder="Buscar livros, assuntos e coleções" aria-label="Buscar livros"/>
+    <button aria-label="Buscar">⌕</button>
+  </form>
+  <nav className="store-actions">
+    <a href="/minha-biblioteca"><span>Olá, leitor</span><strong>Conta e Biblioteca</strong></a>
+    <a href="/#ofertas"><span>Devoluções</span><strong>e Ofertas</strong></a>
+    <button className="cart-btn" onClick={onCart} aria-label="Abrir carrinho">🛒<b>{cartCount}</b><span>Carrinho</span></button>
+  </nav></header>
+  <nav className="cat-nav" aria-label="Categorias"><a href="/#catalogo">☰ Todos os livros</a>{catalogo.collections.map(c=><button key={c.id} onClick={()=>onCategoria?onCategoria(c.id):window.location.href='/?cat='+c.id}>{c.icone} {c.nome}</button>)}<a href="/#ofertas">Ofertas do dia</a><a href="/#quiz">Quiz de leitura</a><a href="/minha-biblioteca">Minha Biblioteca</a></nav>
+  <div className="benefits"><span>⚡ Acesso digital após confirmação</span><span>💳 Pix ou cartão em até 12x · InfinitePay</span><span>📚 31 livros práticos</span><span>🔒 Leitura protegida, sem baixar PDF</span></div>
+ </div>
+}
+function CartDrawer({open,onClose,onCheckout}){
+ const ids=useCart(); const items=ids.map(id=>catalogo.books.find(b=>b.id===id)).filter(Boolean); const total=items.reduce((a,b)=>a+Number(b.price),0);
+ if(!open)return null;
+ return <div className="modal-backdrop" onClick={onClose}><aside className="cart-drawer" onClick={e=>e.stopPropagation()} aria-label="Carrinho">
+  <button className="modal-close" onClick={onClose}>✕</button><h2>Seu carrinho</h2>
+  {items.length===0?<p className="section-sub">Seu carrinho está vazio. Escolha um livro para começar.</p>:<>
+  {items.map(b=><div className="cart-item" key={b.id}><img src={coverSrc(b)} onError={coverFallback} alt=""/><div><strong>{b.title}</strong><span>Vol. {b.id} · {b.collection_name}</span><b>{fmtBRL(b.price)}</b></div><button onClick={()=>writeCart(ids.filter(x=>x!==b.id))}>Remover</button></div>)}
+  <p className="checkout-total"><span>Subtotal ({items.length} {items.length===1?'livro':'livros'})</span><strong>{fmtBRL(total)}</strong></p>
+  <p className="fineprint">Dica: coleções e catálogo completo têm desconto maior na área de ofertas.</p>
+  <button className="btn btn-gold btn-big" onClick={()=>onCheckout(items,total)}>Fechar pedido · InfinitePay</button></>}
+ </aside></div>
+}
+function Shelf({titulo,sub,books,onBuy,onCartAdd}){
+ return <section className="shelf"><div className="shelf-head"><div><h2>{titulo}</h2>{sub&&<p>{sub}</p>}</div><a href="#catalogo">Ver todos</a></div>
+ <div className="shelf-row">{books.map(b=><article className="shelf-card" key={b.id}>
+  <a href={`/livro/${b.id}`}><span className="seal">Destaque Série AppFácil</span><img src={coverSrc(b)} onError={coverFallback} alt={`Capa de ${b.title}`} loading="lazy"/>
+  <h3>{b.title}</h3></a><p className="stars" aria-label="Selo de qualidade Série AppFácil">★★★★★ <span>Série AppFácil</span></p>
+  <p className="book-meta">Vol. {b.id} · {b.pages} páginas · digital</p>
+  <p className="price-store"><small>R$</small>{Number(b.price).toFixed(2).replace('.',',')}</p><p className="install">Pix ou cartão em até 12x</p>
+  <div className="card-actions"><button className="btn btn-gold btn-small" onClick={()=>onBuy(b)}>Comprar agora</button><button className="btn btn-ghost btn-small" onClick={()=>onCartAdd(b)}>＋ Carrinho</button></div>
+ </article>)}</div></section>
+}
+
 
 const QUIZ = [
   {
@@ -64,8 +112,10 @@ export default function App() {
 function Funil() {
   const [books, setBooks] = useState(catalogo.books);
   const [offers, setOffers] = useState(catalogo.offers);
-  const [busca, setBusca] = useState('');
-  const [filtro, setFiltro] = useState('todas');
+  const [busca, setBusca] = useState(()=>new URLSearchParams(window.location.search).get('q')||'');
+  const [filtro, setFiltro] = useState(()=>new URLSearchParams(window.location.search).get('cat')||'todas');
+  const [cartOpen,setCartOpen]=useState(false); const cartIds=useCart(); const [heroIdx,setHeroIdx]=useState(0);
+  useEffect(()=>{const t=setInterval(()=>setHeroIdx(i=>(i+1)%4),5200);return()=>clearInterval(t)},[]);
   const [pedido, setPedido] = useState(null); // { offer, book? }
   const [aviso, setAviso] = useState('');
   const [interesse, setInteresse] = useState(''); // coleção pré-selecionada no formulário
@@ -115,20 +165,9 @@ function Funil() {
 
   return (
     <div className="page">
-      <header className="topbar">
-        <a className="brand" href="/" aria-label="Série AppFácil — início"><img src="/logo-appfacil.png" alt="Série AppFácil" /></a>
-        <nav>
-          <button onClick={() => irPara(catalogoRef)}>Livros</button>
-          <button onClick={() => irPara(ofertasRef)}>Ofertas</button>
-          <button onClick={() => irPara(quizRef)}>Quiz</button>
-          <a className="btn btn-ghost btn-small" href="/minha-biblioteca">📚 Minha Biblioteca</a>
-          <a className="btn btn-gold btn-small" href={waLink('Olá! Quero saber mais sobre os livros da Série AppFácil.')} target="_blank" rel="noreferrer"
-             onClick={() => track('whatsapp_click', { source: 'topo' })}>WhatsApp</a>
-        </nav>
-      </header>
-
+      <StoreHeader busca={busca} setBusca={setBusca} cartCount={cartIds.length} onCart={()=>setCartOpen(true)} onCategoria={(id)=>{setFiltro(id);document.getElementById('catalogo')?.scrollIntoView({behavior:'smooth'})}} />
       {/* ---------- HERO ---------- */}
-      <section className="hero">
+      <section className="hero store-hero">
         <div className="hero-glow" />
         <p className="badge">Negócios Digitais na Prática</p>
         <div className="hero-30">31</div>
@@ -149,6 +188,8 @@ function Funil() {
           <div><strong>{fmtBRL(avulso.price)}</strong><span>livro avulso</span></div>
           <div><strong>{fmtBRL(bundle.price)}</strong><span>catálogo todo</span></div>
         </div>
+        <div className="hero-offer" key={heroIdx}><span>{['OFERTA EM DESTAQUE','COLEÇÃO DE VENDAS','GESTÃO E LUCRO','TECNOLOGIA E IA'][heroIdx]}</span><strong>{[bundle.title,...catalogo.collections.slice(0,3).map(c=>c.nome)][heroIdx]}</strong><em>{[fmtBRL(bundle.price)+' · de '+fmtBRL(bundle.compare_at),...catalogo.collections.slice(0,3).map(c=>fmtBRL(offerById('colecao-'+c.id)?.price||0))][heroIdx]}</em></div>
+        <div className="hero-dots">{[0,1,2,3].map(i=><button key={i} className={i===heroIdx?'active':''} onClick={()=>setHeroIdx(i)} aria-label={'Oferta '+(i+1)} />)}</div>
         <div className="fan" aria-hidden="true">
           {fanBooks.map((b, i) => (
             <img key={b.id} src={coverSrc(b)} alt="" className="fan-cover"
@@ -157,6 +198,7 @@ function Funil() {
         </div>
       </section>
 
+{catalogo.collections.map(c=><Shelf key={c.id} titulo={c.icone+' '+c.nome} sub={c.desc} books={livrosDaColecao(c.id)} onBuy={(b)=>abrirPedido({...avulso,price:Number(b.price)},b)} onCartAdd={(b)=>{addToCart(b.id);mostrarAviso('🛒 '+b.title+' entrou no carrinho')}} />)}
       {/* ---------- COLEÇÕES ---------- */}
       <section className="section">
         <h2>As 4 coleções</h2>
@@ -181,7 +223,7 @@ function Funil() {
       </section>
 
       {/* ---------- CATÁLOGO ---------- */}
-      <section className="section" ref={catalogoRef}>
+      <section className="section" id="catalogo" ref={catalogoRef}>
         <h2>Catálogo completo</h2>
         <p className="section-sub">Busque pelo assunto ou filtre por coleção. Toque num livro para ver os detalhes.</p>
         <div className="catalog-tools">
@@ -207,7 +249,7 @@ function Funil() {
                   <h3>{b.title}</h3>
                   <p className="book-meta">Vol. {b.id} · {b.pages} páginas</p>
                   <p className="book-price">{fmtBRL(b.price)}</p>
-                  <span className="btn btn-gold btn-small">Ver sinopse e comprar</span>
+                  <span className="seal inline-seal">Destaque Série AppFácil</span><span className="stars">★★★★★ <span>Série AppFácil</span></span><span className="btn btn-gold btn-small">Ver sinopse e comprar</span>
                 </div>
               </a>
             </article>
@@ -216,7 +258,7 @@ function Funil() {
       </section>
 
       {/* ---------- OFERTAS ---------- */}
-      <section className="section" ref={ofertasRef}>
+      <section className="section" id="ofertas" ref={ofertasRef}>
         <h2>Escolha como começar</h2>
         <p className="section-sub">Um livro, uma coleção inteira ou o catálogo completo com o maior desconto.</p>
 
@@ -260,7 +302,7 @@ function Funil() {
       </section>
 
       {/* ---------- QUIZ ---------- */}
-      <section className="section" ref={quizRef}>
+      <section className="section" id="quiz" ref={quizRef}>
         <Quiz books={books} offerById={offerById} colecaoInfo={colecaoInfo}
               onQueroColecao={(oferta) => abrirPedido(oferta)}
               onReceber={(colecao) => { setInteresse(colecao); irPara(leadRef); }}
@@ -284,6 +326,7 @@ function Funil() {
 
       {aviso && <div className="toast">{aviso}</div>}
 
+      {cartOpen&&<CartDrawer open onClose={()=>setCartOpen(false)} onCheckout={(items,total)=>{setCartOpen(false); if(items.length===1)abrirPedido({...avulso,price:Number(items[0].price)},items[0]); else setPedido({offer:{id:'carrinho',title:items.length+' livros da Série AppFácil',price:total},book:null,books:items});}} />}
       {pedido && (
         <OrderModal pedido={pedido} onClose={() => setPedido(null)} mostrarAviso={mostrarAviso} />
       )}
@@ -297,7 +340,7 @@ function BookPage({ bookId }) {
   const [offers, setOffers] = useState(catalogo.offers);
   const [pedido, setPedido] = useState(null);
   const [aviso, setAviso] = useState('');
-  const [liberado, setLiberado] = useState(false);
+  const [liberado, setLiberado] = useState(false); const [cartOpen,setCartOpen]=useState(false); const cartIds=useCart(); const [galeria,setGaleria]=useState(0);
 
   useEffect(() => {
     fetchCatalogFromSupabase().then((data) => {
@@ -344,25 +387,18 @@ function BookPage({ bookId }) {
 
   return (
     <div className="page book-page">
-      <header className="topbar">
-        <a className="brand" href="/" aria-label="Série AppFácil — início"><img src="/logo-appfacil.png" alt="Série AppFácil" /></a>
-        <nav>
-          <a className="btn btn-ghost btn-small" href="/">← Catálogo</a>
-          <a className="btn btn-ghost btn-small" href="/minha-biblioteca">📚 Minha Biblioteca</a>
-          <a className="btn btn-gold btn-small" href={waLink('Olá! Quero saber mais sobre os livros da Série AppFácil.')} target="_blank" rel="noreferrer">WhatsApp</a>
-        </nav>
-      </header>
-
+      <StoreHeader cartCount={cartIds.length} onCart={()=>setCartOpen(true)} />
       <p className="book-breadcrumb"><a href="/">Início</a> › <a href="/#catalogo">{book.collection_name}</a> › Volume {book.id}</p>
 
       <section className="book-hero">
         <div className="book-cover-wrap">
-          <img className="book-cover-big" src={coverSrc(book)} alt={`Capa do livro ${book.title}`} onError={coverFallback} />
+          <div className="gallery-main">{galeria===0?<img className="book-cover-big" src={coverSrc(book)} alt={`Capa do livro ${book.title}`} onError={coverFallback} />:<div className="gallery-panel"><span>📖</span><strong>{galeria===1?'Leitura na Minha Biblioteca':'Série AppFácil'}</strong><p>{galeria===1?'Acesso digital protegido, progresso salvo e leitura no celular ou computador.':'Negócios Digitais na Prática · '+book.collection_name}</p></div>}</div>
+          <div className="gallery-thumbs"><button className={galeria===0?'active':''} onClick={()=>setGaleria(0)}><img src={coverSrc(book)} onError={coverFallback} alt="Capa"/></button><button className={galeria===1?'active':''} onClick={()=>setGaleria(1)}>📖<span>Leitura</span></button><button className={galeria===2?'active':''} onClick={()=>setGaleria(2)}>✦<span>Série</span></button></div>
         </div>
         <div className="book-hero-info">
           <span className="book-collection">{colecao?.icone} {book.collection_name}</span>
           <h1>{book.title}</h1>
-          <p className="book-meta">Volume {book.id} da Série AppFácil · {book.pages} páginas · leitura na Minha Biblioteca</p>
+          <p className="book-meta">Volume {book.id} da Série AppFácil · {book.pages} páginas · leitura na Minha Biblioteca</p><p className="stars big-stars">★★★★★ <span>Selo Série AppFácil · Destaque da coleção</span></p><div className="detail-pills"><span>Formato digital</span><span>{book.pages} páginas</span><span>Autor: {catalogo.autor}</span><span>{book.collection_name}</span></div>
           <p className="book-synopsis-lead">{book.description}</p>
           <div className="book-buy-box">
             <div><span className="book-price-label">Livro avulso</span><strong className="price-big">{fmtBRL(book.price)}</strong>
@@ -372,6 +408,7 @@ function BookPage({ bookId }) {
             ) : (
               <button className="btn btn-gold btn-big" onClick={comprar}>🛒 Comprar agora — {fmtBRL(book.price)}</button>
             )}
+            <button className="btn btn-cart" onClick={()=>{addToCart(book.id);mostrarAviso('🛒 Livro adicionado ao carrinho')}}>Adicionar ao carrinho</button>
             <a className="btn btn-ghost" href={waLink(`Olá! Quero saber mais sobre o livro "${book.title}" (Vol. ${book.id}) da Série AppFácil.`)}
                target="_blank" rel="noreferrer" onClick={() => track('whatsapp_click', { book_id: book.id, collection: book.collection, source: 'pagina-livro' })}>
               Tirar dúvida no WhatsApp
@@ -402,6 +439,12 @@ function BookPage({ bookId }) {
         </article>
       </section>
 
+      <section className="card product-details"><h2>Detalhes do produto</h2><dl>
+        <div><dt>Título</dt><dd>{book.title}</dd></div><div><dt>Autor</dt><dd>{catalogo.autor}</dd></div>
+        <div><dt>Coleção</dt><dd>{book.collection_name}</dd></div><div><dt>Volume</dt><dd>{book.id} de 31</dd></div>
+        <div><dt>Páginas</dt><dd>{book.pages}</dd></div><div><dt>Formato</dt><dd>Livro digital · leitura na Minha Biblioteca</dd></div>
+        <div><dt>Pagamento</dt><dd>InfinitePay · Pix ou cartão em até 12x</dd></div><div><dt>Entrega</dt><dd>Digital, após confirmação do pagamento</dd></div>
+      </dl></section>
       {relacionados.length > 0 && (
         <section className="section">
           <h2>Da mesma coleção</h2>
@@ -416,7 +459,7 @@ function BookPage({ bookId }) {
                     <h3>{b.title}</h3>
                     <p className="book-meta">Vol. {b.id} · {b.pages} páginas</p>
                     <p className="book-price">{fmtBRL(b.price)}</p>
-                    <span className="btn btn-gold btn-small">Ver sinopse e comprar</span>
+                    <span className="seal inline-seal">Destaque Série AppFácil</span><span className="stars">★★★★★ <span>Série AppFácil</span></span><span className="btn btn-gold btn-small">Ver sinopse e comprar</span>
                   </div>
                 </a>
               </article>
@@ -433,6 +476,7 @@ function BookPage({ bookId }) {
       </footer>
       <a className="whats-float" href={waLink(`Olá! Quero o livro "${book.title}" (Vol. ${book.id}).`)} target="_blank" rel="noreferrer" aria-label="Falar no WhatsApp">💬</a>
       {aviso && <div className="toast">{aviso}</div>}
+      {cartOpen&&<CartDrawer open onClose={()=>setCartOpen(false)} onCheckout={(items,total)=>{setCartOpen(false); if(items.length===1)setPedido({offer:{...avulso,price:Number(items[0].price)},book:items[0]}); else setPedido({offer:{id:'carrinho',title:items.length+' livros da Série AppFácil',price:total},book:null,books:items});}} />}
       {pedido && <OrderModal pedido={pedido} onClose={() => setPedido(null)} mostrarAviso={mostrarAviso} />}
     </div>
   );
@@ -440,7 +484,7 @@ function BookPage({ bookId }) {
 
 // ---------------- Checkout InfinitePay: Pix ou cartão em até 12x ----------------
 function OrderModal({ pedido, onClose, mostrarAviso }) {
-  const { offer, book } = pedido;
+  const { offer, book, books: cartBooks } = pedido;
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
   const [whats, setWhats] = useState('');
@@ -456,7 +500,7 @@ function OrderModal({ pedido, onClose, mostrarAviso }) {
     try {
       const res = await fetch('/api/infinitepay/create', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ offer_id: offer.id, book_id: book?.id ?? null, name: nome.trim(), email: email.trim(), whatsapp: whats.trim() || null }),
+        body: JSON.stringify({ offer_id: offer.id, book_id: book?.id ?? null, book_ids: cartBooks?.map(b=>b.id) || null, name: nome.trim(), email: email.trim(), whatsapp: whats.trim() || null }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.url) throw new Error(data.error || 'Não foi possível abrir o pagamento agora.');

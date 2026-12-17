@@ -1,7 +1,7 @@
 // POST /api/infinitepay/create — cria pedido + link de checkout InfinitePay.
 // Body: { offer_id, book_id?, name, email, whatsapp? }  (preço é do servidor)
 import { randomUUID } from 'node:crypto';
-import { handle, json, readBody, origin, resolveOffer, infinitepay, insertOrder } from './_lib.js';
+import { handle, json, readBody, origin, resolveOffer, resolveCart, infinitepay, insertOrder } from './_lib.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return json(res, 405, { error: 'Método não permitido.' });
@@ -18,14 +18,14 @@ export default async function handler(req, res) {
   if (name.length < 2) return json(res, 400, { error: 'Informe seu nome.' });
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json(res, 400, { error: 'Informe um e-mail válido para receber o acesso.' });
 
-  const offer = resolveOffer(body.offer_id, body.book_id);
+  const offer = body.offer_id==='carrinho' ? resolveCart(body.book_ids) : resolveOffer(body.offer_id, body.book_id);
   if (!offer) return json(res, 400, { error: 'Oferta ou livro inválido.' });
 
   const order_nsu = randomUUID();
   const base = origin(req);
   const payload = {
     handle: handle(),
-    items: [{ quantity: 1, price: offer.price_cents, description: offer.description }],
+    items: offer.items || [{ quantity: 1, price: offer.price_cents, description: offer.description }],
     order_nsu,
     redirect_url: `${base}/pagamento-concluido?order_nsu=${encodeURIComponent(order_nsu)}`,
     webhook_url: `${base}/api/infinitepay/webhook`,
