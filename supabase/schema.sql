@@ -85,7 +85,7 @@ create table if not exists public.entitlements(
   user_email text not null check(position('@' in user_email)>1),
   scope text not null check(scope in('book','collection','catalog')),
   book_id int references public.books(id) on delete cascade,
-  collection text check(collection in('vendas','gestao','tecnologia','desenvolvimento')),
+  collection text check(collection in('vendas','gestao','tecnologia','desenvolvimento','fe-vida-sucesso')),
   active boolean not null default true, source text default 'admin', order_id uuid references public.orders(id) on delete set null,
   created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
   check((scope='book' and book_id is not null) or (scope='collection' and collection is not null) or scope='catalog'));
@@ -216,3 +216,7 @@ create trigger appfacil_proteger_admin_delete
 -- Conferência (deve voltar 1 linha após a conta ser criada):
 select user_id, email, created_at from public.app_admins
 where lower(email) = 'eliweltonoliver1995@gmail.com';
+
+-- Coleção Fé, Vida e Sucesso em bancos já existentes:
+alter table public.entitlements drop constraint if exists entitlements_collection_check;
+alter table public.entitlements add constraint entitlements_collection_check check(collection in('vendas','gestao','tecnologia','desenvolvimento','fe-vida-sucesso'));
