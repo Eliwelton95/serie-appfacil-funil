@@ -74,7 +74,7 @@ create policy admin_admins on public.app_admins for all using(public.is_admin())
 -- ===== Área do cliente: perfis, acessos (entitlements), progresso e capítulos =====
 -- Se o banco já existia com limite de 30 livros, libera o Volume 31:
 alter table public.books drop constraint if exists books_id_check;
-alter table public.books add constraint books_id_check check(id between 1 and 31);
+alter table public.books add constraint books_id_check check(id > 0); -- painel pode criar livro novo (32, 33...)
 
 create table if not exists public.profiles(
   user_id uuid primary key, email text unique not null, name text, whatsapp text,
@@ -135,3 +135,16 @@ create policy chapters_entitled_read on public.book_chapters for select
 create policy admin_entitlements on public.entitlements for all using(public.is_admin()) with check(public.is_admin());
 create policy admin_chapters on public.book_chapters for all using(public.is_admin()) with check(public.is_admin());
 create policy admin_progress on public.reading_progress for all using(public.is_admin()) with check(public.is_admin());
+
+
+-- ===== Configurações da loja (editáveis no /admin: WhatsApp, textos) =====
+create table if not exists public.store_settings(
+  key text primary key, value jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now());
+alter table public.store_settings enable row level security;
+do $$ declare r record; begin
+  for r in select policyname,tablename from pg_policies where schemaname='public' and tablename='store_settings'
+  loop execute format('drop policy if exists %I on public.%I',r.policyname,r.tablename); end loop;
+end $$;
+create policy store_settings_public_read on public.store_settings for select using(true);
+create policy admin_store_settings on public.store_settings for all using(public.is_admin()) with check(public.is_admin());
