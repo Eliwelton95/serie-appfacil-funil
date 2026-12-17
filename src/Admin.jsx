@@ -20,7 +20,7 @@ const colecaoNome = (id) => catalogo.collections.find((c) => c.id === id)?.nome 
 
 export default function Admin() {
   const [session, setSession] = useState(() => getAdminSession());
-  const [email, setEmail] = useState('eliweltonoliver1995@gmail.com');
+  const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [senha2, setSenha2] = useState('');
   const [modoAuth, setModoAuth] = useState('criar'); // criar uma única vez | entrar depois
@@ -225,7 +225,8 @@ export default function Admin() {
         setDados((d) => ({ ...d, orders: d.orders.map((o) => (o.id === order.id ? { ...o, status } : o)) }));
       }
       dizer(status === 'pago' ? '✅ Pedido marcado como pago. Agora toque em “Liberar acesso”.' : '✅ Status atualizado.');
-    } catch { dizer('⚠️ Não consegui salvar. Tente de novo.'); }
+      return true;
+    } catch { dizer('⚠️ Não consegui salvar. Tente de novo.'); return false; }
   };
 
   const liberarAcesso = async ({ email: em, scope, book_id, collection, order_id }) => {
@@ -237,26 +238,76 @@ export default function Admin() {
     };
     try {
       const salvo = modoLocal ? row : await adminInsert('entitlements', row, session.access_token);
-      const ents = [salvo, ...(dados.entitlements || [])];
-      if (modoLocal) writeLocal('entitlements', ents);
-      setDados((d) => ({ ...d, entitlements: ents }));
+      setDados((d) => {
+        const ents = [salvo, ...(d.entitlements || [])];
+        if (modoLocal) writeLocal('entitlements', ents);
+        return { ...d, entitlements: ents };
+      });
       dizer(`✅ Acesso liberado para ${row.user_email}. Avise o cliente para entrar em /minha-biblioteca com esse e-mail.`, 6500);
-    } catch { dizer('⚠️ Não consegui liberar. Confira o e-mail e tente de novo.'); }
+      return true;
+    } catch { dizer('⚠️ Não consegui liberar. Confira o e-mail e tente de novo.'); return false; }
+  };
+
+  const extrairBookIdsCarrinho = (order) => {
+    const ids = new Set();
+    const adicionar = (valor) => {
+      if (Array.isArray(valor)) { valor.forEach(adicionar); return; }
+      const n = Number(valor);
+      if (Number.isInteger(n) && n > 0) ids.add(n);
+    };
+    adicionar(order.book_ids);
+    if (typeof order.book_ids === 'string') {
+      try { adicionar(JSON.parse(order.book_ids)); } catch { order.book_ids.split(/[^0-9]+/).forEach(adicionar); }
+    }
+    const notes = String(order.notes || '');
+    const marcados = notes.match(/(?:book_ids|livros?_ids|volumes?)\s*[:=]\s*\[?([0-9,;\s]+)\]?/i);
+    if (marcados) marcados[1].split(/[^0-9]+/).forEach(adicionar);
+    if (!ids.size && notes) {
+      // Pedidos antigos de carrinho só guardaram os títulos em notes.
+      const livros = dados.books?.length ? dados.books : catalogo.books;
+      livros.forEach((b) => { if (b.title && notes.includes(b.title)) ids.add(Number(b.id)); });
+    }
+    return [...ids];
   };
 
   const liberarDoPedido = async (order) => {
     if (!order.email) { dizer('⚠️ Este pedido não tem e-mail. Peça o e-mail do cliente e libere na aba Clientes/Acessos.'); return; }
-    const offer = (dados.offers || catalogo.offers).find((o) => o.id === order.offer_id)
+    const offer = (dados.offers || []).find((o) => o.id === order.offer_id)
       || catalogo.offers.find((o) => o.id === order.offer_id);
-    let scope = 'catalog', book_id = null, collection = null;
-    if (offer?.kind === 'book' || order.book_id) { scope = 'book'; book_id = order.book_id; }
-    else if (offer?.kind === 'collection') { scope = 'collection'; collection = offer.collection; }
-    if (scope === 'book' && !book_id) { dizer('⚠️ Pedido de livro sem volume identificado. Libere manualmente na aba Clientes/Acessos.'); return; }
-    const ja = (dados.entitlements || []).some((e) => e.active !== false
-      && (e.user_email || '').toLowerCase() === order.email.toLowerCase() && e.scope === scope
-      && (scope !== 'book' || e.book_id === book_id) && (scope !== 'collection' || e.collection === collection));
-    if (ja) { dizer('ℹ️ Esse acesso já está liberado para ' + order.email + '.'); return; }
-    await liberarAcesso({ email: order.email, scope, book_id, collection, order_id: modoLocal ? null : order.id });
+    let acessos = [];
+    if (order.offer_id === 'carrinho') {
+      const bookIds = extrairBookIdsCarrinho(order);
+      if (!bookIds.length) {
+        dizer('⛔ Não liberei nada: pedido de carrinho sem a lista de livros identificada. Confira os livros comprados e libere um por um na aba Clientes/Acessos.', 8000);
+        return;
+      }
+      acessos = bookIds.map((book_id) => ({ scope: 'book', book_id, collection: null }));
+    } else if (!offer) {
+      dizer(`⛔ Não liberei nada: oferta "${order.offer_id || 'sem código'}" desconhecida. Libere manualmente na aba Clientes/Acessos depois de conferir a compra.`, 8000);
+      return;
+    } else if (offer.kind === 'book') {
+      if (!order.book_id) { dizer('⚠️ Pedido de livro sem volume identificado. Libere manualmente na aba Clientes/Acessos.'); return; }
+      acessos = [{ scope: 'book', book_id: Number(order.book_id), collection: null }];
+    } else if (offer.kind === 'collection') {
+      if (!offer.collection) { dizer('⛔ Não liberei nada: oferta de coleção sem coleção definida. Confira a oferta e libere manualmente.'); return; }
+      acessos = [{ scope: 'collection', book_id: null, collection: offer.collection }];
+    } else if (offer.kind === 'bundle') {
+      acessos = [{ scope: 'catalog', book_id: null, collection: null }];
+    } else {
+      dizer(`⛔ Não liberei nada: tipo de oferta "${offer.kind}" desconhecido. Libere manualmente depois de conferir a compra.`, 8000);
+      return;
+    }
+    const pendentes = acessos.filter((a) => !(dados.entitlements || []).some((e) => e.active !== false
+      && (e.user_email || '').toLowerCase() === order.email.toLowerCase() && e.scope === a.scope
+      && (a.scope !== 'book' || Number(e.book_id) === a.book_id)
+      && (a.scope !== 'collection' || e.collection === a.collection)));
+    if (!pendentes.length) { dizer('ℹ️ Esse acesso já está liberado para ' + order.email + '.'); return; }
+    let liberados = 0;
+    for (const acesso of pendentes) {
+      // Um entitlement por livro no carrinho; nunca catálogo por padrão.
+      if (await liberarAcesso({ email: order.email, ...acesso, order_id: modoLocal ? null : order.id })) liberados += 1;
+    }
+    if (pendentes.length > 1) dizer(`✅ ${liberados} de ${pendentes.length} livros liberados para ${order.email}.`, 7000);
   };
 
   const alternarAcesso = async (ent) => {
@@ -268,6 +319,23 @@ export default function Admin() {
       setDados((d) => ({ ...d, entitlements: ents }));
       dizer(active ? '✅ Acesso reativado.' : '🚫 Acesso revogado.');
     } catch { dizer('⚠️ Não consegui salvar. Tente de novo.'); }
+  };
+
+  const verificarExclusaoLivro = async (book) => {
+    if (modoLocal) {
+      return {
+        capitulos: 0,
+        acessos: (dados.entitlements || []).filter((e) => Number(e.book_id) === Number(book.id)).length,
+        pedidos: (dados.orders || []).filter((o) => Number(o.book_id) === Number(book.id)).length,
+      };
+    }
+    const token = session.access_token;
+    const [capitulos, acessos, pedidos] = await Promise.all([
+      adminSelect('book_chapters', token, `select=id&book_id=eq.${book.id}&limit=1`),
+      adminSelect('entitlements', token, `select=id&book_id=eq.${book.id}&limit=1`),
+      adminSelect('orders', token, `select=id&book_id=eq.${book.id}&limit=1`),
+    ]);
+    return { capitulos: capitulos.length, acessos: acessos.length, pedidos: pedidos.length };
   };
 
   // ---------- clientes derivados ----------
@@ -338,7 +406,7 @@ export default function Admin() {
             </button>
             <p className="admin-link-help">
               {modoAuth === 'criar'
-                ? 'E-mail já preenchido. Sua senha fica só com você.'
+                ? 'Digite seu e-mail de administrador. Sua senha fica só com você.'
                 : 'Ainda não criou? Toque em “Criar conta” acima — é uma única vez.'}
             </p>
           </form>
@@ -404,7 +472,8 @@ export default function Admin() {
                 <Livros books={dados.books} modoLocal={modoLocal} dizer={dizer}
                         salvar={(id, patch) => salvarRegistro('books', id, patch, 'books')}
                         criar={(row) => criarRegistro('books', row, 'books')}
-                        excluir={(id) => excluirRegistro('books', id, 'books')} />
+                        excluir={(id) => excluirRegistro('books', id, 'books')}
+                        verificarExclusao={verificarExclusaoLivro} />
               )}
               {aba === 'ofertas' && (
                 <Ofertas offers={dados.offers} modoLocal={modoLocal} dizer={dizer}
@@ -938,13 +1007,14 @@ function FunilBi({ leads, pedidos, pagos }) {
 
 
 // ================= Livros =================
-function Livros({ books, modoLocal, dizer, salvar, criar, excluir }) {
+function Livros({ books, modoLocal, dizer, salvar, criar, excluir, verificarExclusao }) {
   const vazio = { id: '', title: '', slug: '', collection: 'vendas', price: 29.9, pages: '', description: '', cover: '', amazon_url: '', active: true };
   const [form, setForm] = useState(vazio);
   const [editando, setEditando] = useState(null); // id ou 'novo' ou null
   const [busca, setBusca] = useState('');
   const [filtro, setFiltro] = useState('todas');
   const [salvando, setSalvando] = useState(false);
+  const [exclusao, setExclusao] = useState(null); // { book, verificando, bloqueios, tituloDigitado, excluindo }
   const lista = books.filter((b) =>
     (filtro === 'todas' || b.collection === filtro)
     && (b.title + ' ' + b.id).toLowerCase().includes(busca.trim().toLowerCase()));
@@ -984,10 +1054,40 @@ function Livros({ books, modoLocal, dizer, salvar, criar, excluir }) {
       dizer('⚠️ Não consegui salvar. Se for livro novo (id acima de 31), rode o supabase/schema.sql atualizado no Supabase e tente de novo.', 7000);
     } finally { setSalvando(false); }
   };
-  const apagar = async (book) => {
-    if (!window.confirm(`Excluir "${book.title}" de vez? Isso apaga o livro (e capítulos/acessos dele). Para só tirar da loja, desative.`)) return;
-    try { await excluir(book.id); dizer('🗑️ Livro excluído.'); if (editando === book.id) setEditando(null); }
-    catch { dizer('⚠️ Não consegui excluir. Tente desativar o livro.'); }
+  const arquivar = async (book) => {
+    const active = book.active === false;
+    try {
+      await salvar(book.id, { active });
+      dizer(active ? '✅ Livro desarquivado e de volta à loja.' : '📦 Livro arquivado: saiu da loja, capítulos e acessos foram mantidos.');
+    } catch { dizer('⚠️ Não consegui arquivar. Tente de novo.'); }
+  };
+  const abrirExclusao = async (book) => {
+    setExclusao({ book, verificando: true, bloqueios: [], tituloDigitado: '', excluindo: false });
+    try {
+      const v = await verificarExclusao(book);
+      const bloqueios = [
+        v.capitulos > 0 && 'tem capítulos de leitura carregados',
+        v.acessos > 0 && 'tem acesso(s) liberado(s) para cliente',
+        v.pedidos > 0 && 'tem pedido(s) ligado(s)',
+      ].filter(Boolean);
+      setExclusao((atual) => atual && atual.book.id === book.id ? { ...atual, verificando: false, bloqueios } : atual);
+    } catch {
+      setExclusao((atual) => atual && atual.book.id === book.id
+        ? { ...atual, verificando: false, bloqueios: ['não consegui verificar capítulos, acessos e pedidos'] } : atual);
+    }
+  };
+  const confirmarExclusao = async () => {
+    if (!exclusao || exclusao.bloqueios.length || exclusao.tituloDigitado !== exclusao.book.title) return;
+    setExclusao((atual) => ({ ...atual, excluindo: true }));
+    try {
+      await excluir(exclusao.book.id);
+      dizer('🗑️ Livro excluído.');
+      if (editando === exclusao.book.id) setEditando(null);
+      setExclusao(null);
+    } catch {
+      setExclusao((atual) => atual ? { ...atual, excluindo: false } : atual);
+      dizer('⚠️ Não consegui excluir. Use Arquivar para tirar da loja sem apagar nada.');
+    }
   };
   return (
     <>
@@ -1070,7 +1170,8 @@ function Livros({ books, modoLocal, dizer, salvar, criar, excluir }) {
                 <td className="admin-actions">
                   <button className="btn btn-ghost btn-small" onClick={() => abrir(b)}>Editar</button>
                   <a className="btn btn-ghost btn-small" href={`/livro/${b.id}`} target="_blank" rel="noreferrer">Ver</a>
-                  <button className="btn btn-ghost btn-small" onClick={() => apagar(b)}>Excluir</button>
+                  <button className="btn btn-ghost btn-small" onClick={() => arquivar(b)}>{b.active === false ? 'Desarquivar' : 'Arquivar'}</button>
+                  <button className="btn btn-ghost btn-small btn-danger-outline" onClick={() => abrirExclusao(b)}>Excluir</button>
                 </td>
               </tr>
             ))}
@@ -1078,6 +1179,37 @@ function Livros({ books, modoLocal, dizer, salvar, criar, excluir }) {
           </tbody>
         </table>
       </div>
+      {exclusao && (
+        <div className="modal-backdrop" role="presentation" onClick={() => !exclusao.excluindo && setExclusao(null)}>
+          <div className="modal admin-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="excluir-livro-titulo"
+               onClick={(e) => e.stopPropagation()}>
+            <h3 id="excluir-livro-titulo">🗑️ Excluir livro de vez?</h3>
+            <p><strong>{exclusao.book.title}</strong> (Vol. {exclusao.book.id})</p>
+            {exclusao.verificando ? <p>Verificando capítulos, acessos e pedidos...</p>
+              : exclusao.bloqueios.length ? (
+                <>
+                  <p className="erro">⛔ Exclusão bloqueada: este livro {exclusao.bloqueios.join('; ')}.</p>
+                  <p>Para tirar da loja sem apagar conteúdo pago, use <strong>Arquivar</strong>.</p>
+                </>
+              ) : (
+                <>
+                  <p>Este livro não tem capítulos, acessos nem pedidos. Para confirmar, digite o título exatamente:</p>
+                  <label className="admin-confirm-label">Título do livro
+                    <input value={exclusao.tituloDigitado} autoComplete="off"
+                           onChange={(e) => setExclusao((atual) => ({ ...atual, tituloDigitado: e.target.value }))} />
+                  </label>
+                </>
+              )}
+            <div className="admin-confirm-actions">
+              <button type="button" className="btn btn-ghost" disabled={exclusao.excluindo} onClick={() => setExclusao(null)}>Cancelar</button>
+              {!exclusao.verificando && !exclusao.bloqueios.length && (
+                <button type="button" className="btn btn-danger" disabled={exclusao.excluindo || exclusao.tituloDigitado !== exclusao.book.title}
+                        onClick={confirmarExclusao}>{exclusao.excluindo ? 'Excluindo...' : 'Excluir de vez'}</button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
@@ -1200,6 +1332,20 @@ function Ofertas({ offers, modoLocal, dizer, salvar, criar, excluir }) {
 // ================= Pedidos =================
 function Pedidos({ orders, mudarStatus, liberarDoPedido }) {
   const [filtro, setFiltro] = useState('todos');
+  const [pendente, setPendente] = useState(null); // { order, status }
+  const [salvandoStatus, setSalvandoStatus] = useState(false);
+  const pedirMudanca = (order, status) => {
+    if (status === order.status) return;
+    if (status === 'pago' || status === 'cancelado') { setPendente({ order, status }); return; }
+    mudarStatus(order, status);
+  };
+  const confirmarMudanca = async () => {
+    if (!pendente) return;
+    setSalvandoStatus(true);
+    const ok = await mudarStatus(pendente.order, pendente.status);
+    setSalvandoStatus(false);
+    if (ok) setPendente(null);
+  };
   const lista = orders.filter((o) => filtro === 'todos' || o.status === filtro);
   return (
     <>
@@ -1221,7 +1367,7 @@ function Pedidos({ orders, mudarStatus, liberarDoPedido }) {
                 <td>{o.offer_id}{o.book_id ? ` (vol. ${o.book_id})` : ''}</td>
                 <td>{fmtBRL(o.amount)}</td>
                 <td>
-                  <select value={o.status} onChange={(e) => mudarStatus(o, e.target.value)} aria-label="Status do pedido">
+                  <select value={o.status} onChange={(e) => pedirMudanca(o, e.target.value)} aria-label="Status do pedido">
                     {STATUS.map((s) => <option key={s} value={s}>{s}</option>)}
                   </select>
                 </td>
@@ -1235,13 +1381,34 @@ function Pedidos({ orders, mudarStatus, liberarDoPedido }) {
           </tbody>
         </table>
       </div>
+      {pendente && (
+        <div className="modal-backdrop" role="presentation" onClick={() => !salvandoStatus && setPendente(null)}>
+          <div className="modal admin-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirmar-status-titulo"
+               onClick={(e) => e.stopPropagation()}>
+            <h3 id="confirmar-status-titulo">{pendente.status === 'pago' ? '✅ Marcar pedido como pago?' : '🚫 Cancelar este pedido?'}</h3>
+            <p><strong>{pendente.order.customer_name || pendente.order.email || 'Cliente'}</strong> · {pendente.order.offer_id} · {fmtBRL(pendente.order.amount)}</p>
+            <p>{pendente.status === 'pago'
+              ? 'Confira se o pagamento caiu de verdade. Depois você ainda toca em “Liberar acesso”.'
+              : 'O pedido sai da fila de ação. Nenhum acesso é liberado com esse cancelamento.'}</p>
+            <div className="admin-confirm-actions">
+              <button type="button" className="btn btn-ghost" disabled={salvandoStatus} onClick={() => setPendente(null)}>Voltar</button>
+              <button type="button" className={pendente.status === 'pago' ? 'btn btn-gold' : 'btn btn-danger'}
+                      disabled={salvandoStatus} onClick={confirmarMudanca}>
+                {salvandoStatus ? 'Salvando...' : pendente.status === 'pago' ? 'Sim, está pago' : 'Sim, cancelar'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
 
 // ================= Clientes / Acessos =================
 function ClientesAcessos({ clientes, books, entitlements, onLiberar, onAlternar }) {
-  const [email, setEmail] = useState('eliweltonoliver1995@gmail.com');
+  const [email, setEmail] = useState('');
+  const [confirmando, setConfirmando] = useState(null);
+  const [liberando, setLiberando] = useState(false);
   const [scope, setScope] = useState('book');
   const [bookId, setBookId] = useState(books[0]?.id || 1);
   const [collection, setCollection] = useState(catalogo.collections[0].id);
@@ -1258,7 +1425,8 @@ function ClientesAcessos({ clientes, books, entitlements, onLiberar, onAlternar 
         <p className="fineprint">Use o mesmo e-mail que o cliente vai usar para entrar. Ele lê dentro do app — nenhum PDF é enviado.</p>
         <form className="form form-grid" onSubmit={(ev) => {
           ev.preventDefault();
-          if (email.includes('@')) onLiberar({ email, scope, book_id: bookId, collection });
+          const em = email.trim().toLowerCase();
+          if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) setConfirmando({ email: em, scope, book_id: bookId, collection });
         }}>
           <label>E-mail do cliente *
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="cliente@email.com" required />
@@ -1287,6 +1455,29 @@ function ClientesAcessos({ clientes, books, entitlements, onLiberar, onAlternar 
           <button className="btn btn-gold">Liberar acesso</button>
         </form>
       </div>
+
+      {confirmando && (
+        <div className="modal-backdrop" role="presentation" onClick={() => !liberando && setConfirmando(null)}>
+          <div className="modal admin-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirmar-acesso-titulo"
+               onClick={(e) => e.stopPropagation()}>
+            <h3 id="confirmar-acesso-titulo">🔑 Liberar este acesso?</h3>
+            <p>Cliente: <strong>{confirmando.email}</strong></p>
+            <p>Acesso: <strong>{confirmando.scope === 'catalog' ? 'Catálogo completo'
+              : confirmando.scope === 'collection' ? 'Coleção: ' + colecaoNome(confirmando.collection)
+              : 'Livro: ' + (books.find((b) => Number(b.id) === Number(confirmando.book_id))?.title || ('Vol. ' + confirmando.book_id))}</strong></p>
+            <p>Confira o e-mail letra por letra: é com ele que o cliente entra na Minha Biblioteca.</p>
+            <div className="admin-confirm-actions">
+              <button type="button" className="btn btn-ghost" disabled={liberando} onClick={() => setConfirmando(null)}>Voltar</button>
+              <button type="button" className="btn btn-gold" disabled={liberando} onClick={async () => {
+                setLiberando(true);
+                const ok = await onLiberar(confirmando);
+                setLiberando(false);
+                if (ok) { setConfirmando(null); setEmail(''); }
+              }}>{liberando ? 'Liberando...' : 'Sim, liberar acesso'}</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <h3 className="admin-subtitle">🧑 Clientes ({clientes.length})</h3>
       <div className="admin-toolbar">

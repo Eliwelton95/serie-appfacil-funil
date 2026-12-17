@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import catalogo from './catalogo.json';
 import previas from './previas.json';
-import Admin from './Admin.jsx';
+const Admin = lazy(() => import('./Admin.jsx'));
 import { Biblioteca, Leitor } from './Library.jsx';
 import { InstallBanner } from './pwa.jsx';
 import { fmtBRL, uuid, insertRow, track, fetchCatalogFromSupabase, supabaseConfigured, coverSrc, coverFallback, getCustomerSession, fetchMyEmail, fetchMyEntitlements, entitledBookIds, mergeBooks, getCachedStoreSettings, fetchStoreSettings, parseAuthCallback, authCallbackIntent } from './lib.js';
@@ -189,7 +189,11 @@ export default function App() {
     return <div className="page"><p>✅ Link confirmado. Entrando...</p></div>;
   }
   let page = <Funil />;
-  if (path === '/admin' || window.location.hash === '#/admin') page = <Admin />;
+  if (path === '/admin' || window.location.hash === '#/admin') page = (
+    <Suspense fallback={<div className="page"><p>Carregando painel de gestão...</p></div>}>
+      <Admin />
+    </Suspense>
+  );
   else if (path === '/minha-biblioteca') page = <Biblioteca />;
   else if (path === '/pagamento-concluido') page = <PagamentoConcluido />;
   else {

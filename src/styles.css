@@ -1188,3 +1188,15 @@ img{
   .admin-shell .admin-bar-row{grid-template-columns:minmax(0,1fr) auto}
   .admin-shell .admin-bar-row .admin-bar{grid-column:1/-1;order:3}
 }
+
+
+/* Fase 1 admin: confirmações seguras */
+.admin-confirm-modal{max-width:520px}
+.admin-confirm-modal p{margin:8px 0;color:var(--muted);line-height:1.5}
+.admin-confirm-label{display:grid;gap:6px;margin-top:12px;font-weight:700}
+.admin-confirm-label input{min-height:46px;padding:10px 12px;border:1px solid #d9e2ef;border-radius:11px;font-size:16px;width:100%}
+.admin-confirm-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.btn-danger{background:#dc2626;color:#fff;border-color:#dc2626}
+.btn-danger:disabled{opacity:.45;cursor:not-allowed}
+.btn-danger-outline{color:#b91c1c;border-color:#fecaca}
+@media(max-width:560px){.admin-confirm-actions .btn{flex:1 1 140px}}
