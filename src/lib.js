@@ -237,3 +237,43 @@ export function entitledBookIds(entitlements, books) {
   });
   return ids;
 }
+
+// ---------- capas: caminho absoluto + fallback (corrige rota /ler/:id e /minha-biblioteca) ----------
+export function coverSrc(book) {
+  const raw = String(book?.cover || '').trim();
+  if (!raw) return '/capa-fallback.jpg';
+  if (/^https?:\/\//i.test(raw)) return raw;
+  const clean = raw.replace(/^\.?\//, '').replace(/^public\//, '');
+  return '/' + (clean.startsWith('capas/') ? clean : 'capas/' + clean.split('/').pop());
+}
+export const coverFallback = (e) => { if (!e.currentTarget.src.endsWith('/capa-fallback.jpg')) e.currentTarget.src = '/capa-fallback.jpg'; };
+
+// ---------- pagamentos configuráveis (sem credencial inventada) ----------
+export const PIX_KEY = (import.meta.env.VITE_PIX_KEY || '').trim();
+export const PIX_NAME = (import.meta.env.VITE_PIX_NAME || 'SERIE APPFACIL').trim();
+export const PIX_CITY = (import.meta.env.VITE_PIX_CITY || 'RECIFE').trim();
+export function paymentLinkFor(offer) {
+  const key = 'VITE_PAYMENT_LINK_' + String(offer?.id || '').toUpperCase().replace(/[^A-Z0-9]+/g, '_');
+  return (import.meta.env[key] || import.meta.env.VITE_PAYMENT_LINK || '').trim();
+}
+const emv = (id, value) => id + String(value.length).padStart(2, '0') + value;
+const semAcento = (s, max) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 ]/g, '').trim().toUpperCase().slice(0, max) || 'APPFACIL';
+function crc16(str) {
+  let crc = 0xffff;
+  for (let i = 0; i < str.length; i++) {
+    crc ^= str.charCodeAt(i) << 8;
+    for (let j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+    crc &= 0xffff;
+  }
+  return crc.toString(16).toUpperCase().padStart(4, '0');
+}
+// Pix copia e cola (BR Code estático com valor). Só gera se VITE_PIX_KEY estiver configurada.
+export function pixPayload(amount, txid = 'APPFACIL') {
+  if (!PIX_KEY) return '';
+  const gui = emv('00', 'BR.GOV.BCB.PIX') + emv('01', PIX_KEY);
+  const payload = emv('00', '01') + emv('26', gui) + emv('52', '0000') + emv('53', '986')
+    + emv('54', Number(amount || 0).toFixed(2)) + emv('58', 'BR')
+    + emv('59', semAcento(PIX_NAME, 25)) + emv('60', semAcento(PIX_CITY, 15))
+    + emv('62', emv('05', semAcento(txid, 25).replace(/ /g, ''))) + '6304';
+  return payload + crc16(payload);
+}

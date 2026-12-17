@@ -2,11 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import catalogo from './catalogo.json';
 import Admin from './Admin.jsx';
 import { Biblioteca, Leitor } from './Library.jsx';
-import { fmtBRL, uuid, insertRow, track, fetchCatalogFromSupabase, supabaseConfigured } from './lib.js';
+import { fmtBRL, uuid, insertRow, track, fetchCatalogFromSupabase, supabaseConfigured, coverSrc, coverFallback, PIX_KEY, pixPayload, paymentLinkFor } from './lib.js';
 
 const WHATSAPP = catalogo.whatsapp; // 5581982680294 (número comercial AppFácil)
 const waLink = (text) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
-const coverSrc = (book) => '/' + String(book.cover || '').replace(/^\//, '');
 
 const QUIZ = [
   {
@@ -121,7 +120,7 @@ function Funil() {
   return (
     <div className="page">
       <header className="topbar">
-        <div className="brand"><img src="/logo-appfacil.jpg" alt="Série AppFácil" style={{height:44,width:"auto",borderRadius:8,display:"block"}} /></div>
+        <a className="brand" href="/" aria-label="Série AppFácil — início"><img src="/logo-appfacil.jpg" alt="Série AppFácil" /></a>
         <nav>
           <button onClick={() => irPara(catalogoRef)}>Livros</button>
           <button onClick={() => irPara(ofertasRef)}>Ofertas</button>
@@ -157,7 +156,7 @@ function Funil() {
         <div className="fan" aria-hidden="true">
           {fanBooks.map((b, i) => (
             <img key={b.id} src={coverSrc(b)} alt="" className="fan-cover"
-                 style={{ transform: `rotate(${(i - 3) * 7}deg) translateY(${Math.abs(i - 3) * 10}px)`, zIndex: 10 - Math.abs(i - 3) }} />
+                 style={{ transform: `rotate(${(i - 3) * 7}deg) translateY(${Math.abs(i - 3) * 10}px)`, zIndex: 10 - Math.abs(i - 3) }}  onError={coverFallback} />
           ))}
         </div>
       </section>
@@ -205,7 +204,7 @@ function Funil() {
         <div className="grid grid-books">
           {livrosFiltrados.map((b) => (
             <article key={b.id} className="card book-card" onClick={() => abrirLivro(b)}>
-              <img src={coverSrc(b)} alt={`Capa do livro ${b.title}`} loading="lazy" />
+              <img src={coverSrc(b)} alt={`Capa do livro ${b.title}`} loading="lazy"  onError={coverFallback} />
               <div className="book-info">
                 <span className="book-collection">{colecaoInfo(b.collection)?.icone} {b.collection_name}</span>
                 <h3>{b.title}</h3>
@@ -258,7 +257,7 @@ function Funil() {
           </div>
           <button className="btn btn-ghost" onClick={() => irPara(catalogoRef)}>Escolher meu livro</button>
         </div>
-        <p className="fineprint">Pagamento pelo WhatsApp e leitura liberada aqui no site, na sua Minha Biblioteca — sem baixar arquivo. Preços em reais.</p>
+        <p className="fineprint">Pagamento por Pix, cartão ou WhatsApp e leitura liberada aqui no site, na sua Minha Biblioteca — sem baixar arquivo. Preços em reais.</p>
       </section>
 
       {/* ---------- QUIZ ---------- */}
@@ -275,9 +274,9 @@ function Funil() {
       </section>
 
       <footer className="footer">
-        <p>📚 <strong>Série AppFácil — Negócios Digitais na Prática</strong></p>
+        <img className="footer-logo" src="/logo-appfacil.jpg" alt="Série AppFácil" /><p><strong>Negócios Digitais na Prática</strong></p>
         <p>Autor: {catalogo.autor} · WhatsApp comercial: {catalogo.whatsapp_display}</p>
-        <p className="fineprint">Livros digitais com leitura na Minha Biblioteca. Pagamento combinado pelo WhatsApp. <a href="/admin">Área do autor</a></p>
+        <p className="fineprint">Livros digitais com leitura na Minha Biblioteca. Pagamento por Pix/cartão ou combinado pelo WhatsApp. <a href="/admin">Área do autor</a></p>
       </footer>
 
       <a className="whats-float" href={waLink('Olá! Vim pelo site da Série AppFácil e quero saber mais sobre os livros.')}
@@ -305,7 +304,7 @@ function BookModal({ book, colecao, coverSrc, onClose, onQuero }) {
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <button className="modal-close" onClick={onClose} aria-label="Fechar">✕</button>
         <div className="book-modal-body">
-          <img src={coverSrc(book)} alt={`Capa do livro ${book.title}`} />
+          <img src={coverSrc(book)} alt={`Capa do livro ${book.title}`}  onError={coverFallback} />
           <div>
             <span className="book-collection">{colecao?.icone} {book.collection_name}</span>
             <h3>{book.title}</h3>
@@ -333,80 +332,99 @@ function BookModal({ book, colecao, coverSrc, onClose, onQuero }) {
   );
 }
 
-// ---------------- Pedido / interesse ----------------
+// ---------------- Checkout: Pix, cartão (link) ou WhatsApp ----------------
 function OrderModal({ pedido, onClose, mostrarAviso }) {
   const { offer, book } = pedido;
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
   const [whats, setWhats] = useState('');
+  const [metodo, setMetodo] = useState(PIX_KEY ? 'pix' : 'whatsapp');
   const [enviando, setEnviando] = useState(false);
-  const [feito, setFeito] = useState(null); // { codigo, onde }
-
+  const [feito, setFeito] = useState(null);
+  const [copiado, setCopiado] = useState(false);
   const titulo = book ? `"${book.title}" (Vol. ${book.id})` : offer.title;
+  const linkCartao = paymentLinkFor(offer);
+  const pix = feito ? pixPayload(offer.price, 'PED' + feito.codigo) : '';
 
   const enviar = async (e) => {
     e.preventDefault();
     if (nome.trim().length < 2) return mostrarAviso('Escreva seu nome para continuar 🙂');
+    if (!email.includes('@')) return mostrarAviso('Informe o e-mail que vai receber o acesso à Minha Biblioteca 🙂');
     setEnviando(true);
     const id = uuid();
     const onde = await insertRow('orders', {
-      id,
-      customer_name: nome.trim(),
-      email: email.trim() || null,
-      whatsapp: whats.trim() || null,
-      offer_id: offer.id,
-      book_id: book?.id ?? null,
-      amount: Number(offer.price),
-      status: 'novo',
-      notes: book ? `Livro: ${book.title}` : null,
+      id, customer_name: nome.trim(), email: email.trim().toLowerCase(),
+      whatsapp: whats.trim() || null, offer_id: offer.id, book_id: book?.id ?? null,
+      amount: Number(offer.price), status: 'novo',
+      notes: `${book ? 'Livro: ' + book.title + ' · ' : ''}Pagamento: ${metodo}`,
     });
-    track('order_created', { offer_id: offer.id, book_id: book?.id ?? null, collection: offer.collection });
+    track('order_created', { offer_id: offer.id, book_id: book?.id ?? null, collection: offer.collection, source: metodo });
     setEnviando(false);
     setFeito({ codigo: id.slice(0, 8).toUpperCase(), onde });
   };
-
+  const copiarPix = async () => {
+    try { await navigator.clipboard.writeText(pix); setCopiado(true); mostrarAviso('✅ Pix copia e cola copiado!'); }
+    catch { mostrarAviso('Selecione o código Pix e copie manualmente 🙂'); }
+  };
   const mensagemWhats = feito
-    ? `Olá! Sou ${nome.trim()}. Quero ${titulo} por ${fmtBRL(offer.price)}. Meu pedido no site: ${feito.codigo}. Como faço o pagamento?`
+    ? `Olá! Sou ${nome.trim()}. Quero ${titulo} por ${fmtBRL(offer.price)}. Pedido ${feito.codigo}, e-mail de acesso: ${email.trim()}. ${metodo === 'pix' ? 'Vou pagar no Pix e envio o comprovante.' : 'Como faço o pagamento?'}`
     : '';
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
+      <div className="modal checkout" role="dialog" aria-modal="true" aria-label="Checkout" onClick={(e) => e.stopPropagation()}>
         <button className="modal-close" onClick={onClose} aria-label="Fechar">✕</button>
         {!feito ? (
           <>
-            <h3>Finalizar pelo WhatsApp</h3>
-            <p>Você escolheu: <strong>{titulo}</strong> — <strong className="gold">{fmtBRL(offer.price)}</strong></p>
-            <p className="section-sub">Preencha rapidinho. Depois você confirma com a gente no WhatsApp (pagamento e entrega por lá).</p>
-            <form onSubmit={enviar} className="form">
-              <label>Seu nome *
-                <input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Maria Silva" required />
-              </label>
-              <label>Seu WhatsApp
-                <input value={whats} onChange={(e) => setWhats(e.target.value)} placeholder="(81) 99999-9999" inputMode="tel" />
-              </label>
-              <label>Seu e-mail
-                <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" type="email" />
-              </label>
-              <button className="btn btn-gold btn-big" disabled={enviando}>
-                {enviando ? 'Registrando...' : 'Registrar pedido'}
+            <p className="badge">Checkout seguro</p>
+            <h3>{titulo}</h3>
+            <p className="checkout-total"><span>Total</span><strong>{fmtBRL(offer.price)}</strong></p>
+            <p className="section-sub">Leitura liberada na Minha Biblioteca após a confirmação do pagamento — sem baixar arquivo.</p>
+            <div className="pay-methods" role="radiogroup" aria-label="Forma de pagamento">
+              <button type="button" className={metodo === 'pix' ? 'pay-method active' : 'pay-method'} onClick={() => setMetodo('pix')}>
+                <strong>⚡ Pix</strong><span>{PIX_KEY ? 'Copia e cola na hora' : 'Receber pelo WhatsApp'}</span>
               </button>
+              <button type="button" className={metodo === 'cartao' ? 'pay-method active' : 'pay-method'} onClick={() => setMetodo('cartao')}>
+                <strong>💳 Cartão</strong><span>{linkCartao ? 'Pagar no provedor' : 'Link a configurar'}</span>
+              </button>
+              <button type="button" className={metodo === 'whatsapp' ? 'pay-method active' : 'pay-method'} onClick={() => setMetodo('whatsapp')}>
+                <strong>💬 WhatsApp</strong><span>Falar com a gente</span>
+              </button>
+            </div>
+            <form onSubmit={enviar} className="form">
+              <label>Seu nome *<input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Maria Silva" required autoComplete="name" /></label>
+              <label>E-mail de acesso *<input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" type="email" required autoComplete="email" /></label>
+              <label>Seu WhatsApp<input value={whats} onChange={(e) => setWhats(e.target.value)} placeholder="(81) 99999-9999" inputMode="tel" autoComplete="tel" /></label>
+              <button className="btn btn-gold btn-big" disabled={enviando}>
+                {enviando ? 'Registrando pedido...' : metodo === 'pix' ? 'Gerar Pix e registrar pedido' : metodo === 'cartao' ? 'Registrar e ir para o cartão' : 'Registrar pedido'}
+              </button>
+              <p className="fineprint">🔒 Não pedimos número de cartão aqui. Cartão é pago na página do provedor (Mercado Pago/Stripe).</p>
             </form>
           </>
         ) : (
           <div className="success">
-            <div className="success-icon">✅</div>
-            <h3>Pedido registrado!</h3>
-            <p>Código do pedido: <strong className="gold">{feito.codigo}</strong></p>
-            <p>Agora toque no botão abaixo para confirmar no WhatsApp — a mensagem já vai pronta.</p>
-            {feito.onde === 'local' && (
-              <p className="fineprint">Obs.: seu pedido ficou salvo neste aparelho; a confirmação vale pelo WhatsApp.</p>
+            <div className="success-icon">🎉</div>
+            <h3>Pedido {feito.codigo} registrado!</h3>
+            <p>{titulo} — <strong>{fmtBRL(offer.price)}</strong></p>
+            {metodo === 'pix' && pix && (
+              <div className="pix-box">
+                <strong>⚡ Pague com Pix copia e cola</strong>
+                <textarea readOnly value={pix} rows={4} aria-label="Código Pix copia e cola" onFocus={(e) => e.target.select()} />
+                <button className="btn btn-gold btn-big" onClick={copiarPix}>{copiado ? '✅ Pix copiado!' : 'Copiar código Pix'}</button>
+                <p className="fineprint">Depois de pagar, envie o comprovante no WhatsApp para liberarmos seu acesso em {email.trim()}.</p>
+              </div>
             )}
-            <a className="btn btn-gold btn-big" href={waLink(mensagemWhats)} target="_blank" rel="noreferrer"
+            {metodo === 'pix' && !pix && <p>Toque abaixo para receber a chave Pix no WhatsApp e enviar o comprovante.</p>}
+            {metodo === 'cartao' && (linkCartao
+              ? <a className="btn btn-gold btn-big" href={linkCartao} target="_blank" rel="noreferrer" onClick={() => track('payment_link_click', { offer_id: offer.id, source: 'cartao' })}>💳 Pagar com cartão agora</a>
+              : <p>O link de cartão ainda será configurado. Finalize pelo WhatsApp que a gente te atende agora.</p>)}
+            <a className="btn btn-whats btn-big" href={waLink(mensagemWhats)} target="_blank" rel="noreferrer"
                onClick={() => track('whatsapp_click', { offer_id: offer.id, source: 'pedido' })}>
-              💬 Confirmar no WhatsApp
+              💬 Enviar comprovante / confirmar no WhatsApp
             </a>
-            <button className="btn btn-ghost" onClick={onClose}>Voltar ao site</button>
+            {feito.onde === 'local' && <p className="fineprint">Obs.: pedido salvo neste aparelho; a confirmação vale pelo WhatsApp.</p>}
+            <a className="btn btn-ghost" href="/minha-biblioteca">Ir para Minha Biblioteca</a>
+            <button className="btn btn-ghost" onClick={onClose}>Continuar vendo os livros</button>
           </div>
         )}
       </div>
@@ -458,7 +476,7 @@ function Quiz({ books, offerById, colecaoInfo, onQueroColecao, onReceber, coverS
         <ol className="trail">
           {resultado.trilha.map((b) => (
             <li key={b.id}>
-              <img src={coverSrc(b)} alt="" />
+              <img src={coverSrc(b)} alt=""  onError={coverFallback} />
               <div><strong>{b.title}</strong><span>Vol. {b.id} · {b.pages} páginas</span></div>
             </li>
           ))}
