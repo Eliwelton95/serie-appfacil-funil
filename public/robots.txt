@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /minha-biblioteca
+Disallow: /ler/
+Sitemap: https://serie-appfacil-funil.vercel.app/sitemap.xml
