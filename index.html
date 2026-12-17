@@ -18,12 +18,22 @@
     <meta property="og:title" content="AppFácil Livros — loja especialista em livros" />
     <meta property="og:description" content="31 livros práticos da Série AppFácil para pequenos negócios: vendas, gestão, tecnologia e crescimento. Catálogo completo por R$ 497 (de R$ 897)." />
     <meta property="og:image" content="/logo-appfacil-livros.png" />
+    <link rel="preload" as="image" type="image/png" href="/logo-appfacil-livros.png" fetchpriority="high" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+      <style>
+      html{scrollbar-gutter:stable}body{margin:0;min-height:100dvh;background:#fffaf2;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+      #root{min-height:100dvh}.boot{max-width:1320px;margin:0 auto;padding:0 14px}
+      .boot-head{height:148px;margin:0 -14px;background:linear-gradient(100deg,#fffaf2,#fff 58%,#eef7f1);border-bottom:1px solid #e7ddc9}
+      .boot-hero{min-height:620px;padding:42px 22px;background:linear-gradient(120deg,#fff,#eaf7ff 55%,#fff3d6);border-radius:0 0 28px 28px;text-align:center}
+      .boot-line{height:18px;max-width:680px;margin:18px auto;border-radius:999px;background:#e8eef4}
+      .boot-line.big{height:120px;max-width:280px;margin-top:28px}.boot-line.short{max-width:420px}
+      @media(max-width:760px){.boot{padding-inline:10px}.boot-head{height:177px;margin-inline:-10px}.boot-hero{min-height:700px;padding-inline:14px}}
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="boot" aria-hidden="true"><div class="boot-head"></div><div class="boot-hero"><div class="boot-line short"></div><div class="boot-line big"></div><div class="boot-line"></div><div class="boot-line"></div><div class="boot-line short"></div></div></div></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

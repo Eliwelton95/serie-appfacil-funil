@@ -86,7 +86,7 @@ export function Biblioteca() {
   return (
     <div className="page">
       <header className="topbar">
-        <a className="brand" href="/"><img draggable={false} src="/logo-appfacil-livros.png" alt="AppFácil Livros" /></a>
+        <a className="brand" href="/"><img draggable={false} width="1000" height="272" loading="eager" decoding="async" src="/logo-appfacil-livros.png" alt="AppFácil Livros" /></a>
         <nav><a className="btn btn-ghost btn-small" href="/">Ver catálogo</a>
           {logado && <button className="btn btn-ghost btn-small" onClick={sair}>Sair</button>}</nav>
       </header>
@@ -120,7 +120,7 @@ export function Biblioteca() {
               <div className="grid grid-books">
                 {meus.map((b) => (
                   <article key={b.id} className="card book-card">
-                    <img draggable={false} src={coverSrc(b)} alt={`Capa de ${b.title}`} loading="lazy"  onError={coverFallback} />
+                    <img draggable={false} width="800" height="1280" src={coverSrc(b)} alt={`Capa de ${b.title}`} loading="lazy" decoding="async" onError={coverFallback} />
                     <div className="book-info">
                       <span className="book-collection">{b.collection_name}</span>
                       <h3>{b.title}</h3>
@@ -195,7 +195,7 @@ export function Leitor({ bookId }) {
         <div className="watermark" aria-hidden="true">{Array.from({ length: 12 }).map((_, i) => <span key={i}>{email}</span>)}</div>
         <p className="badge">{book.collection_name}</p>
         <h2>{cap.title}</h2>
-        {idx === 0 && <img draggable={false} className="reader-cover" src={coverSrc(book)} alt={`Capa de ${book.title}`}  onError={coverFallback} />}
+        {idx === 0 && <img draggable={false} width="800" height="1280" loading="eager" decoding="async" className="reader-cover" src={coverSrc(book)} alt={`Capa de ${book.title}`} onError={coverFallback} />}
         {String(cap.body).split('\n').filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}
         <p className="fineprint">Leitura pessoal de {email}. Este conteúdo é protegido e não deve ser copiado ou compartilhado.</p>
       </article>
