@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import catalogo from './catalogo.json';
 import { BookCover } from './BookCover.jsx';
 import { normalize, recommendBooks, readingEstimate } from './discovery.js';
@@ -184,17 +184,49 @@ export function Biblioteca() {
   );
 }
 
+
+// Paginação estilo Kindle: quebra cada capítulo em páginas de leitura
+export function paginateChapters(chapters, charsPerPage=950){
+  const pages=[];
+  chapters.forEach((cap,ci)=>{
+    const paras=String(cap.body||'').split(/\n+/).map(x=>x.trim()).filter(Boolean);
+    let cur=[]; let len=0;
+    const push=()=>{ if(cur.length){pages.push({chapter:ci,title:cap.title,paras:cur});cur=[];len=0;} };
+    paras.forEach(par=>{
+      if(len+par.length>charsPerPage && cur.length) push();
+      // parágrafo muito longo: divide em frases
+      if(par.length>charsPerPage){
+        par.split(/(?<=[.!?])\s+/).forEach(f=>{ if(len+f.length>charsPerPage&&cur.length)push(); cur.push(f); len+=f.length; });
+      } else { cur.push(par); len+=par.length; }
+    });
+    push();
+    if(!pages.length||pages[pages.length-1].chapter!==ci) pages.push({chapter:ci,title:cap.title,paras:[]});
+  });
+  return pages;
+}
+
 export function Leitor({ bookId }) {
   const { session, email } = useCustomer();
   const book = catalogo.books.find((b) => b.id === Number(bookId));
   const [chapters, setChapters] = useState(null);
-  const [idx, setIdx] = useState(0);
+  const [page, setPage] = useState(0);
+  const [dir, setDir] = useState(1);
   const [liberado, setLiberado] = useState(null);
   const [conteudoReal, setConteudoReal] = useState(false);
+  const [toc, setToc] = useState(false);
   const [fonte,setFonte]=useState(()=>Number(localStorage.getItem('appfacil-reader-font')||100));
   const [tema,setTema]=useState(()=>localStorage.getItem('appfacil-reader-theme')||'claro');
+  const [marks,setMarks]=useState(()=>{try{return JSON.parse(localStorage.getItem('appfacil-marks-'+bookId)||'[]')}catch{return[]}});
+  const touchX=useRef(null);
   const mudarFonte=(v)=>{const next=Math.max(85,Math.min(130,v));setFonte(next);try{localStorage.setItem('appfacil-reader-font',String(next))}catch{}};
   const mudarTema=(v)=>{setTema(v);try{localStorage.setItem('appfacil-reader-theme',v)}catch{}};
+  const pages=useMemo(()=>chapters?paginateChapters(chapters, Math.round(95000/fonte)):[] ,[chapters,fonte]);
+  const total=pages.length; const pg=Math.max(0,Math.min(page,Math.max(0,total-1)));
+  const atual=pages[pg]; const percent=total?Math.round(((pg+1)/total)*100):0;
+  const minutosRestantes=Math.max(0,Math.round((total-pg-1)*1.6));
+  const ir=(n)=>{const alvo=Math.max(0,Math.min(n,total-1)); setDir(alvo>=pg?1:-1); setPage(alvo);};
+  const virar=(d)=>ir(pg+d);
+  const alternarMarca=()=>{const next=marks.includes(pg)?marks.filter(x=>x!==pg):[...marks,pg].sort((a,b)=>a-b);setMarks(next);try{localStorage.setItem('appfacil-marks-'+bookId,JSON.stringify(next))}catch{}};
 
   useEffect(() => {
     if (!book || !email) return;
@@ -206,14 +238,38 @@ export function Leitor({ bookId }) {
     fetchChapters(book.id, session?.access_token).then((rows) => {
       setConteudoReal(Boolean(rows)); setChapters(rows ? rows.map((r) => ({ title: r.title, body: r.body })) : (!supabaseConfigured ? demoChapters(book) : []));
     });
-    const p = localProgress(email, book.id);
-    if (p) setIdx(p.chapter || 0);
     track('book_read', { book_id: book.id, collection: book.collection });
   }, [email]); // eslint-disable-line
 
+  // Retoma na página salva (progresso guardado como capítulo+página)
+  useEffect(()=>{
+    if(!book||!email||!total)return;
+    try{const saved=JSON.parse(localStorage.getItem('appfacil-page-'+email+'-'+book.id)||'null');
+      if(saved&&Number.isFinite(saved.page)) setPage(Math.min(saved.page,total-1));
+      else {const p=localProgress(email,book.id); if(p){const first=pages.findIndex(x=>x.chapter===(p.chapter||0)); if(first>0)setPage(first);}}
+    }catch{}
+  },[total]); // eslint-disable-line
+
   useEffect(() => {
-    if (book && email && chapters && liberado) saveProgress(email, book.id, idx, chapters.length, session?.access_token);
-  }, [idx]); // eslint-disable-line
+    if (book && email && total && liberado) {
+      try{localStorage.setItem('appfacil-page-'+email+'-'+book.id,JSON.stringify({page:pg,percent,at:Date.now()}))}catch{}
+      saveProgress(email, book.id, atual?.chapter||0, chapters.length, session?.access_token);
+    }
+  }, [pg]); // eslint-disable-line
+
+  useEffect(()=>{
+    const key=(e)=>{ if(e.key==='ArrowRight'||e.key===' ')virar(1); if(e.key==='ArrowLeft')virar(-1); if(e.key==='Escape')setToc(false); };
+    window.addEventListener('keydown',key); return ()=>window.removeEventListener('keydown',key);
+  },[pg,total]); // eslint-disable-line
+
+  // Proteção honesta: dificulta cópia casual; screenshot do aparelho não é bloqueável na web.
+  useEffect(()=>{
+    const block=(e)=>{e.preventDefault();};
+    const key=(e)=>{const k=String(e.key||'').toLowerCase(); if((e.ctrlKey||e.metaKey)&&['s','p','u','c','x'].includes(k))e.preventDefault(); if(k==='printscreen'){try{navigator.clipboard?.writeText('')}catch{}}};
+    document.addEventListener('copy',block);document.addEventListener('cut',block);document.addEventListener('contextmenu',block);
+    document.addEventListener('dragstart',block);document.addEventListener('selectstart',block);document.addEventListener('keydown',key);
+    return ()=>{document.removeEventListener('copy',block);document.removeEventListener('cut',block);document.removeEventListener('contextmenu',block);document.removeEventListener('dragstart',block);document.removeEventListener('selectstart',block);document.removeEventListener('keydown',key);};
+  },[]);
 
   if (!book) return <div className="page"><section className="section"><h2>Livro não encontrado</h2><p className="section-sub"><a href="/minha-biblioteca">← Voltar à Minha Biblioteca</a></p></section></div>;
   if (!email) return (
@@ -230,39 +286,59 @@ export function Leitor({ bookId }) {
     </div></section></div>
   );
   if (liberado === null || !chapters) return <div className="page"><section className="section"><p className="section-sub">Abrindo seu livro...</p></section></div>;
+  if (chapters.length===0||!atual) return <div className="page"><section className="section"><div className="quiz-box"><h2>Conteúdo em preparação</h2><p className="section-sub">Seu acesso está liberado, mas os capítulos não carregaram agora. Recarregue ou chame no WhatsApp.</p></div></section></div>;
 
-  if (chapters.length===0) return <div className="page"><section className="section"><div className="quiz-box"><h2>Conteúdo em preparação</h2><p className="section-sub">Seu acesso está liberado, mas os capítulos não carregaram agora. Recarregue ou chame no WhatsApp.</p></div></section></div>;
-  const idxSeguro=Math.max(0,Math.min(idx,chapters.length-1)); const cap = chapters[idxSeguro];
-  const bloquear = (e) => e.preventDefault();
+  const primeiraDoCapitulo = pg===0 || pages[pg-1]?.chapter!==atual.chapter;
   return (
-    <div className={`page reader-page reader-theme-${tema}`}>
-      <header className="topbar">
-        <a className="btn btn-ghost btn-small" href="/minha-biblioteca">← Minha Biblioteca</a>
-        <span className="book-meta">Vol. {book.id} · {idxSeguro + 1}/{chapters.length}{conteudoReal ? " · livro completo" : " · demonstração"}</span>
+    <div className={`page reader-page kindle reader-theme-${tema}`}>
+      <header className="kindle-top">
+        <a className="btn btn-ghost btn-small" href="/minha-biblioteca">← Biblioteca</a>
+        <button type="button" className="kindle-tool" onClick={()=>setToc(!toc)} aria-expanded={toc}>☰ Sumário</button>
+        <span className="kindle-loc">Vol. {book.id} · {conteudoReal?'livro completo':'demonstração'}</span>
         <div className="reader-tools" aria-label="Ajustes de leitura">
           <button type="button" onClick={()=>mudarFonte(fonte-10)} aria-label="Diminuir fonte">A−</button>
           <button type="button" onClick={()=>mudarFonte(fonte+10)} aria-label="Aumentar fonte">A+</button>
           <select value={tema} onChange={(e)=>mudarTema(e.target.value)} aria-label="Tema de leitura">
             <option value="claro">Claro</option><option value="sepia">Sépia</option><option value="escuro">Escuro</option>
           </select>
+          <button type="button" onClick={alternarMarca} aria-pressed={marks.includes(pg)} title="Marcar página">{marks.includes(pg)?'🔖':'🏷️'}</button>
         </div>
       </header>
-      <div className="quiz-progress"><div style={{ width: `${((idxSeguro + 1) / chapters.length) * 100}%` }} /></div>
-      <article className="reader" style={{fontSize:(fonte/100*1.12)+'rem'}} onCopy={bloquear} onCut={bloquear} onContextMenu={bloquear} onDragStart={bloquear} onSelect={bloquear}>
-        <div className="watermark" aria-hidden="true">{Array.from({ length: 12 }).map((_, i) => <span key={i}>{email}</span>)}</div>
-        <p className="badge">{book.collection_name}</p>
-        <h2>{cap.title}</h2>
-        {idxSeguro === 0 && <BookCover book={book} className="reader-cover" loading="eager" alt={`Capa de ${book.title}`} />}
-        {String(cap.body).split('\n').filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}
-        <p className="fineprint">Leitura pessoal de {email}. Este conteúdo é protegido e não deve ser copiado ou compartilhado.</p>
-      </article>
-      <nav className="reader-nav">
-        <button className="btn btn-ghost" disabled={idxSeguro === 0} onClick={() => {setIdx(idxSeguro - 1);window.scrollTo({top:0});}}>← Anterior</button>
-        <select value={idxSeguro} onChange={(e) => {setIdx(Number(e.target.value));window.scrollTo({top:0});}} aria-label="Capítulos">
-          {chapters.map((c, i) => <option key={i} value={i}>{i + 1}. {c.title}</option>)}
-        </select>
-        <button className="btn btn-gold" disabled={idxSeguro >= chapters.length - 1} onClick={() => {setIdx(idxSeguro + 1);window.scrollTo({top:0});}}>Próximo →</button>
-      </nav>
+
+      {toc&&<aside className="kindle-toc" aria-label="Sumário do livro">
+        <h3>{book.title}</h3>
+        {chapters.map((c,i)=>{const first=pages.findIndex(x=>x.chapter===i);return(
+          <button key={i} type="button" className={atual.chapter===i?'active':''} onClick={()=>{ir(first);setToc(false);}}>
+            <span>{i+1}. {c.title}</span><em>pág. {first+1}</em></button>);})}
+        {marks.length>0&&<><h4>🔖 Suas marcas</h4>{marks.map(m=><button key={m} type="button" onClick={()=>{ir(m);setToc(false);}}><span>Página {m+1}</span><em>{pages[m]?.title}</em></button>)}</>}
+      </aside>}
+
+      <main className="kindle-stage"
+        onTouchStart={(e)=>{touchX.current=e.touches[0].clientX}}
+        onTouchEnd={(e)=>{if(touchX.current==null)return;const dx=e.changedTouches[0].clientX-touchX.current;touchX.current=null;if(Math.abs(dx)>45)virar(dx<0?1:-1);}}>
+        <button type="button" className="kindle-zone left" aria-label="Página anterior" onClick={()=>virar(-1)} />
+        <article key={pg} className={`kindle-page flip-${dir>0?'next':'prev'}`} style={{fontSize:(fonte/100*1.08)+'rem'}}
+          onCopy={(e)=>e.preventDefault()} onContextMenu={(e)=>e.preventDefault()}>
+          <div className="watermark" aria-hidden="true">{Array.from({length:9}).map((_,i)=><span key={i}>{email}</span>)}</div>
+          <p className="kindle-chapter">{book.collection_name} · {atual.title}</p>
+          {pg===0&&<><BookCover book={book} className="reader-cover" loading="eager" alt={`Capa de ${book.title}`} />
+            <h2 className="kindle-title">{book.title}</h2><p className="kindle-author">{catalogo.autor} · Volume {book.id}</p></>}
+          {primeiraDoCapitulo&&pg!==0&&<h2 className="kindle-h">{atual.title}</h2>}
+          {atual.paras.map((par,i)=><p key={i}>{par}</p>)}
+          <footer className="kindle-foot"><span>{email}</span><span>{pg+1}</span></footer>
+        </article>
+        <button type="button" className="kindle-zone right" aria-label="Próxima página" onClick={()=>virar(1)} />
+      </main>
+
+      <footer className="kindle-bottom">
+        <button type="button" className="btn btn-ghost" disabled={pg===0} onClick={()=>virar(-1)}>← Anterior</button>
+        <div className="kindle-progress" aria-label={`Progresso ${percent}%`}>
+          <input type="range" min="0" max={Math.max(0,total-1)} value={pg} onChange={(e)=>ir(Number(e.target.value))} aria-label="Ir para página" />
+          <span>Página {pg+1} de {total} · {percent}%{minutosRestantes?` · faltam ~${minutosRestantes} min`:''}</span>
+        </div>
+        <button type="button" className="btn btn-gold" disabled={pg>=total-1} onClick={()=>virar(1)}>{pg>=total-1?'Fim ✓':'Folhear →'}</button>
+      </footer>
+      <p className="fineprint kindle-note">Leitura pessoal de {email}, dentro da sua biblioteca — sem download do PDF. Toque nas laterais ou arraste para folhear. A proteção dificulta cópia e compartilhamento; capturas de tela do aparelho não podem ser bloqueadas totalmente na web, por isso cada página leva sua marca.</p>
     </div>
   );
 }
