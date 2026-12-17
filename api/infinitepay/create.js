@@ -47,7 +47,7 @@ export default async function handler(req, res) {
   // o pagamento: o webhook/retorno confirmam e o admin libera o acesso.
   const order_saved = await insertOrder({
     id: order_nsu, customer_name: name, email, whatsapp,
-    offer_id: String(body.offer_id), book_id: offer.book_id,
+    offer_id: offer.id, book_id: offer.book_id, book_ids: offer.book_ids || null,
     amount: offer.price_cents / 100, status: 'aguardando_pagamento',
     notes: `InfinitePay · ${offer.description}`,
   });

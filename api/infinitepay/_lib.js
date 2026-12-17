@@ -86,14 +86,23 @@ async function supabase(path, method, body) {
 
 export async function insertOrder(row) {
   if (!supabaseServerConfigured()) return false;
-  try { return await supabase('orders', 'POST', row); } catch { return false; }
+  try {
+    if (await supabase('orders', 'POST', row)) return true;
+    // Antes da migration book_ids: salva sem a coluna (carrinho fica em notes).
+    const { book_ids, ...semBookIds } = row;
+    return book_ids ? supabase('orders', 'POST', semBookIds) : false;
+  } catch { return false; }
 }
 
 export async function markOrderPaid(orderNsu) {
   if (!supabaseServerConfigured() || !orderNsu) return false;
   try {
-    return await supabase(`orders?id=eq.${encodeURIComponent(orderNsu)}`, 'PATCH',
-      { status: 'pago', updated_at: new Date().toISOString() });
+    const now = new Date().toISOString();
+    const ok = await supabase(`orders?id=eq.${encodeURIComponent(orderNsu)}`, 'PATCH',
+      { status: 'pago', paid_at: now, updated_at: now });
+    // Antes da migration paid_at, não bloqueia a confirmação do pagamento.
+    return ok || supabase(`orders?id=eq.${encodeURIComponent(orderNsu)}`, 'PATCH',
+      { status: 'pago', updated_at: now });
   } catch { return false; }
 }
 
