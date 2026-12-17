@@ -1,4 +1,4 @@
-/* Série AppFácil — service worker do PWA.
+/* AppFácil Livros — service worker do PWA.
    Estratégia segura:
    - Nunca cacheia /api/, Supabase, InfinitePay nem requisições que não sejam GET.
    - Navegação: rede primeiro (site sempre atual), cache como reserva offline.
@@ -6,7 +6,7 @@
    - Capas/imagens: cache primeiro com atualização em segundo plano.
    Atualização: nova versão fica "waiting"; a página avisa e, ao confirmar,
    manda SKIP_WAITING e recarrega uma vez. */
-const VERSION = 'appfacil-pwa-v1';
+const VERSION = 'appfacil-livros-pwa-v2';
 const SHELL_CACHE = `${VERSION}-shell`;
 const ASSET_CACHE = `${VERSION}-assets`;
 const IMAGE_CACHE = `${VERSION}-images`;
@@ -14,7 +14,8 @@ const SHELL = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
-  '/logo-appfacil.png',
+  '/logo-appfacil-livros.png',
+  '/logo-appfacil-livros-clara.png',
   '/capa-fallback.jpg',
   '/icons/icon-192.png',
   '/icons/icon-512.png',

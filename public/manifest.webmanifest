@@ -1,1 +1,79 @@
-{"background_color":"#fffaf2","categories":["books","business","education","shopping"],"description":"31 livros práticos para o seu negócio vender mais, lucrar mais e crescer. Compre e leia na Minha Biblioteca, direto do aplicativo.","dir":"ltr","display":"standalone","display_override":["window-controls-overlay","standalone","minimal-ui"],"icons":[{"purpose":"any","sizes":"192x192","src":"/icons/icon-192.png","type":"image/png"},{"purpose":"any","sizes":"512x512","src":"/icons/icon-512.png","type":"image/png"},{"purpose":"maskable","sizes":"192x192","src":"/icons/maskable-192.png","type":"image/png"},{"purpose":"maskable","sizes":"512x512","src":"/icons/maskable-512.png","type":"image/png"}],"id":"/","lang":"pt-BR","name":"Série AppFácil — Loja de Livros","orientation":"any","scope":"/","short_name":"AppFácil","shortcuts":[{"description":"Abrir meus livros e continuar lendo","icons":[{"sizes":"96x96","src":"/icons/shortcut-biblioteca.png","type":"image/png"}],"name":"Minha Biblioteca","short_name":"Biblioteca","url":"/minha-biblioteca?source=pwa-shortcut"},{"description":"Ver os 31 livros da Série AppFácil","icons":[{"sizes":"96x96","src":"/icons/shortcut-catalogo.png","type":"image/png"}],"name":"Catálogo de livros","short_name":"Catálogo","url":"/?source=pwa-shortcut#catalogo"}],"start_url":"/?source=pwa","theme_color":"#102f4c"}
+{
+  "background_color": "#fffaf2",
+  "categories": [
+    "books",
+    "business",
+    "education",
+    "shopping"
+  ],
+  "description": "AppFácil Livros, loja especialista em livros: 31 livros práticos da Série AppFácil para vender mais, lucrar mais e crescer. Compre e leia na Minha Biblioteca.",
+  "dir": "ltr",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "/icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "/icons/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "192x192",
+      "src": "/icons/maskable-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "/icons/maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "id": "/",
+  "lang": "pt-BR",
+  "name": "AppFácil Livros",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "AppFácil Livros",
+  "shortcuts": [
+    {
+      "description": "Abrir meus livros e continuar lendo",
+      "icons": [
+        {
+          "sizes": "96x96",
+          "src": "/icons/shortcut-biblioteca.png",
+          "type": "image/png"
+        }
+      ],
+      "name": "Minha Biblioteca",
+      "short_name": "Biblioteca",
+      "url": "/minha-biblioteca?source=pwa-shortcut"
+    },
+    {
+      "description": "Ver os 31 livros da AppFácil Livros",
+      "icons": [
+        {
+          "sizes": "96x96",
+          "src": "/icons/shortcut-catalogo.png",
+          "type": "image/png"
+        }
+      ],
+      "name": "Catálogo de livros",
+      "short_name": "Catálogo",
+      "url": "/?source=pwa-shortcut#catalogo"
+    }
+  ],
+  "start_url": "/?source=pwa",
+  "theme_color": "#fffaf2"
+}
