@@ -2,7 +2,14 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- PWA: aplicativo instalável no Android, iOS e PC -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="AppFácil" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="application-name" content="Série AppFácil" />
     <title>Série AppFácil — 31 livros para o seu negócio vender mais</title>
     <meta name="description" content="31 livros práticos em 4 coleções: Vendas e Marketing Digital, Gestão e Finanças, Tecnologia e IA, Desenvolvimento e Crescimento. Livro avulso a partir de R$ 29,90 ou catálogo completo por R$ 497." />
     <meta name="theme-color" content="#102f4c" />
@@ -10,8 +17,9 @@
     <meta property="og:title" content="Série AppFácil — Negócios Digitais na Prática" />
     <meta property="og:description" content="31 livros práticos para pequenos negócios: vendas, gestão, tecnologia e crescimento. Catálogo completo por R$ 497 (de R$ 897)." />
     <meta property="og:image" content="/logo-appfacil.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
     <link rel="icon" type="image/jpeg" href="/favicon.jpg" />
-    <link rel="apple-touch-icon" href="/favicon.jpg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
   </head>
   <body>
     <div id="root"></div>
