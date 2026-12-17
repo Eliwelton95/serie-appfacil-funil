@@ -35,7 +35,7 @@ Local: copie `.env.example` para `.env` e preencha. Rodar: `npm install && npm r
 Publicar: commit no GitHub → a Vercel republica sozinha.
 
 ## Como entregar um livro vendido
-1. Cliente paga (WhatsApp/Pix, como hoje) → marque o pedido como **pago** no `/admin`.
+1. Cliente paga pela **InfinitePay** (Pix ou cartão em até 12x) → pedido fica **pago** (webhook/retorno) ou marque como **pago** no `/admin`.
 2. Aba **Acessos** → e-mail do cliente + livro, coleção ou catálogo completo → **Liberar acesso**.
 3. Avise o cliente: entrar em `/minha-biblioteca` com aquele e-mail e tocar no link que chega.
 4. Revogar: aba Acessos → **Revogar** (o livro some da biblioteca dele na hora).
@@ -55,27 +55,30 @@ A proteção real é: sem arquivo, acesso por e-mail, revogação imediata e con
 Ver seção final de `LEIA-ME-VERCEL.txt`: criar admin, rodar os SQL privados
 de capítulos (fora do GitHub), liberar catálogo de teste para
 eliweltonoliver1995@gmail.com, testar magic link, fluxo
-pedido → pago → liberar acesso, domínio, Pix/checkout e links Amazon.
+pedido → pago → liberar acesso, domínio, InfinitePay e links Amazon.
 
 
-## Pagamentos integrados (Pix + cartão)
-O checkout registra o pedido no Supabase (ou local) e oferece:
-- **Pix copia e cola** gerado com valor e código do pedido, se `VITE_PIX_KEY` estiver
-  configurada na Vercel (com `VITE_PIX_NAME` e `VITE_PIX_CITY`). Sem chave, o cliente
-  recebe a chave pelo WhatsApp. Nunca coloque chave de outra pessoa.
-- **Cartão** por link de pagamento do provedor: configure `VITE_PAYMENT_LINK` ou links
-  por oferta (`VITE_PAYMENT_LINK_CATALOGO_COMPLETO`, `..._COLECAO_VENDAS`, `..._AVULSO`
-  etc.) com links criados no Mercado Pago, Stripe ou similar. O cartão é digitado só
-  na página do provedor — nunca neste site.
-- **WhatsApp** como reserva e para envio do comprovante.
+## Pagamentos: InfinitePay (Pix ou cartão em até 12x)
+Checkout integrado da InfinitePay, brasileiro:
+- Front: **Comprar agora** → modal com nome/e-mail → `POST /api/infinitepay/create`
+  → redireciona para a página de pagamento da InfinitePay (Pix ou cartão em até 12x).
+- Servidor (funções em `api/infinitepay/`): valida oferta/livro e preço em centavos
+  a partir do catálogo (livro avulso 2990, coleções 11990–19990, catálogo completo
+  49700) — o navegador nunca manda preço. Cria o link em
+  `POST https://api.checkout.infinitepay.io/links` com `handle`, `items`,
+  `order_nsu`, `redirect_url` (`/pagamento-concluido`), `webhook_url` e `customer`.
+- Retorno `/pagamento-concluido` e webhook confirmam em `POST /payment_check`
+  (`paid: true`). A página de retorno **não libera acesso sozinha**: mostra o
+  status; quem libera é o admin no `/admin` (botão **Liberar acesso**), como hoje.
+- Pedido no Supabase: se `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` estiverem na
+  Vercel, o servidor grava o pedido como `aguardando_pagamento` e marca `pago`
+  na confirmação. Sem isso, o pagamento funciona igual e a liberação é manual.
 
-Variáveis `VITE_*` são públicas no navegador: só coloque chave Pix de recebimento e
-links públicos de pagamento. Nunca coloque token secreto, service_role ou senha.
-
-### Confirmação automática (próxima etapa, exige provedor)
-Hoje a confirmação é: cliente paga → envia comprovante → admin marca **pago** →
-botão **Liberar acesso**. Para aprovar sozinho, crie conta no Mercado Pago/Stripe,
-gere credenciais de servidor e um webhook (função serverless na Vercel, fora do
-front-end) que valide a assinatura do provedor, marque `orders.status='pago'` e
-insira em `entitlements` usando service_role guardada só no servidor. Sem esse
-webhook, não prometa aprovação automática.
+### O que falta para vender de verdade
+1. Conta InfinitePay com **checkout integrado habilitado** (app/painel InfinitePay).
+2. Na Vercel (Production e Preview): `INFINITEPAY_HANDLE` = InfiniteTag **sem "$"** (a do Eliwelton, `$pagamentos_sa-wuw`, já é o padrão no código; a env permite trocar).
+   `INFINITEPAY_API_KEY` é opcional (opções avançadas) e fica **só no servidor** —
+   nunca com prefixo `VITE_`, nunca no GitHub/chat.
+3. Redeploy e teste de compra real de R$ 29,90 (Pix e cartão), conferindo retorno,
+   webhook, pedido no `/admin` e liberação na Minha Biblioteca.
+Se a InfiniteTag padrão/env estiver errada ou o checkout integrado não estiver habilitado, o checkout mostra aviso honesto e oferece WhatsApp.
