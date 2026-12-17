@@ -2,7 +2,7 @@
 create extension if not exists pgcrypto;
 
 create table if not exists public.books(
-  id int primary key check(id between 1 and 30), slug text unique not null,
+  id int primary key check(id between 1 and 31), slug text unique not null,
   title text not null, collection text not null, collection_name text not null,
   pages int check(pages>0), description text, price numeric(10,2) not null default 29.90 check(price>=0),
   amazon_url text default '', active boolean not null default true, cover text,
@@ -70,3 +70,68 @@ create policy admin_quiz on public.quiz_responses for all using(public.is_admin(
 create policy admin_clicks on public.clicks for all using(public.is_admin()) with check(public.is_admin());
 create policy admin_orders on public.orders for all using(public.is_admin()) with check(public.is_admin());
 create policy admin_admins on public.app_admins for all using(public.is_admin()) with check(public.is_admin());
+
+-- ===== Área do cliente: perfis, acessos (entitlements), progresso e capítulos =====
+-- Se o banco já existia com limite de 30 livros, libera o Volume 31:
+alter table public.books drop constraint if exists books_id_check;
+alter table public.books add constraint books_id_check check(id between 1 and 31);
+
+create table if not exists public.profiles(
+  user_id uuid primary key, email text unique not null, name text, whatsapp text,
+  created_at timestamptz not null default now(), updated_at timestamptz not null default now());
+-- Acesso liberado pelo admin. scope: book (book_id), collection (collection) ou catalog (tudo).
+create table if not exists public.entitlements(
+  id uuid primary key default gen_random_uuid(),
+  user_email text not null check(position('@' in user_email)>1),
+  scope text not null check(scope in('book','collection','catalog')),
+  book_id int references public.books(id) on delete cascade,
+  collection text check(collection in('vendas','gestao','tecnologia','desenvolvimento')),
+  active boolean not null default true, source text default 'admin', order_id uuid references public.orders(id) on delete set null,
+  created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
+  check((scope='book' and book_id is not null) or (scope='collection' and collection is not null) or scope='catalog'));
+create table if not exists public.reading_progress(
+  user_email text not null, book_id int not null references public.books(id) on delete cascade,
+  chapter int not null default 0, total_chapters int, percent int check(percent between 0 and 100),
+  updated_at timestamptz not null default now(), primary key(user_email, book_id));
+-- Conteúdo completo POR CAPÍTULO (nunca PDF público). Cliente só lê capítulo de livro liberado p/ ele.
+create table if not exists public.book_chapters(
+  id uuid primary key default gen_random_uuid(),
+  book_id int not null references public.books(id) on delete cascade,
+  position int not null, title text not null, body text not null,
+  created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
+  unique(book_id, position));
+create index if not exists entitlements_email_idx on public.entitlements(lower(user_email)) where active;
+create index if not exists chapters_book_idx on public.book_chapters(book_id, position);
+
+create or replace function public.my_email() returns text language sql stable as
+$$ select lower(coalesce(auth.jwt() ->> 'email','')) $$;
+create or replace function public.has_book_access(p_book_id int) returns boolean language sql stable security definer set search_path=public as
+$$ select public.is_admin() or exists(
+     select 1 from public.entitlements e join public.books b on b.id=p_book_id
+     where e.active and lower(e.user_email)=public.my_email()
+       and (e.scope='catalog' or (e.scope='book' and e.book_id=p_book_id)
+            or (e.scope='collection' and e.collection=b.collection))) $$;
+
+alter table public.profiles enable row level security;
+alter table public.entitlements enable row level security;
+alter table public.reading_progress enable row level security;
+alter table public.book_chapters enable row level security;
+do $$ declare r record; begin
+  for r in select policyname,tablename from pg_policies where schemaname='public'
+    and tablename in('profiles','entitlements','reading_progress','book_chapters')
+  loop execute format('drop policy if exists %I on public.%I',r.policyname,r.tablename); end loop;
+end $$;
+-- Cliente: só o próprio perfil, próprios acessos, próprio progresso, capítulos liberados
+create policy profile_own on public.profiles for all
+  using(user_id=auth.uid() or public.is_admin()) with check(user_id=auth.uid() or public.is_admin());
+create policy entitlements_own_read on public.entitlements for select
+  using(lower(user_email)=public.my_email() or public.is_admin());
+create policy progress_own on public.reading_progress for all
+  using(lower(user_email)=public.my_email() or public.is_admin())
+  with check(lower(user_email)=public.my_email() or public.is_admin());
+create policy chapters_entitled_read on public.book_chapters for select
+  using(public.has_book_access(book_id));
+-- Admin (tabela app_admins): tudo
+create policy admin_entitlements on public.entitlements for all using(public.is_admin()) with check(public.is_admin());
+create policy admin_chapters on public.book_chapters for all using(public.is_admin()) with check(public.is_admin());
+create policy admin_progress on public.reading_progress for all using(public.is_admin()) with check(public.is_admin());
