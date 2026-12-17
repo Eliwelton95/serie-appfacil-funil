@@ -74,7 +74,7 @@ export function Biblioteca() {
   return (
     <div className="page">
       <header className="topbar">
-        <a className="brand" href="/"><img src="/logo-appfacil.png" alt="Série AppFácil" /></a>
+        <a className="brand" href="/"><img src="/logo-appfacil-livros.png" alt="AppFácil Livros" /></a>
         <nav><a className="btn btn-ghost btn-small" href="/">Ver catálogo</a>
           {logado && <button className="btn btn-ghost btn-small" onClick={sair}>Sair</button>}</nav>
       </header>
@@ -102,7 +102,7 @@ export function Biblioteca() {
               <div className="quiz-box">
                 <h3>Nenhum livro liberado ainda</h3>
                 <p className="section-sub">Se você já comprou, confira se entrou com o mesmo e-mail da compra. Se ainda não comprou, escolha no catálogo ou chame no WhatsApp.</p>
-                <a className="btn btn-gold" href={waLink('Olá! Quero comprar um livro da Série AppFácil e ler na Minha Biblioteca.')} target="_blank" rel="noreferrer">💬 Falar no WhatsApp</a>
+                <a className="btn btn-gold" href={waLink('Olá! Quero comprar um livro na AppFácil Livros e ler na Minha Biblioteca.')} target="_blank" rel="noreferrer">💬 Falar no WhatsApp</a>
               </div>
             ) : (
               <div className="grid grid-books">

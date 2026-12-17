@@ -109,10 +109,10 @@ export function InstallBanner() {
   if (!visible) return null;
 
   return (
-    <div className="install-banner" role="dialog" aria-label="Baixar o aplicativo Série AppFácil">
+    <div className="install-banner" role="dialog" aria-label="Baixar o aplicativo AppFácil Livros">
       <img src="/icons/icon-192.png" alt="" />
       <div className="install-banner-text">
-        <strong>Baixe o aplicativo Série AppFácil</strong>
+        <strong>Baixe o aplicativo AppFácil Livros</strong>
         {ios ? (
           <span>
             {isSafariIOS() ? 'No Safari: toque em ' : 'Abra no Safari e toque em '}

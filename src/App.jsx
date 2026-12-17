@@ -66,7 +66,7 @@ function StoreHeader({busca,setBusca,onCategoria,cartCount,onCart}){
  };
  return <div className="store-head-wrap"><header className="store-head">
   <button ref={menuBtnRef} type="button" className="menu-btn" onClick={()=>setMenuOpen(true)} aria-label="Abrir menu de seções e categorias" aria-expanded={menuOpen} aria-controls="menu-lateral"><span aria-hidden="true">☰</span><span className="menu-btn-text">Menu</span></button>
-  <a className="brand store-brand" href="/" aria-label="Série AppFácil — loja de livros"><img src="/logo-appfacil.png" alt="Série AppFácil"/></a>
+  <a className="brand store-brand" href="/" aria-label="AppFácil Livros — loja especialista em livros"><img src="/logo-appfacil-livros.png" alt="AppFácil Livros"/></a>
   <div className="deliver-box"><span>Entrega digital</span><strong>Na Minha Biblioteca</strong></div>
   <form className="store-search" onSubmit={submit} role="search">
     <select aria-label="Categoria" onChange={(e)=>onCategoria&&onCategoria(e.target.value)} defaultValue="todas"><option value="todas">Todos</option>{catalogo.collections.map(c=><option key={c.id} value={c.id}>{c.nome}</option>)}</select>
@@ -86,7 +86,7 @@ function StoreHeader({busca,setBusca,onCategoria,cartCount,onCart}){
       <div><span>Olá, leitor 👋</span><strong>Seções e categorias</strong></div>
       <button ref={closeBtnRef} type="button" className="menu-close" onClick={closeMenu} aria-label="Fechar menu">✕</button>
     </div>
-    <a className="menu-logo" href="/" onClick={()=>setMenuOpen(false)} aria-label="Série AppFácil — início"><img src="/logo-appfacil.png" alt="Série AppFácil"/></a>
+    <a className="menu-logo" href="/" onClick={()=>setMenuOpen(false)} aria-label="AppFácil Livros — início"><img src="/logo-appfacil-livros.png" alt="AppFácil Livros"/></a>
     <nav className="menu-nav" aria-label="Seções da loja">
       <a href="/" onClick={()=>setMenuOpen(false)}><span>🏠 Início</span><span aria-hidden="true">›</span></a>
       <button type="button" onClick={()=>goSection('catalogo')}><span>📚 Catálogo completo</span><em>{catalogo.books.length} livros</em></button>
@@ -99,7 +99,7 @@ function StoreHeader({busca,setBusca,onCategoria,cartCount,onCart}){
       <button type="button" onClick={openCart}><span>🛒 Carrinho</span><em>{cartCount} {cartCount===1?'item':'itens'}</em></button>
       <button type="button" onClick={installApp}><span>📲 Instalar aplicativo</span><span aria-hidden="true">›</span></button>
       {installHint&&<p className="menu-install-hint" role="status">{installHint}</p>}
-      <a href={waLink('Olá! Vim pelo site da Série AppFácil e quero saber mais sobre os livros.')} target="_blank" rel="noreferrer"><span>💬 WhatsApp</span><span aria-hidden="true">›</span></a>
+      <a href={waLink('Olá! Vim pela AppFácil Livros e quero saber mais sobre os livros.')} target="_blank" rel="noreferrer"><span>💬 WhatsApp</span><span aria-hidden="true">›</span></a>
     </nav>
     <p className="menu-admin"><a href="/admin">Área do autor</a></p>
    </aside>
@@ -251,7 +251,7 @@ function Funil() {
       {/* ---------- HERO ---------- */}
       <section className="hero store-hero">
         <div className="hero-glow" />
-        <p className="badge">Negócios Digitais na Prática</p>
+        <p className="badge">AppFácil Livros · especialista em livros</p>
         <div className="hero-30">31</div>
         <h1>livros práticos para o seu negócio <span className="gold">vender mais, lucrar mais</span> e crescer</h1>
         <p className="hero-sub">
@@ -399,18 +399,18 @@ function Funil() {
       </section>
 
       <footer className="footer">
-        <img className="footer-logo" src="/logo-appfacil.png" alt="Série AppFácil" /><p><strong>Negócios Digitais na Prática</strong></p>
+        <img className="footer-logo" src="/logo-appfacil-livros-clara.png" alt="AppFácil Livros" /><p><strong>Loja especialista em livros</strong> · Série AppFácil — Negócios Digitais na Prática</p>
         <p>Autor: {catalogo.autor} · WhatsApp comercial: {catalogo.whatsapp_display}</p>
         <p className="fineprint">Livros digitais com leitura na Minha Biblioteca. Pagamento pela InfinitePay (Pix ou cartão em até 12x) ou combinado pelo WhatsApp. <a href="/admin">Área do autor</a></p>
       </footer>
 
-      <a className="whats-float" href={waLink('Olá! Vim pelo site da Série AppFácil e quero saber mais sobre os livros.')}
+      <a className="whats-float" href={waLink('Olá! Vim pela AppFácil Livros e quero saber mais sobre os livros.')}
          target="_blank" rel="noreferrer" aria-label="Falar no WhatsApp"
          onClick={() => track('whatsapp_click', { source: 'flutuante' })}>💬</a>
 
       {aviso && <div className="toast" role="status" aria-live="polite">{aviso}</div>}
 
-      {cartOpen&&<CartDrawer open onClose={()=>setCartOpen(false)} onCheckout={(items,total)=>{setCartOpen(false); if(items.length===1)abrirPedido({...avulso,price:Number(items[0].price)},items[0]); else setPedido({offer:{id:'carrinho',title:items.length+' livros da Série AppFácil',price:total},book:null,books:items});}} />}
+      {cartOpen&&<CartDrawer open onClose={()=>setCartOpen(false)} onCheckout={(items,total)=>{setCartOpen(false); if(items.length===1)abrirPedido({...avulso,price:Number(items[0].price)},items[0]); else setPedido({offer:{id:'carrinho',title:items.length+' livros da AppFácil Livros',price:total},book:null,books:items});}} />}
       {pedido && (
         <OrderModal pedido={pedido} onClose={() => setPedido(null)} mostrarAviso={mostrarAviso} />
       )}
@@ -442,7 +442,7 @@ function BookPage({ bookId }) {
   const colecao = catalogo.collections.find((c) => c.id === book?.collection);
   const relacionados = books.filter((b) => b.collection === book?.collection && b.id !== bookId).slice(0, 4);
 
-  useEffect(() => { if (book) { document.title = `${book.title} — Série AppFácil`; track('book_view', { book_id: book.id, collection: book.collection, source: 'pagina-livro' }); } }, [bookId]); // eslint-disable-line
+  useEffect(() => { if (book) { document.title = `${book.title} — AppFácil Livros`; track('book_view', { book_id: book.id, collection: book.collection, source: 'pagina-livro' }); } }, [bookId]); // eslint-disable-line
   useEffect(() => {
     (async () => {
       try {
@@ -554,13 +554,13 @@ function BookPage({ bookId }) {
 
       <p style={{ textAlign: 'center', marginTop: 34 }}><a className="btn btn-ghost" href="/">← Voltar ao catálogo completo</a></p>
       <footer className="footer">
-        <img className="footer-logo" src="/logo-appfacil.png" alt="Série AppFácil" />
-        <p><strong>Negócios Digitais na Prática</strong> · Autor: {catalogo.autor}</p>
+        <img className="footer-logo" src="/logo-appfacil-livros-clara.png" alt="AppFácil Livros" />
+        <p><strong>Loja especialista em livros</strong> · Série AppFácil — Negócios Digitais na Prática · Autor: {catalogo.autor}</p>
         <p className="fineprint">Pagamento pela InfinitePay (Pix ou cartão em até 12x) e leitura na Minha Biblioteca.</p>
       </footer>
       <a className="whats-float" href={waLink(`Olá! Quero o livro "${book.title}" (Vol. ${book.id}).`)} target="_blank" rel="noreferrer" aria-label="Falar no WhatsApp">💬</a>
       {aviso && <div className="toast" role="status" aria-live="polite">{aviso}</div>}
-      {cartOpen&&<CartDrawer open onClose={()=>setCartOpen(false)} onCheckout={(items,total)=>{setCartOpen(false); if(items.length===1)setPedido({offer:{...avulso,price:Number(items[0].price)},book:items[0]}); else setPedido({offer:{id:'carrinho',title:items.length+' livros da Série AppFácil',price:total},book:null,books:items});}} />}
+      {cartOpen&&<CartDrawer open onClose={()=>setCartOpen(false)} onCheckout={(items,total)=>{setCartOpen(false); if(items.length===1)setPedido({offer:{...avulso,price:Number(items[0].price)},book:items[0]}); else setPedido({offer:{id:'carrinho',title:items.length+' livros da AppFácil Livros',price:total},book:null,books:items});}} />}
       {pedido && <OrderModal pedido={pedido} onClose={() => setPedido(null)} mostrarAviso={mostrarAviso} />}
     </div>
   );
@@ -637,7 +637,7 @@ function PagamentoConcluido() {
   }, []);
   return (
     <div className="page"><section className="section"><div className="quiz-box">
-      <img className="footer-logo" src="/logo-appfacil.png" alt="Série AppFácil" />
+      <img className="footer-logo footer-logo-light" src="/logo-appfacil-livros.png" alt="AppFácil Livros" />
       {estado === 'verificando' && <><div className="spinner" aria-hidden="true" /><h2>Confirmando seu pagamento...</h2><p className="section-sub">Só um instante, estamos conferindo com a InfinitePay.</p><div className="loading-lines" aria-hidden="true"><div className="skeleton" /><div className="skeleton" /><div className="skeleton" /></div></>}
       {estado === 'pago' && <><div className="success-icon">🎉</div><h2>Pagamento confirmado!</h2>
         <p className="section-sub">Obrigado! Seu acesso será liberado na Minha Biblioteca no e-mail informado na compra. Se ainda não aparecer, chame no WhatsApp com o comprovante.</p></>}
@@ -645,7 +645,7 @@ function PagamentoConcluido() {
         <p className="section-sub">Se você acabou de pagar, aguarde alguns instantes e recarregue esta página. Se pagou e continua assim, envie o comprovante no WhatsApp que liberamos seu acesso.</p></>}
       <div className="quiz-actions">
         <a className="btn btn-gold btn-big" href="/minha-biblioteca">📚 Ir para Minha Biblioteca</a>
-        <a className="btn btn-whats btn-big" href={waLink('Olá! Acabei de pagar pela InfinitePay e quero confirmar a liberação do meu acesso à Série AppFácil.')} target="_blank" rel="noreferrer">💬 Confirmar no WhatsApp</a>
+        <a className="btn btn-whats btn-big" href={waLink('Olá! Acabei de pagar pela InfinitePay e quero confirmar a liberação do meu acesso na AppFácil Livros.')} target="_blank" rel="noreferrer">💬 Confirmar no WhatsApp</a>
         <a className="btn btn-ghost" href="/">← Voltar ao catálogo</a>
       </div>
     </div></section></div>
@@ -764,8 +764,8 @@ function LeadForm({ interesse, setInteresse, mostrarAviso }) {
       <div className="quiz-box success">
         <div className="success-icon">🎉</div>
         <h2>Você entrou para a lista!</h2>
-        <p className="section-sub">Vamos te avisar das novidades e ofertas da Série AppFácil. Quer falar agora?</p>
-        <a className="btn btn-gold" href={waLink('Olá! Acabei de me cadastrar no site da Série AppFácil e quero saber mais.')}
+        <p className="section-sub">Vamos te avisar das novidades e ofertas da AppFácil Livros. Quer falar agora?</p>
+        <a className="btn btn-gold" href={waLink('Olá! Acabei de me cadastrar no site da AppFácil Livros e quero saber mais.')}
            target="_blank" rel="noreferrer" onClick={() => track('whatsapp_click', { source: 'lead' })}>
           💬 Chamar no WhatsApp
         </a>
@@ -798,7 +798,7 @@ function LeadForm({ interesse, setInteresse, mostrarAviso }) {
         </label>
         <label className="consent">
           <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-          <span>Autorizo a Série AppFácil a me enviar novidades e ofertas por e-mail/WhatsApp. Posso cancelar quando quiser. *</span>
+          <span>Autorizo a AppFácil Livros a me enviar novidades e ofertas por e-mail/WhatsApp. Posso cancelar quando quiser. *</span>
         </label>
         <button className="btn btn-gold btn-big" disabled={enviando}>
           {enviando ? 'Enviando...' : 'Quero receber as novidades'}
