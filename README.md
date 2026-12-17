@@ -67,12 +67,15 @@ Checkout integrado da InfinitePay, brasileiro:
   49700) — o navegador nunca manda preço. Cria o link em
   `POST https://api.checkout.infinitepay.io/links` com `handle`, `items`,
   `order_nsu`, `redirect_url` (`/pagamento-concluido`), `webhook_url` e `customer`.
-- Retorno `/pagamento-concluido` e webhook confirmam em `POST /payment_check`
-  (`paid: true`). A página de retorno **não libera acesso sozinha**: mostra o
-  status; quem libera é o admin no `/admin` (botão **Liberar acesso**), como hoje.
+- Retorno `/pagamento-concluido` e webhook confirmam em `POST /payment_check`.
+  Só `paid: true` marca o pedido como pago e libera o acesso automaticamente
+  (livro, coleção, catálogo ou um acesso por livro do carrinho), de forma
+  idempotente. Se o valor confirmado divergir do pedido, marca pago, **não**
+  libera e sinaliza revisão manual no `/admin`; o botão manual continua reserva.
 - Pedido no Supabase: se `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` estiverem na
-  Vercel, o servidor grava o pedido como `aguardando_pagamento` e marca `pago`
-  na confirmação. Sem isso, o pagamento funciona igual e a liberação é manual.
+  Vercel, o servidor grava o pedido como `aguardando_pagamento`, marca `pago`
+  e cria os acessos na confirmação. Sem isso, o pagamento funciona igual e a
+  liberação é manual. No admin, a origem aparece como automática ou manual.
 
 ### O que falta para vender de verdade
 1. Conta InfinitePay com **checkout integrado habilitado** (app/painel InfinitePay).
