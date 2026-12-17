@@ -74,7 +74,7 @@ export function Biblioteca() {
   return (
     <div className="page">
       <header className="topbar">
-        <a className="brand" href="/"><img src="/logo-appfacil.jpg" alt="Série AppFácil" /></a>
+        <a className="brand" href="/"><img src="/logo-appfacil.png" alt="Série AppFácil" /></a>
         <nav><a className="btn btn-ghost btn-small" href="/">Ver catálogo</a>
           {logado && <button className="btn btn-ghost btn-small" onClick={sair}>Sair</button>}</nav>
       </header>

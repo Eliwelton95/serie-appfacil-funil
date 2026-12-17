@@ -199,3 +199,6 @@ a{color:var(--blue)}
  .book-buy-box{margin:0 auto;text-align:left}
  .book-section .btn{align-self:stretch}
 }
+
+.brand img{background:transparent!important;border-radius:0!important;mix-blend-mode:multiply;object-fit:contain}
+@media(max-width:640px){.brand img{height:38px!important;max-width:52vw}}
