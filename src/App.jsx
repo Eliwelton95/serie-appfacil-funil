@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import catalogo from './catalogo.json';
 import Admin from './Admin.jsx';
 import { Biblioteca, Leitor } from './Library.jsx';
-import { fmtBRL, uuid, insertRow, track, fetchCatalogFromSupabase, supabaseConfigured, coverSrc, coverFallback, PIX_KEY, pixPayload, paymentLinkFor } from './lib.js';
+import { fmtBRL, uuid, insertRow, track, fetchCatalogFromSupabase, supabaseConfigured, coverSrc, coverFallback, PIX_KEY, pixPayload, paymentLinkFor, getCustomerSession, fetchMyEmail, fetchMyEntitlements, entitledBookIds } from './lib.js';
 
 const WHATSAPP = catalogo.whatsapp; // 5581982680294 (número comercial AppFácil)
 const waLink = (text) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
@@ -55,6 +55,8 @@ export default function App() {
   if (path === '/minha-biblioteca') return <Biblioteca />;
   const ler = path.match(/^\/ler\/(\d+)\/?$/);
   if (ler) return <Leitor bookId={ler[1]} />;
+  const livro = path.match(/^\/livro\/(\d+)\/?$/);
+  if (livro) return <BookPage bookId={Number(livro[1])} />;
   return <Funil />;
 }
 
@@ -63,7 +65,6 @@ function Funil() {
   const [offers, setOffers] = useState(catalogo.offers);
   const [busca, setBusca] = useState('');
   const [filtro, setFiltro] = useState('todas');
-  const [livroAberto, setLivroAberto] = useState(null);
   const [pedido, setPedido] = useState(null); // { offer, book? }
   const [aviso, setAviso] = useState('');
   const [interesse, setInteresse] = useState(''); // coleção pré-selecionada no formulário
@@ -102,14 +103,8 @@ function Funil() {
 
   const irPara = (ref) => ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-  const abrirLivro = (book) => {
-    track('book_view', { book_id: book.id, collection: book.collection });
-    setLivroAberto(book);
-  };
-
   const abrirPedido = (offer, book = null) => {
     track('offer_click', { offer_id: offer.id, book_id: book?.id ?? null, collection: offer.collection });
-    setLivroAberto(null);
     setPedido({ offer, book });
   };
 
@@ -203,14 +198,17 @@ function Funil() {
         {livrosFiltrados.length === 0 && <p className="empty">Nenhum livro encontrado com esse termo. Tente outra palavra 🙂</p>}
         <div className="grid grid-books">
           {livrosFiltrados.map((b) => (
-            <article key={b.id} className="card book-card" onClick={() => abrirLivro(b)}>
-              <img src={coverSrc(b)} alt={`Capa do livro ${b.title}`} loading="lazy"  onError={coverFallback} />
-              <div className="book-info">
-                <span className="book-collection">{colecaoInfo(b.collection)?.icone} {b.collection_name}</span>
-                <h3>{b.title}</h3>
-                <p className="book-meta">Vol. {b.id} · {b.pages} páginas</p>
-                <p className="book-price">{fmtBRL(b.price)}</p>
-              </div>
+            <article key={b.id} className="card book-card">
+              <a className="book-card-link" href={`/livro/${b.id}`} onClick={() => track('book_view', { book_id: b.id, collection: b.collection })}>
+                <img src={coverSrc(b)} alt={`Capa do livro ${b.title}`} loading="lazy" onError={coverFallback} />
+                <div className="book-info">
+                  <span className="book-collection">{colecaoInfo(b.collection)?.icone} {b.collection_name}</span>
+                  <h3>{b.title}</h3>
+                  <p className="book-meta">Vol. {b.id} · {b.pages} páginas</p>
+                  <p className="book-price">{fmtBRL(b.price)}</p>
+                  <span className="btn btn-gold btn-small">Ver sinopse e comprar</span>
+                </div>
+              </a>
             </article>
           ))}
         </div>
@@ -276,7 +274,7 @@ function Funil() {
       <footer className="footer">
         <img className="footer-logo" src="/logo-appfacil.jpg" alt="Série AppFácil" /><p><strong>Negócios Digitais na Prática</strong></p>
         <p>Autor: {catalogo.autor} · WhatsApp comercial: {catalogo.whatsapp_display}</p>
-        <p className="fineprint">Livros digitais com leitura na Minha Biblioteca. Pagamento por Pix/cartão ou combinado pelo WhatsApp. <a href="/admin">Área do autor</a></p>
+        <p className="fineprint">Livros digitais com leitura na Minha Biblioteca. Pagamento pelo Mercado Pago (Pix/cartão) ou combinado pelo WhatsApp. <a href="/admin">Área do autor</a></p>
       </footer>
 
       <a className="whats-float" href={waLink('Olá! Vim pelo site da Série AppFácil e quero saber mais sobre os livros.')}
@@ -285,11 +283,6 @@ function Funil() {
 
       {aviso && <div className="toast">{aviso}</div>}
 
-      {livroAberto && (
-        <BookModal book={livroAberto} colecao={colecaoInfo(livroAberto.collection)} coverSrc={coverSrc}
-                   onClose={() => setLivroAberto(null)}
-                   onQuero={() => abrirPedido(avulso, livroAberto)} />
-      )}
       {pedido && (
         <OrderModal pedido={pedido} onClose={() => setPedido(null)} mostrarAviso={mostrarAviso} />
       )}
@@ -297,37 +290,149 @@ function Funil() {
   );
 }
 
-// ---------------- Modal do livro ----------------
-function BookModal({ book, colecao, coverSrc, onClose, onQuero }) {
+// ---------------- Página individual do livro (/livro/:id) ----------------
+function BookPage({ bookId }) {
+  const [books, setBooks] = useState(catalogo.books);
+  const [offers, setOffers] = useState(catalogo.offers);
+  const [pedido, setPedido] = useState(null);
+  const [aviso, setAviso] = useState('');
+  const [liberado, setLiberado] = useState(false);
+
+  useEffect(() => {
+    fetchCatalogFromSupabase().then((data) => {
+      if (data) {
+        // Mantém sinopse/aprendizados do catálogo embutido se o banco não tiver esses campos.
+        const local = Object.fromEntries(catalogo.books.map((b) => [b.id, b]));
+        setBooks(data.books.filter((b) => b.active !== false).map((b) => ({ ...local[b.id], ...b, synopsis: b.synopsis || local[b.id]?.synopsis, learn: b.learn || local[b.id]?.learn, audience: b.audience || local[b.id]?.audience })));
+        setOffers(data.offers.filter((o) => o.active !== false));
+      }
+    });
+  }, []);
+
+  const book = books.find((b) => b.id === bookId) || catalogo.books.find((b) => b.id === bookId);
+  const avulso = offers.find((o) => o.id === 'avulso') || catalogo.offers.find((o) => o.id === 'avulso');
+  const colecao = catalogo.collections.find((c) => c.id === book?.collection);
+  const relacionados = books.filter((b) => b.collection === book?.collection && b.id !== bookId).slice(0, 4);
+
+  useEffect(() => { if (book) { document.title = `${book.title} — Série AppFácil`; track('book_view', { book_id: book.id, collection: book.collection, source: 'pagina-livro' }); } }, [bookId]); // eslint-disable-line
+  useEffect(() => {
+    (async () => {
+      try {
+        const sess = getCustomerSession();
+        if (!sess?.access_token) return;
+        const email = sess.email || (await fetchMyEmail(sess.access_token));
+        if (!email) return;
+        const ents = await fetchMyEntitlements(email, sess.access_token);
+        setLiberado(entitledBookIds(ents, catalogo.books).has(bookId));
+      } catch { /* sem sessão: mostra comprar */ }
+    })();
+  }, [bookId]);
+
+  const mostrarAviso = (t) => { setAviso(t); setTimeout(() => setAviso(''), 6000); };
+  if (!book) return (
+    <div className="page"><section className="section"><div className="quiz-box">
+      <h2>Livro não encontrado</h2><p className="section-sub">Esse volume não existe no catálogo.</p>
+      <a className="btn btn-gold" href="/">← Voltar ao catálogo</a>
+    </div></section></div>
+  );
+
+  const comprar = () => {
+    track('offer_click', { offer_id: avulso.id, book_id: book.id, collection: book.collection, source: 'pagina-livro' });
+    setPedido({ offer: { ...avulso, price: Number(book.price || avulso.price) }, book });
+  };
+
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <button className="modal-close" onClick={onClose} aria-label="Fechar">✕</button>
-        <div className="book-modal-body">
-          <img src={coverSrc(book)} alt={`Capa do livro ${book.title}`}  onError={coverFallback} />
-          <div>
-            <span className="book-collection">{colecao?.icone} {book.collection_name}</span>
-            <h3>{book.title}</h3>
-            <p className="book-meta">Volume {book.id} da Série AppFácil · {book.pages} páginas</p>
-            <p>{book.description}</p>
-            <p className="price-big gold">{fmtBRL(book.price)}</p>
-            <div className="modal-actions">
-              <button className="btn btn-gold" onClick={onQuero}>Quero este livro</button>
-              {book.amazon_url ? (
-                <a className="btn btn-ghost" href={book.amazon_url} target="_blank" rel="noreferrer"
-                   onClick={() => track('amazon_click', { book_id: book.id, collection: book.collection })}>
-                  Comprar na Amazon
-                </a>
-              ) : null}
-              <a className="btn btn-ghost" target="_blank" rel="noreferrer"
-                 href={waLink(`Olá! Quero saber mais sobre o livro "${book.title}" (Vol. ${book.id}) da Série AppFácil.`)}
-                 onClick={() => track('whatsapp_click', { book_id: book.id, collection: book.collection, source: 'livro' })}>
-                Tirar dúvida no WhatsApp
-              </a>
-            </div>
+    <div className="page book-page">
+      <header className="topbar">
+        <a className="brand" href="/" aria-label="Série AppFácil — início"><img src="/logo-appfacil.jpg" alt="Série AppFácil" /></a>
+        <nav>
+          <a className="btn btn-ghost btn-small" href="/">← Catálogo</a>
+          <a className="btn btn-ghost btn-small" href="/minha-biblioteca">📚 Minha Biblioteca</a>
+          <a className="btn btn-gold btn-small" href={waLink('Olá! Quero saber mais sobre os livros da Série AppFácil.')} target="_blank" rel="noreferrer">WhatsApp</a>
+        </nav>
+      </header>
+
+      <p className="book-breadcrumb"><a href="/">Início</a> › <a href="/#catalogo">{book.collection_name}</a> › Volume {book.id}</p>
+
+      <section className="book-hero">
+        <div className="book-cover-wrap">
+          <img className="book-cover-big" src={coverSrc(book)} alt={`Capa do livro ${book.title}`} onError={coverFallback} />
+        </div>
+        <div className="book-hero-info">
+          <span className="book-collection">{colecao?.icone} {book.collection_name}</span>
+          <h1>{book.title}</h1>
+          <p className="book-meta">Volume {book.id} da Série AppFácil · {book.pages} páginas · leitura na Minha Biblioteca</p>
+          <p className="book-synopsis-lead">{book.description}</p>
+          <div className="book-buy-box">
+            <div><span className="book-price-label">Livro avulso</span><strong className="price-big">{fmtBRL(book.price)}</strong>
+            <span className="book-pay-note">Pix ou cartão pelo Mercado Pago</span></div>
+            {liberado ? (
+              <a className="btn btn-gold btn-big" href={`/ler/${book.id}`}>📖 Ler agora na biblioteca</a>
+            ) : (
+              <button className="btn btn-gold btn-big" onClick={comprar}>🛒 Comprar agora — {fmtBRL(book.price)}</button>
+            )}
+            <a className="btn btn-ghost" href={waLink(`Olá! Quero saber mais sobre o livro "${book.title}" (Vol. ${book.id}) da Série AppFácil.`)}
+               target="_blank" rel="noreferrer" onClick={() => track('whatsapp_click', { book_id: book.id, collection: book.collection, source: 'pagina-livro' })}>
+              Tirar dúvida no WhatsApp
+            </a>
+            <p className="fineprint">Após a confirmação do pagamento, a leitura é liberada na sua Minha Biblioteca — sem baixar arquivo.</p>
           </div>
         </div>
-      </div>
+      </section>
+
+      <section className="book-sections">
+        <article className="card book-section">
+          <h2>📖 Sinopse</h2>
+          <p>{book.synopsis || book.description}</p>
+        </article>
+        <article className="card book-section">
+          <h2>🎯 O que você vai aprender</h2>
+          <ul className="learn-list">
+            {(book.learn || []).map((item) => <li key={item}>✅ {item}</li>)}
+          </ul>
+        </article>
+        <article className="card book-section">
+          <h2>👤 Para quem é</h2>
+          <p>{book.audience}</p>
+          <p className="book-meta">{book.pages} páginas · Coleção {book.collection_name} · Autor: {catalogo.autor}</p>
+          {liberado
+            ? <a className="btn btn-gold btn-big" href={`/ler/${book.id}`}>📖 Continuar lendo</a>
+            : <button className="btn btn-gold btn-big" onClick={comprar}>🛒 Comprar agora — {fmtBRL(book.price)}</button>}
+        </article>
+      </section>
+
+      {relacionados.length > 0 && (
+        <section className="section">
+          <h2>Da mesma coleção</h2>
+          <p className="section-sub">Continue a trilha de {book.collection_name}.</p>
+          <div className="grid grid-books">
+            {relacionados.map((b) => (
+              <article key={b.id} className="card book-card">
+                <a className="book-card-link" href={`/livro/${b.id}`}>
+                  <img src={coverSrc(b)} alt={`Capa do livro ${b.title}`} loading="lazy" onError={coverFallback} />
+                  <div className="book-info">
+                    <span className="book-collection">{colecao?.icone} {b.collection_name}</span>
+                    <h3>{b.title}</h3>
+                    <p className="book-meta">Vol. {b.id} · {b.pages} páginas</p>
+                    <p className="book-price">{fmtBRL(b.price)}</p>
+                    <span className="btn btn-gold btn-small">Ver sinopse e comprar</span>
+                  </div>
+                </a>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <p style={{ textAlign: 'center', marginTop: 34 }}><a className="btn btn-ghost" href="/">← Voltar ao catálogo completo</a></p>
+      <footer className="footer">
+        <img className="footer-logo" src="/logo-appfacil.jpg" alt="Série AppFácil" />
+        <p><strong>Negócios Digitais na Prática</strong> · Autor: {catalogo.autor}</p>
+        <p className="fineprint">Pagamento pelo Mercado Pago (Pix/cartão) e leitura na Minha Biblioteca.</p>
+      </footer>
+      <a className="whats-float" href={waLink(`Olá! Quero o livro "${book.title}" (Vol. ${book.id}).`)} target="_blank" rel="noreferrer" aria-label="Falar no WhatsApp">💬</a>
+      {aviso && <div className="toast">{aviso}</div>}
+      {pedido && <OrderModal pedido={pedido} onClose={() => setPedido(null)} mostrarAviso={mostrarAviso} />}
     </div>
   );
 }
@@ -398,7 +503,7 @@ function OrderModal({ pedido, onClose, mostrarAviso }) {
               <button className="btn btn-gold btn-big" disabled={enviando}>
                 {enviando ? 'Registrando pedido...' : metodo === 'pix' ? 'Gerar Pix e registrar pedido' : metodo === 'cartao' ? 'Registrar e ir para o cartão' : 'Registrar pedido'}
               </button>
-              <p className="fineprint">🔒 Não pedimos número de cartão aqui. Cartão é pago na página do provedor (Mercado Pago/Stripe).</p>
+              <p className="fineprint">🔒 Não pedimos número de cartão aqui. Cartão e Pix são pagos com segurança pelo Mercado Pago.</p>
             </form>
           </>
         ) : (

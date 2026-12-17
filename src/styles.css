@@ -171,3 +171,31 @@ a{color:var(--blue)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{.reader,.reader-nav{display:none!important}}
+
+/* Página individual do livro */
+.book-card-link{display:block;color:inherit;text-decoration:none;height:100%}
+.book-breadcrumb{color:var(--muted);font-size:.92rem;margin:20px 4px 4px}
+.book-hero{display:grid;grid-template-columns:minmax(240px,360px) 1fr;gap:34px;align-items:start;padding:26px 0 10px}
+.book-cover-wrap{position:sticky;top:96px}
+.book-cover-big{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:22px;border:4px solid #fff;box-shadow:0 30px 65px rgba(23,55,110,.35);background:linear-gradient(160deg,#e6fff4,#fff3cf);display:block}
+.book-hero-info h1{font-size:clamp(1.9rem,4.6vw,3.1rem);line-height:1.12;letter-spacing:-.02em;margin:8px 0 10px}
+.book-synopsis-lead{font-size:1.16rem;color:var(--muted);margin:14px 0 22px;max-width:640px}
+.book-buy-box{background:linear-gradient(135deg,rgba(255,255,255,.97),rgba(230,255,244,.94) 55%,rgba(255,243,207,.97));border:2px solid #ffd23f;border-radius:26px;padding:24px;display:grid;gap:13px;box-shadow:0 22px 52px rgba(255,150,0,.22);max-width:560px}
+.book-buy-box .price-big{display:block;line-height:1.05}
+.book-price-label{font-size:.82rem;font-weight:850;letter-spacing:.1em;text-transform:uppercase;color:#046c4e}
+.book-pay-note{color:var(--muted);font-weight:700;font-size:.94rem}
+.book-buy-box .fineprint{text-align:left;margin:0}
+.book-sections{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px;padding:34px 0 6px}
+.book-section{display:flex;flex-direction:column;gap:13px}
+.book-section h2{font-size:1.32rem}
+.book-section p{color:var(--muted)}
+.learn-list{list-style:none;display:grid;gap:11px;color:var(--text);font-weight:600}
+.book-section .btn{margin-top:auto;align-self:flex-start}
+@media(max-width:760px){
+ .book-hero{grid-template-columns:1fr;gap:22px;padding-top:16px}
+ .book-cover-wrap{position:static;max-width:300px;margin:0 auto;width:78%}
+ .book-hero-info{text-align:center}
+ .book-synopsis-lead{margin-left:auto;margin-right:auto}
+ .book-buy-box{margin:0 auto;text-align:left}
+ .book-section .btn{align-self:stretch}
+}

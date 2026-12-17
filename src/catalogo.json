@@ -41,7 +41,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/01-facebook-ads.jpg"
+      "cover": "/capas/01-facebook-ads.jpg",
+      "synopsis": "Do zero à primeira campanha que chama clientes no WhatsApp, com prints reais das telas da Meta. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Configurar a estrutura da conta e da campanha sem se perder nas telas da Meta",
+        "Escolher público, orçamento e criativo pensando em conversa no WhatsApp",
+        "Ler as métricas que importam e decidir o que pausar, manter ou escalar"
+      ],
+      "audience": "Quem quer anunciar no Facebook e Instagram e transformar clique em conversa e venda, mesmo começando do zero."
     },
     {
       "id": 2,
@@ -54,7 +61,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/02-chave-api-whatsapp.jpg"
+      "cover": "/capas/02-chave-api-whatsapp.jpg",
+      "synopsis": "Do zero à chave permanente da API oficial, com segurança, custos e prints reais passo a passo. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Entender o que é a API oficial do WhatsApp e quando ela vale a pena",
+        "Criar o aplicativo na Meta e gerar a chave permanente com segurança",
+        "Organizar custos, permissões e boas práticas para não perder o número"
+      ],
+      "audience": "Quem atende ou vende pelo WhatsApp e quer automatizar com a API oficial sem depender de atalhos arriscados."
     },
     {
       "id": 3,
@@ -67,7 +81,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/03-marketing-digital-funil-vendas.jpg"
+      "cover": "/capas/03-marketing-digital-funil-vendas.jpg",
+      "synopsis": "O funil completo: isca, captura, página de vendas, upsell, downsell, copy e plano de 30 dias. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Montar a jornada completa: isca, captura, página de vendas e oferta",
+        "Usar upsell e downsell para aumentar o valor de cada cliente",
+        "Executar um plano de 30 dias com copy e acompanhamento simples"
+      ],
+      "audience": "Quem vende produto ou serviço e quer um funil organizado em vez de postagens soltas sem processo."
     },
     {
       "id": 4,
@@ -80,7 +101,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/04-vendas-whatsapp.jpg"
+      "cover": "/capas/04-vendas-whatsapp.jpg",
+      "synopsis": "Atendimento que responde rápido, quebra objeção e fecha venda sem virar spam. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Responder rápido sem parecer robô e conduzir a conversa até o fechamento",
+        "Quebrar objeções de preço, prazo e confiança com mensagens prontas",
+        "Fazer follow-up e pós-venda sem virar spam"
+      ],
+      "audience": "Quem recebe pedidos no WhatsApp e perde venda por demora, resposta fraca ou falta de acompanhamento."
     },
     {
       "id": 5,
@@ -93,7 +121,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/05-habitos-quem-vende.jpg"
+      "cover": "/capas/05-habitos-quem-vende.jpg",
+      "synopsis": "Rotina, prospecção e constância: os hábitos diários de quem vende toda semana. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Criar uma rotina diária de prospecção que cabe na agenda real",
+        "Manter constância mesmo nos dias sem resposta",
+        "Medir atividades e ajustar a semana para vender toda semana"
+      ],
+      "audience": "Vendedores, autônomos e donos de negócio que dependem de indicação e querem previsibilidade."
     },
     {
       "id": 6,
@@ -106,7 +141,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/06-atendimento-fideliza.jpg"
+      "cover": "/capas/06-atendimento-fideliza.jpg",
+      "synopsis": "Transforme cliente atendido em cliente que volta, indica e compra de novo. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Atender de um jeito que o cliente lembra e indica",
+        "Recuperar cliente sumido e transformar compra única em recorrência",
+        "Criar padrão de atendimento para você e sua equipe"
+      ],
+      "audience": "Quem já tem clientes, mas sente que eles compram uma vez e não voltam."
     },
     {
       "id": 7,
@@ -119,7 +161,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/07-instagram-profissional.jpg"
+      "cover": "/capas/07-instagram-profissional.jpg",
+      "synopsis": "Perfil que vende, conteúdo com estratégia e crescimento sem depender de sorte. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Arrumar perfil, bio e destaques para o visitante entender e comprar",
+        "Planejar conteúdo que atrai, prova valor e chama para o WhatsApp",
+        "Crescer com estratégia, constância e leitura simples dos resultados"
+      ],
+      "audience": "Negócios locais e prestadores que usam Instagram, mas postam sem direção."
     },
     {
       "id": 8,
@@ -132,7 +181,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/08-copywriting.jpg"
+      "cover": "/capas/08-copywriting.jpg",
+      "synopsis": "Textos de anúncio, página e mensagem que fazem o cliente agir — sem exagero. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Escrever títulos e chamadas que fazem a pessoa parar e ler",
+        "Transformar benefício em desejo sem promessa exagerada",
+        "Criar textos de anúncio, página e mensagem com chamada clara"
+      ],
+      "audience": "Quem trava na hora de escrever para vender ou sente que o texto não convence."
     },
     {
       "id": 9,
@@ -145,7 +201,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/09-trafego-organico.jpg"
+      "cover": "/capas/09-trafego-organico.jpg",
+      "synopsis": "SEO local, vídeo curto, parcerias e conteúdo para atrair clientes sem pagar anúncio. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Ser encontrado no Google e nas buscas locais da sua cidade",
+        "Usar vídeo curto, conteúdo e parcerias para atrair sem anúncio",
+        "Criar uma rotina orgânica sustentável de captação"
+      ],
+      "audience": "Quem tem pouco orçamento e precisa de clientes sem depender só de tráfego pago."
     },
     {
       "id": 10,
@@ -158,7 +221,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/10-gatilhos-mentais.jpg"
+      "cover": "/capas/10-gatilhos-mentais.jpg",
+      "synopsis": "Como o cliente decide — e como vender com ética usando essa psicologia a seu favor. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Entender como o cliente decide antes de comprar",
+        "Usar prova, escassez honesta, autoridade e reciprocidade com ética",
+        "Aplicar gatilhos em anúncio, página e conversa sem manipular"
+      ],
+      "audience": "Quem quer vender mais entendendo a cabeça do cliente, sem truque sujo."
     },
     {
       "id": 11,
@@ -171,7 +241,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/11-administracao-pequeno-negocio.jpg"
+      "cover": "/capas/11-administracao-pequeno-negocio.jpg",
+      "synopsis": "Rotina, processos e organização para o negócio funcionar sem depender só de você. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Organizar rotina, tarefas e processos do dia a dia",
+        "Delegar sem perder o controle da qualidade",
+        "Criar controles simples para o negócio não depender só de você"
+      ],
+      "audience": "Donos de pequeno negócio que fazem tudo e vivem apagando incêndio."
     },
     {
       "id": 12,
@@ -184,7 +261,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/12-lucro-markup-precificacao.jpg"
+      "cover": "/capas/12-lucro-markup-precificacao.jpg",
+      "synopsis": "A conta completa para precificar produto, serviço e assinatura sem achismo. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Calcular custo completo, margem, markup e preço final sem achismo",
+        "Precificar produto, serviço e assinatura com a conta certa",
+        "Saber até onde pode dar desconto sem trabalhar de graça"
+      ],
+      "audience": "Quem vende, mas no fim do mês não sabe se realmente lucrou."
     },
     {
       "id": 13,
@@ -197,7 +281,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/13-controle-financeiro.jpg"
+      "cover": "/capas/13-controle-financeiro.jpg",
+      "synopsis": "Separe o pessoal da empresa e saiba exatamente para onde vai cada real. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Separar dinheiro pessoal e da empresa de uma vez",
+        "Registrar entradas e saídas sem planilha complicada",
+        "Enxergar para onde vai cada real e cortar vazamento"
+      ],
+      "audience": "Empreendedores que misturam contas e perdem o controle do caixa."
     },
     {
       "id": 14,
@@ -210,7 +301,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/14-fluxo-caixa.jpg"
+      "cover": "/capas/14-fluxo-caixa.jpg",
+      "synopsis": "Projeção de caixa, contas a pagar e receber e cobrança sem constrangimento. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Projetar o caixa das próximas semanas antes do aperto chegar",
+        "Organizar contas a pagar e receber com datas e responsáveis",
+        "Cobrar cliente atrasado sem constrangimento e sem perder a relação"
+      ],
+      "audience": "Quem vende a prazo, recebe parcelado ou vive com medo do vencimento."
     },
     {
       "id": 15,
@@ -223,7 +321,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/15-estoque-inteligente.jpg"
+      "cover": "/capas/15-estoque-inteligente.jpg",
+      "synopsis": "Comprar certo, girar o estoque e parar de deixar dinheiro parado na prateleira. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Comprar na quantidade certa e negociar melhor com fornecedor",
+        "Girar estoque parado e liberar dinheiro preso na prateleira",
+        "Controlar mínimo, máximo e ponto de reposição"
+      ],
+      "audience": "Lojas e negócios com produto físico que compram no impulso ou ficam sem mercadoria."
     },
     {
       "id": 16,
@@ -236,7 +341,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/16-indicadores-desempenho.jpg"
+      "cover": "/capas/16-indicadores-desempenho.jpg",
+      "synopsis": "Os números que mostram, todo mês, se o negócio está saudável ou vazando. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Escolher poucos indicadores que mostram a saúde do negócio",
+        "Acompanhar vendas, margem, caixa e clientes todo mês",
+        "Transformar número em decisão prática, não relatório bonito"
+      ],
+      "audience": "Quem quer parar de decidir no feeling e enxergar o negócio com clareza."
     },
     {
       "id": 17,
@@ -249,7 +361,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/17-formalizar-empresa.jpg"
+      "cover": "/capas/17-formalizar-empresa.jpg",
+      "synopsis": "MEI, CNPJ, nota fiscal e organização para crescer dentro das regras. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Entender MEI, CNPJ, nota fiscal e obrigações sem juridiquês",
+        "Organizar documentos e rotina para crescer dentro das regras",
+        "Saber quando formalizar e o que muda na prática"
+      ],
+      "audience": "Quem está informal ou formalizou, mas continua desorganizado."
     },
     {
       "id": 18,
@@ -262,7 +381,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/18-ia-pequenos-negocios.jpg"
+      "cover": "/capas/18-ia-pequenos-negocios.jpg",
+      "synopsis": "Onde a IA realmente ajuda no dia a dia — com prompts prontos para aplicar. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Descobrir onde a IA realmente economiza tempo no seu negócio",
+        "Usar prompts prontos para marketing, atendimento e gestão",
+        "Evitar erro, exagero e dependência cega da ferramenta"
+      ],
+      "audience": "Pequenos negócios curiosos com IA, mas sem saber por onde começar."
     },
     {
       "id": 19,
@@ -275,7 +401,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/19-chatgpt-empreendedores.jpg"
+      "cover": "/capas/19-chatgpt-empreendedores.jpg",
+      "synopsis": "Prompts práticos para marketing, atendimento, gestão e conteúdo do seu nicho. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Criar prompts que geram texto útil para o seu nicho",
+        "Produzir conteúdo, respostas e ideias em minutos",
+        "Revisar a saída do ChatGPT para manter sua voz e verdade"
+      ],
+      "audience": "Empreendedores que querem usar ChatGPT como assistente diário de trabalho."
     },
     {
       "id": 20,
@@ -288,7 +421,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/20-automacao-vendas.jpg"
+      "cover": "/capas/20-automacao-vendas.jpg",
+      "synopsis": "CRM, chatbots e funis automáticos para vender mesmo fora do horário comercial. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Organizar leads e clientes em um CRM simples",
+        "Automatizar respostas, lembretes e funis sem perder o toque humano",
+        "Vender e atender mesmo fora do horário comercial"
+      ],
+      "audience": "Quem perde lead por demora e quer processo automático de vendas."
     },
     {
       "id": 21,
@@ -301,7 +441,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/21-sites-lojas-virtuais.jpg"
+      "cover": "/capas/21-sites-lojas-virtuais.jpg",
+      "synopsis": "Site e loja que vendem: checkout com Pix, SEO local e página que converte. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Planejar site e loja virtual pensando em venda, não só beleza",
+        "Configurar checkout com Pix e página que converte",
+        "Usar SEO local para ser encontrado por quem quer comprar"
+      ],
+      "audience": "Quem quer vender online com estrutura própria e profissional."
     },
     {
       "id": 22,
@@ -314,7 +461,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/22-apis-iniciantes.jpg"
+      "cover": "/capas/22-apis-iniciantes.jpg",
+      "synopsis": "O que é uma API, como conectar sistemas e parar de depender de copiar e colar. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Entender o que é uma API com exemplos do dia a dia",
+        "Conectar sistemas e automatizar tarefas repetidas",
+        "Falar com desenvolvedor e fornecedor sem ficar refém do copiar e colar"
+      ],
+      "audience": "Iniciantes e donos de negócio que usam várias ferramentas desconectadas."
     },
     {
       "id": 23,
@@ -327,7 +481,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/23-produtos-digitais-ia.jpg"
+      "cover": "/capas/23-produtos-digitais-ia.jpg",
+      "synopsis": "Da ideia validada ao e-book, curso ou planilha vendendo, com IA e revisão humana. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Validar a ideia antes de produzir o produto digital",
+        "Criar e-book, curso ou planilha com IA e revisão humana",
+        "Precificar, lançar e vender o primeiro produto digital"
+      ],
+      "audience": "Quem quer criar renda com conhecimento, sem começar do zero absoluto."
     },
     {
       "id": 24,
@@ -340,7 +501,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/24-foco-produtividade-empreendedor.jpg"
+      "cover": "/capas/24-foco-produtividade-empreendedor.jpg",
+      "synopsis": "Prioridade, rotina e energia para fazer o negócio andar sem se esgotar. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Escolher prioridade e proteger o foco do dia",
+        "Criar rotina produtiva sem se esgotar",
+        "Dizer não ao que rouba tempo e energia do negócio"
+      ],
+      "audience": "Empreendedores sobrecarregados que trabalham muito e avançam pouco."
     },
     {
       "id": 25,
@@ -353,7 +521,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/25-negociacao-lideranca.jpg"
+      "cover": "/capas/25-negociacao-lideranca.jpg",
+      "synopsis": "Negociar com cliente, fornecedor e equipe — e liderar sem perder a mão. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Negociar preço, prazo e condição sem perder cliente nem margem",
+        "Lidar com fornecedor e equipe com firmeza e respeito",
+        "Liderar pessoas mantendo padrão e clima"
+      ],
+      "audience": "Quem negocia todo dia e quer resultado sem desgaste."
     },
     {
       "id": 26,
@@ -366,7 +541,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/26-mentalidade-empreendedora.jpg"
+      "cover": "/capas/26-mentalidade-empreendedora.jpg",
+      "synopsis": "Decisão, risco calculado e constância: a cabeça de quem constrói negócio de verdade. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Decidir com risco calculado em vez de medo ou impulso",
+        "Manter constância quando o resultado demora",
+        "Pensar como dono: caixa, cliente e longo prazo"
+      ],
+      "audience": "Quem está construindo negócio e precisa de cabeça forte para continuar."
     },
     {
       "id": 27,
@@ -379,7 +561,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/27-comecar-pouco-dinheiro.jpg"
+      "cover": "/capas/27-comecar-pouco-dinheiro.jpg",
+      "synopsis": "Validação, MVP e primeiros clientes sem se endividar para começar. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Validar a ideia com pouco dinheiro antes de investir pesado",
+        "Montar um MVP simples e conseguir os primeiros clientes",
+        "Evitar dívida e gasto que mata o negócio no começo"
+      ],
+      "audience": "Quem quer empreender, mas tem pouco capital para começar."
     },
     {
       "id": 28,
@@ -392,7 +581,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/28-planejamento-estrategico.jpg"
+      "cover": "/capas/28-planejamento-estrategico.jpg",
+      "synopsis": "Meta, plano e acompanhamento para sair do improviso e crescer com direção. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Transformar meta vaga em plano com prazo e responsável",
+        "Acompanhar o plano e corrigir a rota sem abandonar tudo",
+        "Sair do improviso e crescer com direção"
+      ],
+      "audience": "Pequenas empresas que crescem no susto e querem previsibilidade."
     },
     {
       "id": 29,
@@ -405,7 +601,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/29-marca-forte.jpg"
+      "cover": "/capas/29-marca-forte.jpg",
+      "synopsis": "Nome, visual e posicionamento para ser lembrado — e escolhido — no seu mercado. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Escolher nome, visual e posicionamento que o cliente lembra",
+        "Ser percebido como a opção certa, não a mais barata",
+        "Aplicar a marca em rede social, embalagem e atendimento"
+      ],
+      "audience": "Negócios que parecem iguais aos concorrentes e competem só por preço."
     },
     {
       "id": 30,
@@ -418,7 +621,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/30-escalar-negocio.jpg"
+      "cover": "/capas/30-escalar-negocio.jpg",
+      "synopsis": "Gargalos, margem, processos e recorrência: crescer sem perder qualidade nem caixa. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Encontrar o gargalo que trava o crescimento",
+        "Escalar margem, processo e recorrência sem perder qualidade",
+        "Crescer sem quebrar caixa, equipe ou atendimento"
+      ],
+      "audience": "Negócios que já vendem e querem dar o próximo salto com lucro."
     },
     {
       "id": 31,
@@ -431,7 +641,14 @@
       "price": 29.9,
       "amazon_url": "",
       "active": true,
-      "cover": "/capas/31-github-vercel.jpg"
+      "cover": "/capas/31-github-vercel.jpg",
+      "synopsis": "O processo real: criar o repositório, subir os arquivos, conectar a Vercel, fazer o deploy e atualizar o site a cada commit. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+      "learn": [
+        "Criar repositório no GitHub e subir os arquivos do aplicativo",
+        "Conectar a Vercel, autorizar o acesso e fazer o deploy",
+        "Atualizar o site a cada commit, com segurança de senhas e chaves"
+      ],
+      "audience": "Quem quer colocar site ou aplicativo no ar e atualizar sem depender de terceiros."
     }
   ],
   "offers": [
