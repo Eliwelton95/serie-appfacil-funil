@@ -6,7 +6,7 @@
    - Capas/imagens: cache primeiro com atualização em segundo plano.
    Atualização: nova versão fica "waiting"; a página avisa e, ao confirmar,
    manda SKIP_WAITING e recarrega uma vez. */
-const VERSION = 'appfacil-livros-pwa-v2';
+const VERSION = 'appfacil-livros-pwa-v3';
 const SHELL_CACHE = `${VERSION}-shell`;
 const ASSET_CACHE = `${VERSION}-assets`;
 const IMAGE_CACHE = `${VERSION}-images`;
@@ -87,4 +87,31 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/assets/') || /\.(?:js|css|woff2?)$/i.test(url.pathname)) {
     event.respondWith(cacheFirst(request, ASSET_CACHE));
   }
+});
+
+// Lembrete de leitura (Web Push opt-in): abre direto no livro, onde parou.
+self.addEventListener('push', (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data?.text() }; }
+  const title = data.title || 'Seu livro está te esperando 📖';
+  event.waitUntil(self.registration.showNotification(title, {
+    body: data.body || 'Continue de onde parou na sua biblioteca.',
+    icon: '/icons/icon-192.png',
+    badge: '/icons/icon-192.png',
+    tag: data.tag || 'lembrete-leitura',
+    renotify: false,
+    data: { url: data.url || '/minha-biblioteca' },
+    actions: [{ action: 'ler', title: 'Continuar lendo' }, { action: 'depois', title: 'Depois' }],
+  }));
+});
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  if (event.action === 'depois') return;
+  const url = event.notification.data?.url || '/minha-biblioteca';
+  event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    for (const client of list) {
+      if ('focus' in client) { client.navigate?.(url); return client.focus(); }
+    }
+    return clients.openWindow(url);
+  }));
 });

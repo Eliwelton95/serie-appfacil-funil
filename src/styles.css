@@ -2428,3 +2428,17 @@ html{scroll-padding-top:190px}section[id]{scroll-margin-top:190px}@media(max-wid
 @media(max-width:640px){.kindle-loc{display:none}.kindle-stage{padding:12px 6px 4px;min-height:calc(100dvh - 190px)}.kindle-page{min-height:66dvh;border-radius:4px 10px 10px 4px}.kindle-bottom .btn{padding-inline:14px}.kindle-progress span{font-size:.74rem}}
 @media(prefers-reduced-motion:reduce){.flip-next,.flip-prev{animation:none}}
 @media print{.kindle{display:none!important}}
+
+/* ===== Lembrete de leitura ===== */
+.reminder-card{display:grid;gap:12px;margin:22px 0;padding:22px;border:1px solid #cfe3d8;border-radius:22px;background:linear-gradient(140deg,#f2fff8,#f7fbff);text-align:left}
+.reminder-card h3{margin:0 0 6px}.reminder-card p{margin:0;color:var(--muted);line-height:1.55}
+.reminder-toggle{display:flex;gap:12px;align-items:flex-start;padding:13px 15px;border:1px solid #dbe7f5;border-radius:16px;background:#fff;cursor:pointer;min-height:56px}
+.reminder-toggle input{width:22px;height:22px;margin-top:2px;accent-color:#0b8a6f;flex:0 0 auto}
+.reminder-toggle span{display:grid;gap:2px}.reminder-toggle small{color:var(--muted);line-height:1.4}
+.reminder-whats{display:flex;flex-wrap:wrap;gap:9px}
+.reminder-whats input{flex:1 1 260px;min-height:50px;padding:12px 15px;border:1.5px solid #dbe7f5;border-radius:999px;font:inherit;font-size:16px;background:#fff}
+.admin-reminder-row{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:12px 14px;border:1px solid #e3ebf2;border-radius:15px;background:#fff;margin-bottom:9px}
+.admin-reminder-row div{min-width:0;display:grid;gap:3px}.admin-reminder-row small{color:var(--muted);overflow-wrap:anywhere}
+.admin-reminder-form{margin:16px 0 24px}.admin-reminder-channels{display:flex;flex-wrap:wrap;gap:14px;font-weight:800}
+.admin-reminder-channels input{width:20px;height:20px;accent-color:#0b8a6f;vertical-align:-4px}
+@media(max-width:640px){.reminder-card{padding:17px}.admin-reminder-row{align-items:flex-start}}

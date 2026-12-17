@@ -439,13 +439,29 @@ export async function fetchChapters(bookId, token) {
     return rows.length ? rows : null;
   } catch { return null; }
 }
-export async function saveProgress(email, bookId, chapter, total, token) {
-  const row = { user_email: email, book_id: bookId, chapter, total_chapters: total, percent: total ? Math.round(((chapter + 1) / total) * 100) : 0, updated_at: new Date().toISOString() };
+export async function saveProgress(email, bookId, chapter, total, token, { page = 0, totalPages = 0, percent = null } = {}) {
+  const agora = new Date().toISOString();
+  const pct = percent !== null ? Math.max(0, Math.min(100, Math.round(percent)))
+    : (totalPages ? Math.round(((page + 1) / totalPages) * 100) : (total ? Math.round(((chapter + 1) / total) * 100) : 0));
+  const anterior = localProgress(email, bookId);
+  const row = {
+    user_email: email, book_id: bookId, chapter, total_chapters: total, percent: pct,
+    page: page + 1, total_pages: totalPages || null,
+    started_at: anterior?.started_at || agora, last_read_at: agora,
+    finished_at: pct >= 100 ? (anterior?.finished_at || agora) : null,
+    updated_at: agora,
+  };
   const local = readLocal('reading_progress').filter(r => !(r.user_email === email && r.book_id === bookId));
   local.unshift(row); localStorage.setItem('appfacil_reading_progress', JSON.stringify(local.slice(0, 500)));
   if (supabaseConfigured && token) {
-    fetch(`${SUPABASE_URL}/rest/v1/reading_progress?on_conflict=user_email,book_id`, {
-      method: 'POST', headers: { ...headers(token), Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(row),
+    const enviar = (body) => fetch(`${SUPABASE_URL}/rest/v1/reading_progress?on_conflict=user_email,book_id`, {
+      method: 'POST', headers: { ...headers(token), Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(body),
+    });
+    enviar(row).then((res) => {
+      if (res.ok) return;
+      // Banco ainda sem a migration 10: salva o progresso básico sem travar a leitura.
+      const { page: _p, total_pages: _tp, started_at: _s, last_read_at: _l, finished_at: _f, ...basico } = row;
+      return enviar(basico);
     }).catch(() => {});
   }
   return row;
@@ -609,4 +625,96 @@ export async function saveChatLead(lead) {
     whatsapp: lead.whatsapp || null, collection: lead.collection || null,
     source: 'chatbot', consent: true,
   });
+}
+
+// ---------- lembrete de leitura: consentimento + Web Push opt-in ----------
+export const vapidPublicKey = () => (import.meta.env.VITE_VAPID_PUBLIC_KEY || '').trim();
+export const pushSupported = () => typeof window !== 'undefined'
+  && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+
+const urlBase64ToUint8Array = (base64) => {
+  const padding = '='.repeat((4 - (base64.length % 4)) % 4);
+  const raw = atob((base64 + padding).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
+};
+const keyToBase64 = (key) => key
+  ? btoa(String.fromCharCode(...new Uint8Array(key))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+  : '';
+
+export async function fetchReminderPrefs(email, token) {
+  if (supabaseConfigured && token) {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/reading_reminder_preferences?select=*&user_email=eq.${encodeURIComponent(email)}`, { headers: headers(token) });
+      if (res.ok) return (await res.json())[0] || null;
+    } catch { /* cai para o local */ }
+  }
+  return readLocal('reading_reminder_preferences').find((p) => p.user_email === email) || null;
+}
+
+export async function saveReminderPrefs(email, prefs, token) {
+  const row = {
+    user_email: email, name: prefs.name || null, enabled: prefs.enabled !== false,
+    push_consent: Boolean(prefs.push_consent), email_consent: Boolean(prefs.email_consent),
+    whatsapp_consent: Boolean(prefs.whatsapp_consent), whatsapp: prefs.whatsapp || null,
+    timezone: prefs.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Recife',
+    consent_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+  };
+  const local = readLocal('reading_reminder_preferences').filter((p) => p.user_email !== email);
+  local.unshift(row); writeLocal('reading_reminder_preferences', local);
+  if (!supabaseConfigured || !token) return 'local';
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/reading_reminder_preferences?on_conflict=user_email`, {
+    method: 'POST', headers: { ...headers(token), Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify(row),
+  });
+  if (!res.ok) throw new Error('Não consegui salvar suas preferências no banco. Rode a migration 10 e tente de novo.');
+  return 'supabase';
+}
+
+// Pede permissão (só após o toque da pessoa), assina o push e guarda no banco.
+// Sem VITE_VAPID_PUBLIC_KEY, avisa honestamente em vez de fingir que ligou.
+export async function enablePushReminders(email, token) {
+  if (!pushSupported()) throw new Error('Este aparelho/navegador não suporta notificação push. No iPhone, instale o app na Tela de Início primeiro.');
+  const publicKey = vapidPublicKey();
+  if (!publicKey) throw new Error('Push ainda não configurado no servidor (falta a chave VAPID). O consentimento ficou salvo; ligue de novo após configurar.');
+  const permission = await Notification.requestPermission();
+  if (permission !== 'granted') throw new Error('Permissão de notificação não concedida. Você pode liberar nas configurações do navegador.');
+  const reg = await navigator.serviceWorker.ready;
+  const sub = await reg.pushManager.subscribe({
+    userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(publicKey),
+  });
+  const json = sub.toJSON();
+  const row = {
+    endpoint: json.endpoint, user_email: email,
+    p256dh: json.keys?.p256dh || keyToBase64(sub.getKey('p256dh')),
+    auth: json.keys?.auth || keyToBase64(sub.getKey('auth')),
+    user_agent: navigator.userAgent.slice(0, 300), active: true, updated_at: new Date().toISOString(),
+  };
+  const local = readLocal('push_subscriptions').filter((s) => s.endpoint !== row.endpoint);
+  local.unshift(row); writeLocal('push_subscriptions', local);
+  if (supabaseConfigured && token) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/push_subscriptions?on_conflict=endpoint`, {
+      method: 'POST', headers: { ...headers(token), Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify(row),
+    });
+    if (!res.ok) throw new Error('Assinatura criada no aparelho, mas não salvou no banco. Rode a migration 10 e tente de novo.');
+  }
+  return row;
+}
+
+export async function disablePushReminders(email, token) {
+  try {
+    const reg = await navigator.serviceWorker?.ready;
+    const sub = await reg?.pushManager.getSubscription();
+    if (sub) {
+      if (supabaseConfigured && token) {
+        await fetch(`${SUPABASE_URL}/rest/v1/push_subscriptions?endpoint=eq.${encodeURIComponent(sub.endpoint)}`, {
+          method: 'PATCH', headers: { ...headers(token), Prefer: 'return=minimal' },
+          body: JSON.stringify({ active: false, updated_at: new Date().toISOString() }),
+        }).catch(() => {});
+      }
+      await sub.unsubscribe().catch(() => {});
+    }
+  } catch { /* desligar nunca trava a tela */ }
+  writeLocal('push_subscriptions', readLocal('push_subscriptions').filter((s) => s.user_email !== email));
+  return true;
 }

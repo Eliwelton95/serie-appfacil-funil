@@ -5,7 +5,9 @@ import { normalize, recommendBooks, readingEstimate } from './discovery.js';
 import {
   supabaseConfigured, sendMagicLink, getCustomerSession, saveCustomerSession, clearCustomerSession,
   fetchMyEmail, fetchMyEntitlements, consumeMagicLinkSession, ensureFreshCustomerSession, parseAuthCallback, fetchChapters, saveProgress, localProgress, fetchMyProgress, entitledBookIds, track,
+  fetchReminderPrefs, saveReminderPrefs, enablePushReminders, disablePushReminders, pushSupported,
 } from './lib.js';
+import { normalizeWhatsapp } from './reminders.js';
 
 const waLink = (t) => `https://wa.me/${catalogo.whatsapp}?text=${encodeURIComponent(t)}`;
 
@@ -47,6 +49,51 @@ function useCustomer() {
     }
   }, []); // eslint-disable-line
   return { session, setSession, email, setEmail };
+}
+
+
+// Lembrete de leitura: opt-in por canal, sem spam (escada 2/5/10 dias, silêncio 21h–8h).
+function ReminderCard({ email, token }) {
+  const [prefs,setPrefs]=useState(null);
+  const [whats,setWhats]=useState('');
+  const [msg,setMsg]=useState('');
+  const [busy,setBusy]=useState(false);
+  useEffect(()=>{ fetchReminderPrefs(email,token).then((p)=>{ setPrefs(p||{enabled:true,push_consent:false,email_consent:false,whatsapp_consent:false}); setWhats(p?.whatsapp||''); }).catch(()=>setPrefs({enabled:true})); },[email]); // eslint-disable-line
+  if(!prefs) return null;
+  const salvar=async(next)=>{
+    setBusy(true); setMsg('');
+    try{
+      const numero=next.whatsapp_consent?normalizeWhatsapp(whats):null;
+      if(next.whatsapp_consent&&!numero) throw new Error('Digite um WhatsApp válido com DDD para ligar esse canal.');
+      const row={...next,whatsapp:numero};
+      if(row.push_consent&&!prefs.push_consent) await enablePushReminders(email,token);
+      if(!row.push_consent&&prefs.push_consent) await disablePushReminders(email,token);
+      await saveReminderPrefs(email,row,token);
+      setPrefs(row); setMsg('✅ Preferências salvas. Você pode desligar quando quiser, aqui mesmo.');
+    }catch(e){ setMsg('⚠️ '+e.message); }
+    finally{ setBusy(false); }
+  };
+  const toggle=(key)=>(e)=>salvar({...prefs,[key]:e.target.checked});
+  return (
+    <section className="reminder-card" aria-label="Lembrete de leitura">
+      <div>
+        <h3>🔔 Quer um empurrãozinho para voltar a ler?</h3>
+        <p>Se você parar no meio de um livro, a gente lembra com carinho onde parou — no máximo 3 vezes por livro, nunca de madrugada e só nos canais que você ligar. Sem spam.</p>
+      </div>
+      <label className="reminder-toggle"><input type="checkbox" checked={Boolean(prefs.push_consent)} disabled={busy} onChange={toggle('push_consent')} />
+        <span><strong>Notificação no celular</strong><small>{pushSupported()?'Toque para permitir neste aparelho.':'Neste aparelho, instale o app primeiro (iPhone: Tela de Início).'}</small></span></label>
+      <label className="reminder-toggle"><input type="checkbox" checked={Boolean(prefs.email_consent)} disabled={busy} onChange={toggle('email_consent')} />
+        <span><strong>E-mail</strong><small>Para {email}, só quando fizer dias que você não lê.</small></span></label>
+      <label className="reminder-toggle"><input type="checkbox" checked={Boolean(prefs.whatsapp_consent)} disabled={busy} onChange={toggle('whatsapp_consent')} />
+        <span><strong>WhatsApp</strong><small>Só com seu número e sua autorização abaixo.</small></span></label>
+      <div className="reminder-whats">
+        <input type="tel" inputMode="tel" autoComplete="tel" value={whats} onChange={(e)=>setWhats(e.target.value)}
+          placeholder="Seu WhatsApp com DDD — (81) 99999-9999" aria-label="Seu WhatsApp com DDD" />
+        {prefs.whatsapp_consent&&<button type="button" className="btn btn-ghost btn-small" disabled={busy} onClick={()=>salvar(prefs)}>Salvar número</button>}
+      </div>
+      {msg&&<p className="notice" role="status">{msg}</p>}
+    </section>
+  );
 }
 
 export function Biblioteca() {
@@ -127,6 +174,7 @@ export function Biblioteca() {
             <p className="section-sub">Olá, <strong>{email}</strong> — estes são os livros liberados para você. Toque em “Ler agora” e continue de onde parou.</p>
             {msg && <p className="notice">{msg}</p>}
             {erro && <p className="notice notice-erro">{erro}</p>}
+            <ReminderCard email={email} token={session?.access_token} />
             {meus.length === 0 ? (
               <div className="quiz-box">
                 <h3>Nenhum livro liberado ainda</h3>
@@ -253,7 +301,7 @@ export function Leitor({ bookId }) {
   useEffect(() => {
     if (book && email && total && liberado) {
       try{localStorage.setItem('appfacil-page-'+email+'-'+book.id,JSON.stringify({page:pg,percent,at:Date.now()}))}catch{}
-      saveProgress(email, book.id, atual?.chapter||0, chapters.length, session?.access_token);
+      saveProgress(email, book.id, atual?.chapter||0, chapters.length, session?.access_token, { page: pg, totalPages: total, percent });
     }
   }, [pg]); // eslint-disable-line
 

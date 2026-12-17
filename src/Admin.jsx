@@ -153,6 +153,8 @@ export default function Admin() {
       entitlements: readLocal('entitlements'), profiles: [],
       clicks: readLocal('clicks'), clicksCount: readLocal('clicks').length,
       settings: getCachedStoreSettings() || {}, settingsFonte: 'local', audit: [], auditFonte: 'local',
+      reminderCampaigns: readLocal('admin_reading_reminder_campaigns').length ? readLocal('admin_reading_reminder_campaigns') : readLocal('reading_reminder_campaigns'), reminderPrefs: readLocal('reading_reminder_preferences'),
+      reminderDeliveries: readLocal('reading_reminder_deliveries'), readingProgress: readLocal('reading_progress'), pushSubs: readLocal('push_subscriptions'),
     });
   };
 
@@ -183,7 +185,7 @@ export default function Admin() {
         setErro(`Você entrou com ${atual.user.email || 'este e-mail'}, mas esse e-mail não é o administrador autorizado.`);
         setDados(null); return;
       }
-      const [leads, quiz, chat, orders, books, offers, clicks, clicksCount, entitlements, profiles, settingsRows, audit] = await Promise.all([
+      const [leads, quiz, chat, orders, books, offers, clicks, clicksCount, entitlements, profiles, settingsRows, audit, reminderCampaigns, reminderPrefs, reminderDeliveries, readingProgress, pushSubs] = await Promise.all([
         adminSelect('leads', token),
         adminSelect('quiz_responses', token),
         adminSelect('chat_messages', token, 'select=*&order=created_at.desc&limit=500').catch(() => []),
@@ -196,12 +198,19 @@ export default function Admin() {
         adminSelect('profiles', token).catch(() => []),
         adminSelect('store_settings', token, 'select=value&key=eq.loja').catch(() => null),
         adminSelect('admin_audit_log', token, 'select=*&order=at.desc&limit=100').catch(() => null),
+        adminSelect('reading_reminder_campaigns', token, 'select=*&order=created_at.asc').catch(() => null),
+        adminSelect('reading_reminder_preferences', token).catch(() => []),
+        adminSelect('reading_reminder_deliveries', token).catch(() => []),
+        adminSelect('reading_progress', token, 'select=*&order=last_read_at.asc&limit=500').catch(() => []),
+        adminSelect('push_subscriptions', token, 'select=user_email,active,created_at&limit=500').catch(() => []),
       ]);
       setDados({
         leads, quiz, chat, orders, books, offers, clicks, entitlements, profiles,
         clicksCount: clicksCount ?? clicks.length,
         settings: settingsRows?.[0]?.value || getCachedStoreSettings() || {},
         settingsFonte: settingsRows === null ? 'sem-tabela' : 'supabase', audit: audit || [], auditFonte: audit === null ? 'sem-tabela' : 'supabase',
+        reminderCampaigns: reminderCampaigns || [], reminderFonte: reminderCampaigns === null ? 'sem-tabela' : 'supabase',
+        reminderPrefs, reminderDeliveries, readingProgress, pushSubs,
       });
     } catch {
       setErro('Não foi possível carregar os dados. Saia e entre de novo com e-mail e senha.');
@@ -528,7 +537,7 @@ export default function Admin() {
     ['dashboard', '📊 Dashboard'], ['bi', '📈 BI Executivo'], ['livros', '📖 Livros'], ['ofertas', '🏷️ Ofertas/Preços'],
     ['pedidos', `🛒 Pedidos${dados ? ` (${dados.orders.length})` : ''}`],
     ['clientes', '🧑 Clientes/Acessos'], ['leads', '👥 Leads/Chat'],
-    ['relatorios', '📥 Relatórios'], ['auditoria', '🧾 Auditoria'], ['config', '⚙️ Configurações'],
+    ['lembretes', '🔔 Lembretes'], ['relatorios', '📥 Relatórios'], ['auditoria', '🧾 Auditoria'], ['config', '⚙️ Configurações'],
   ];
 
   return (
@@ -600,6 +609,10 @@ export default function Admin() {
                                  onLiberar={liberarAcesso} onAlternar={alternarAcesso} />
               )}
               {aba === 'leads' && <LeadsQuiz leads={dados.leads} quiz={dados.quiz} chat={dados.chat || []} />}
+              {aba === 'lembretes' && <Lembretes dados={dados} modoLocal={modoLocal} dizer={dizer}
+                                 adminToken={modoLocal ? null : session?.access_token}
+                                 criar={(row) => criarRegistro('reading_reminder_campaigns', row, 'reminderCampaigns')}
+                                 salvar={(id, patch) => salvarRegistro('reading_reminder_campaigns', id, patch, 'reminderCampaigns')} />}
               {aba === 'relatorios' && <Relatorios dados={dados} clientes={clientes} />}
               {aba === 'auditoria' && <Auditoria audit={dados.audit || []} fonte={dados.auditFonte} />}
               {aba === 'config' && (
@@ -1949,6 +1962,95 @@ function LeadsQuiz({ leads, quiz, chat = [] }) {
 }
 
 // ================= Relatórios / CSV =================
+
+// ================= Lembretes de leitura =================
+function Lembretes({ dados, modoLocal, dizer, adminToken, criar, salvar }) {
+  const [nome,setNome]=useState('');
+  const [dias,setDias]=useState(2);
+  const [canais,setCanais]=useState({push:true,email:true,whatsapp:false});
+  const [rodando,setRodando]=useState(false);
+  const [resultado,setResultado]=useState('');
+  const campaigns=dados.reminderCampaigns||[];
+  const prefs=dados.reminderPrefs||[];
+  const deliveries=dados.reminderDeliveries||[];
+  const progress=dados.readingProgress||[];
+  const titulo=(id)=>dados.books.find((b)=>Number(b.id)===Number(id))?.title||catalogo.books.find((b)=>b.id===Number(id))?.title||('Volume '+id);
+  const parados=progress.filter((x)=>(x.percent||0)>0&&(x.percent||0)<100)
+    .map((x)=>({...x,dias:Math.floor((Date.now()-new Date(x.last_read_at||x.updated_at).getTime())/86400000)}))
+    .filter((x)=>x.dias>=2).sort((a,b)=>b.dias-a.dias);
+  const consentiram=prefs.filter((x)=>x.enabled!==false&&(x.push_consent||x.email_consent||x.whatsapp_consent));
+  const nova=async(e)=>{
+    e.preventDefault();
+    const lista=Object.entries(canais).filter(([,v])=>v).map(([k])=>k);
+    if(!nome.trim()||!lista.length){dizer('⚠️ Dê um nome à campanha e escolha pelo menos um canal.');return;}
+    try{ await criar({id:uuid(),name:nome.trim(),inactivity_days:Number(dias)||2,channels:lista,active:true});
+      setNome(''); dizer('✅ Campanha criada e ativa. O cron diário cuida do resto, sem spam.'); }
+    catch{ dizer('⚠️ Não consegui criar. Confira se a migration 10 já rodou no Supabase.'); }
+  };
+  const rodar=async(dry)=>{
+    if(modoLocal||!adminToken){dizer('⚠️ Rodar de verdade precisa do Supabase conectado e você logado como admin.');return;}
+    setRodando(true); setResultado('');
+    try{
+      const res=await fetch('/api/reminders/run'+(dry?'?dry_run=1':''),{method:'POST',headers:{Authorization:'Bearer '+adminToken}});
+      const data=await res.json().catch(()=>({}));
+      if(!res.ok) throw new Error(data.error||('Erro '+res.status));
+      setResultado((dry?'🔎 Simulação: ':'✅ Rodada feita: ')+data.avaliados+' avaliado(s), '+data.enviados+' enviado(s), '+data.enfileirados+' na fila (canal sem provedor). Atualize a página para ver o histórico.');
+    }catch(e){ setResultado('⚠️ '+e.message); }
+    finally{ setRodando(false); }
+  };
+  const waManual=(d)=>{
+    const pref=prefs.find((x)=>(x.user_email||'').toLowerCase()===(d.user_email||'').toLowerCase());
+    let numero=apenasDigitos(pref?.whatsapp);
+    if(numero.length===10||numero.length===11)numero='55'+numero;
+    if(numero.length<12)return null;
+    const texto='Olá! Aqui é da AppFácil Livros 📖 Você parou na página '+(d.page||'?')+' de “'+titulo(d.book_id)+'”. Que tal 10 minutinhos hoje para continuar de onde parou? '+window.location.origin+'/ler/'+d.book_id;
+    return 'https://wa.me/'+numero+'?text='+encodeURIComponent(texto);
+  };
+  return (<div className="admin-card">
+    <h3>🔔 Lembretes de leitura</h3>
+    <p className="section-sub">Quem parou no meio do livro recebe um toque carinhoso com a página onde parou. Só com consentimento, no máximo 3 vezes por livro, intervalo mínimo de 72h e nada entre 21h e 8h. O cron roda todo dia às 9h (Recife).</p>
+    {dados.reminderFonte==='sem-tabela'&&<div className="notice notice-erro">⚠️ Tabelas de lembrete ainda não existem no banco. Rode a migration <strong>20261217_10_lembrete_leitura.sql</strong> no Supabase para ativar.</div>}
+    <div className="admin-stats">
+      <article><strong>{consentiram.length}</strong><span>consentiram receber</span></article>
+      <article><strong>{(dados.pushSubs||[]).filter((x)=>x.active!==false).length}</strong><span>aparelhos com push</span></article>
+      <article><strong>{parados.length}</strong><span>parados há 2+ dias</span></article>
+      <article><strong>{deliveries.filter((x)=>x.status==='sent').length}</strong><span>lembretes enviados</span></article>
+    </div>
+    <div className="admin-actions">
+      <button type="button" className="btn btn-ghost" disabled={rodando} onClick={()=>rodar(true)}>🔎 Simular agora</button>
+      <button type="button" className="btn btn-gold" disabled={rodando} onClick={()=>rodar(false)}>{rodando?'Rodando...':'▶️ Rodar lembretes agora'}</button>
+    </div>
+    {resultado&&<p className="notice" role="status">{resultado}</p>}
+    <h4>Campanhas</h4>
+    {campaigns.length===0?<p className="section-sub">Nenhuma campanha ainda. Crie a primeira abaixo.</p>:
+      campaigns.map((c)=>(<div key={c.id} className="admin-reminder-row">
+        <div><strong>{c.name}</strong><small>Após {c.inactivity_days} dia(s) sem ler · canais: {(c.channels||[]).join(', ')||'—'}</small></div>
+        <button type="button" className="btn btn-ghost btn-small" onClick={async()=>{try{await salvar(c.id,{active:c.active===false});dizer(c.active===false?'✅ Campanha ativada.':'⏸️ Campanha pausada. Ninguém recebe até reativar.');}catch{dizer('⚠️ Não consegui salvar.');}}}>
+          {c.active===false?'▶️ Ativar':'⏸️ Pausar'}</button>
+      </div>))}
+    <form className="form admin-reminder-form" onSubmit={nova}>
+      <label>Nome da campanha<input value={nome} onChange={(e)=>setNome(e.target.value)} placeholder="Ex.: Volte a ler — janeiro" /></label>
+      <label>Dias sem ler para lembrar<input type="number" min="1" max="60" value={dias} onChange={(e)=>setDias(e.target.value)} /></label>
+      <div className="admin-reminder-channels">
+        {['push','email','whatsapp'].map((c)=>(<label key={c}><input type="checkbox" checked={canais[c]} onChange={(e)=>setCanais({...canais,[c]:e.target.checked})} /> {c==='push'?'🔔 Push':c==='email'?'✉️ E-mail':'💬 WhatsApp'}</label>))}
+      </div>
+      <button className="btn btn-gold">Criar campanha</button>
+    </form>
+    <h4>Quem parou de ler (2+ dias)</h4>
+    {parados.length===0?<p className="section-sub">Ninguém parado agora. 🎉</p>:parados.slice(0,30).map((x,i)=>(<div key={i} className="admin-reminder-row">
+      <div><strong>{titulo(x.book_id)}</strong><small>{x.user_email} · página {x.page||'?'} de {x.total_pages||'?'} · {x.percent||0}% · há {x.dias} dia(s)</small></div>
+    </div>))}
+    <h4>Histórico de envios</h4>
+    {deliveries.length===0?<p className="section-sub">Nenhum lembrete enviado ainda.</p>:deliveries.slice(0,50).map((d)=>{
+      const wa=d.channel==='whatsapp'&&d.status==='queued'?waManual(d):null;
+      return (<div key={d.id} className="admin-reminder-row">
+        <div><strong>{titulo(d.book_id)}</strong><small>{d.user_email} · {d.channel} · etapa {d.stage} · pág. {d.page||'?'} · {d.status}{d.detail?' · '+d.detail:''} · {dataFmt(d.sent_at||d.created_at)}</small></div>
+        {wa&&<a className="btn btn-ghost btn-small" href={wa} target="_blank" rel="noreferrer">💬 Enviar manual</a>}
+      </div>);})}
+    <p className="fineprint">Push precisa das chaves VAPID, e-mail do Resend e WhatsApp automático da API oficial da Meta (template aprovado). Sem provedor, o lembrete fica na fila aqui — nunca é fingido como enviado.</p>
+  </div>);
+}
+
 function Relatorios({ dados, clientes }) {
   const pagos = dados.orders.filter((o) => o.status === 'pago');
   const receita = pagos.reduce((s, o) => s + Number(o.amount || 0), 0);
