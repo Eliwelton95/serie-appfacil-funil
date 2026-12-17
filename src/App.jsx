@@ -4,7 +4,7 @@ import catalogo from './catalogo.json';
 const Admin = lazy(() => import('./Admin.jsx'));
 const Biblioteca = lazy(() => import('./Library.jsx').then((m) => ({ default: m.Biblioteca })));
 const Leitor = lazy(() => import('./Library.jsx').then((m) => ({ default: m.Leitor })));
-import { BookBackCover, BookCover, BookShowcase3D } from './BookCover.jsx';
+import { BookBackCover, BookBackThumb, BookCover, BookShowcase3D } from './BookCover.jsx';
 import { InstallBanner } from './pwa.jsx';
 import { fmtBRL, uuid, insertRow, track, fetchCatalogFromSupabase, supabaseConfigured, getCustomerSession, fetchMyEmail, fetchMyEntitlements, entitledBookIds, mergeBooks, mergeOffers, getCachedStoreSettings, fetchStoreSettings, parseAuthCallback, authCallbackIntent } from './lib.js';
 import { searchBooks, suggestBooks, recommendBooks, readingEstimate, rememberViewed, readViewed, rememberSearch, readRecentSearches, readCompare, writeCompare } from './discovery.js';
@@ -628,8 +628,8 @@ function BookPage({ bookId }) {
   const [pedido, setPedido] = useState(null);
   const [aviso, setAviso] = useState('');
   const [liberado, setLiberado] = useState(false); const [cartOpen,setCartOpen]=useState(false); const cartIds=useCart(); const [galeria,setGaleria]=useState(0);
-  const [previa,setPrevia]=useState(null); const [compareOpen,setCompareOpen]=useState(false); const compareIds=useCompare();
-  useEffect(()=>{let vivo=true;import('./previas.json').then((m)=>{if(vivo)setPrevia((m.default||m)[String(bookId)]||null)}).catch(()=>{});return()=>{vivo=false}},[bookId]);
+  const [previa,setPrevia]=useState(null); const [paginas,setPaginas]=useState([]); const [pagina,setPagina]=useState(0); const [virando,setVirando]=useState(''); const toqueX=useRef(null); const [compareOpen,setCompareOpen]=useState(false); const compareIds=useCompare();
+  useEffect(()=>{let vivo=true;import('./primeiras-paginas.json').then((m)=>{if(vivo){setPaginas((m.default||m)[String(bookId)]||[]);setPagina(0)}}).catch(()=>{});import('./previas.json').then((m)=>{if(vivo)setPrevia((m.default||m)[String(bookId)]||null)}).catch(()=>{});return()=>{vivo=false}},[bookId]);
 
   useEffect(() => {
     fetchCatalogFromSupabase().then((data) => {
@@ -686,24 +686,30 @@ function BookPage({ bookId }) {
           <div className="gallery-main" role="tabpanel" aria-label={galeria===0?'Capa do livro':galeria===1?'Contracapa do livro':'Leitura do livro'}>
             {galeria===0 && <BookShowcase3D book={book} author={catalogo.autor} alt={`Capa do livro ${book.title}, em formato físico e vista de lado`} />}
             {galeria===1 && <BookBackCover book={book} author={catalogo.autor} />}
-            {galeria===2 && (
-              <div className="gallery-reading">
-                <div className="gallery-reading-page">
-                  <span className="gallery-reading-kicker">Minha Biblioteca</span>
-                  <strong>{book.title}</strong>
-                  <small>Volume {book.id} · {book.pages} páginas</small>
-                  <i aria-hidden="true" />
-                  <p>{previa?.trechos?.[0]?.text || book.description}</p>
-                  <span className="gallery-reading-progress" aria-hidden="true"><b /></span>
+            {galeria===2 && (()=>{const lista=paginas.length?paginas:(previa?.trechos||[]).map((t)=>({chapter:t.chapter,text:t.text}));const atual=lista[Math.min(pagina,Math.max(lista.length-1,0))];const ir=(d)=>{const alvo=Math.min(Math.max(pagina+d,0),lista.length-1);if(alvo===pagina)return;setVirando(d>0?'next':'prev');setTimeout(()=>{setPagina(alvo);setVirando('')},180)};return (
+              <div className="flipbook" onTouchStart={(e)=>{toqueX.current=e.touches[0].clientX}} onTouchEnd={(e)=>{const dx=e.changedTouches[0].clientX-(toqueX.current||0);if(Math.abs(dx)>42)ir(dx<0?1:-1)}}>
+                <div className={'flipbook-book'+(virando?' turning-'+virando:'')} key={pagina}>
+                  <span className="flipbook-spine" aria-hidden="true" />
+                  <article className="flipbook-page">
+                    <span className="flipbook-kicker">Prévia real · primeiras páginas</span>
+                    <strong>{atual?.chapter||book.title}</strong>
+                    {(atual?.text||book.description).split(/\n\s*\n/).slice(0,6).map((par,i)=><p key={i}>{par}</p>)}
+                    <small>{book.title} · página {pagina+1} de {lista.length||1}</small>
+                  </article>
+                  <span className="flipbook-edge" aria-hidden="true" />
                 </div>
-                <p>Acesso digital protegido, progresso salvo e leitura no celular ou computador — sem baixar arquivo.</p>
-              </div>
-            )}
+                <div className="flipbook-controls">
+                  <button type="button" onClick={()=>ir(-1)} disabled={pagina===0}>← Anterior</button>
+                  <span>{lista.map((_,i)=><i key={i} className={i===pagina?'active':''} />)}</span>
+                  <button type="button" onClick={()=>ir(1)} disabled={pagina>=lista.length-1}>Folhear →</button>
+                </div>
+                <p>Arraste ou toque em Folhear. O restante continua na Minha Biblioteca após a compra.</p>
+              </div>)})()}
           </div>
           <div className="gallery-thumbs gallery-tabs" role="tablist" aria-label="Ver capa, contracapa ou leitura do livro">
             <button type="button" role="tab" aria-label="Ver capa" aria-selected={galeria===0} aria-pressed={galeria===0} className={galeria===0?'active':''} onClick={()=>setGaleria(0)}><BookCover book={book} className="book3d-thumb" /><span className="gallery-thumb-label">Capa</span></button>
-            <button type="button" role="tab" aria-label="Ver contracapa" aria-selected={galeria===1} aria-pressed={galeria===1} className={galeria===1?'active':''} onClick={()=>setGaleria(1)}><span className="gallery-back-thumb" aria-hidden="true"><b>{book.title}</b><i /><i /><i /></span><span className="gallery-thumb-label">Contracapa</span></button>
-            <button type="button" role="tab" aria-label="Ver leitura" aria-selected={galeria===2} aria-pressed={galeria===2} className={galeria===2?'active':''} onClick={()=>setGaleria(2)}><span className="gallery-reading-thumb" aria-hidden="true">📖</span><span className="gallery-thumb-label">Leitura</span></button>
+            <button type="button" role="tab" aria-label="Ver contracapa" aria-selected={galeria===1} aria-pressed={galeria===1} className={galeria===1?'active':''} onClick={()=>setGaleria(1)}><BookBackThumb book={book} /><span className="gallery-thumb-label">Contracapa</span></button>
+            <button type="button" role="tab" aria-label="Ver leitura" aria-selected={galeria===2} aria-pressed={galeria===2} className={galeria===2?'active':''} onClick={()=>setGaleria(2)}><span className="gallery-reading-thumb" aria-hidden="true"><b>{book.title}</b><i /><i /><i /></span><span className="gallery-thumb-label">Leitura</span></button>
           </div>
         </div>
         <div className="book-hero-info">

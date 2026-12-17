@@ -2279,3 +2279,34 @@ html{scroll-padding-top:190px}section[id]{scroll-margin-top:190px}@media(max-wid
 /* Correção 2026-12-17: etiqueta Contracapa dentro da miniatura */
 .book-page .gallery-tabs button{width:84px}
 .gallery-thumb-label{max-width:calc(100% - 6px);overflow:hidden;text-overflow:ellipsis}
+
+/* Abas corrigidas: contracapa enquadrada + prévia folheável real */
+.gallery-back-thumb{background:linear-gradient(155deg,var(--book-main),var(--book-dark));box-shadow:inset -7px 0 9px rgba(0,0,0,.3),3px 5px 9px rgba(15,45,80,.2)}
+.gallery-back-thumb em{margin-top:auto;font-size:.42rem;font-style:normal;font-weight:900;color:var(--book-accent)}
+.gallery-reading-thumb{position:relative;display:flex;flex-direction:column;gap:4px;width:52px;height:72px;padding:8px 7px;overflow:hidden;border-radius:3px 8px 8px 3px;background:linear-gradient(90deg,#e8dcc2,#fffdf6 14%);box-shadow:inset 4px 0 6px rgba(110,88,50,.25),3px 5px 9px rgba(15,45,80,.18);text-align:left}
+.gallery-reading-thumb b{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:3;font-size:.46rem;line-height:1.15;color:#243447}
+.gallery-reading-thumb i{display:block;height:3px;border-radius:99px;background:#cbbd9d}
+.book-backcover{width:min(72%,292px)}
+.book-backcover-synopsis{font-size:.82rem;line-height:1.42}
+.flipbook{grid-area:1/1;align-self:center;justify-self:center;width:min(94%,360px);display:grid;gap:12px;text-align:center;color:var(--muted);z-index:1}
+.flipbook-book{position:relative;perspective:1100px;filter:drop-shadow(16px 22px 22px rgba(50,38,16,.25))}
+.flipbook-page{position:relative;height:430px;overflow:hidden;text-align:left;padding:26px 26px 34px 32px;border:1px solid #e7ddc8;border-radius:4px 14px 14px 4px;background:linear-gradient(90deg,rgba(110,88,50,.22),rgba(255,255,255,0) 9%),repeating-linear-gradient(180deg,#fffdf6 0 27px,#fffaf0 27px 28px);transform-origin:left center;animation:page-in .38s ease both}
+.flipbook-book.turning-next .flipbook-page{animation:page-out-next .18s ease both}
+.flipbook-book.turning-prev .flipbook-page{animation:page-out-prev .18s ease both}
+@keyframes page-in{from{transform:rotateY(-14deg);opacity:.55}to{transform:rotateY(0);opacity:1}}
+@keyframes page-out-next{to{transform:rotateY(-72deg);opacity:.25}}
+@keyframes page-out-prev{from{transform:rotateY(-55deg);opacity:.35}to{transform:rotateY(0);opacity:1}}
+.flipbook-spine{position:absolute;left:0;top:0;bottom:0;width:14px;z-index:2;border-radius:4px 0 0 4px;background:linear-gradient(90deg,rgba(80,60,30,.42),rgba(255,255,255,.15),transparent)}
+.flipbook-edge{position:absolute;right:-6px;top:5px;bottom:5px;width:7px;border-radius:0 4px 4px 0;background:repeating-linear-gradient(180deg,#fffef8 0 2px,#e2d5b8 2px 3px)}
+.flipbook-kicker{font-size:.62rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#b45309}
+.flipbook-page strong{display:block;margin:9px 0 13px;font-size:1.18rem;line-height:1.18;color:var(--text);text-wrap:balance}
+.flipbook-page p{margin:0 0 10px;font-size:.86rem;line-height:1.5;color:#3d4c5f;display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:4}
+.flipbook-page small{position:absolute;left:32px;right:24px;bottom:13px;font-size:.64rem;color:#8a7a5c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flipbook-controls{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.flipbook-controls button{min-height:44px;padding:0 16px;border:0;border-radius:99px;background:#12365d;color:#fff;font-weight:800;cursor:pointer}
+.flipbook-controls button:disabled{opacity:.35}
+.flipbook-controls span{display:flex;gap:6px}.flipbook-controls i{width:7px;height:7px;border-radius:50%;background:#cbd5e1}.flipbook-controls i.active{background:#f59e0b}
+.flipbook>p{margin:0;font-size:.82rem;line-height:1.4}
+@media(max-width:760px){.book-page .gallery-main{height:560px}.book-backcover{width:min(70%,262px)}.flipbook-page{height:410px;padding:23px 22px 32px 28px}.flipbook-page p{font-size:.82rem}}
+@media(max-width:380px){.book-page .gallery-main{height:540px}.book-backcover{width:min(72%,250px)}.flipbook-page{height:395px}}
+@media(prefers-reduced-motion:reduce){.flipbook-page{animation:none!important}}

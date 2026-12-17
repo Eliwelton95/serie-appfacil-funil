@@ -101,8 +101,8 @@ export function BookShowcase3D({ book, author = '', alt = '' }) {
  */
 export function BookBackCover({ book, author = '' }) {
   const [dark, main, accent] = colorsFor(book);
-  const synopsis = shorten(book.synopsis || book.description, 470);
-  const audience = shorten(book.audience, 150);
+  const synopsis = shorten(book.synopsis || book.description, 330);
+  const audience = shorten(book.audience, 105);
   const dense = synopsis.length > 390 || String(book.title).length > 42;
   const bars = Array.from({ length: 34 }, (_, i) => 1 + ((book.id * 7 + i * 11) % 4));
 
@@ -128,7 +128,7 @@ export function BookBackCover({ book, author = '' }) {
           <section>
             <h4>Neste livro, você vai aprender</h4>
             <ul>
-              {book.learn.slice(0, 3).map((item) => <li key={item}>{item}</li>)}
+              {book.learn.slice(0, 2).map((item) => <li key={item}>{item}</li>)}
             </ul>
           </section>
         )}
@@ -150,4 +150,10 @@ export function BookBackCover({ book, author = '' }) {
       <span className="book-backcover-spine" aria-hidden="true"><b>{book.title}</b><i>AppFácil</i></span>
     </article>
   );
+}
+
+
+export function BookBackThumb({ book }) {
+  const [dark, main, accent] = colorsFor(book);
+  return <span className="gallery-back-thumb" aria-hidden="true" style={{'--book-dark':dark,'--book-main':main,'--book-accent':accent}}><b>{book.title}</b><i /><i /><i /><em>AppFácil</em></span>;
 }
