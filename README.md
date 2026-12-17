@@ -1,0 +1,52 @@
+# Série AppFácil — Funil + Minha Biblioteca (leitura sem PDF)
+
+Site de vendas dos 31 livros com área do cliente: o cliente compra, o admin libera o
+acesso e ele lê dentro do site (`/minha-biblioteca` → `/ler/:id`). **Nenhum PDF é
+enviado ao cliente.** O conteúdo completo fica no banco, por capítulos, protegido por RLS.
+
+## Rotas
+- `/` funil de vendas (catálogo, quiz, pedidos, WhatsApp)
+- `/minha-biblioteca` login do cliente por link no e-mail (magic link) + livros liberados
+- `/ler/:id` leitor web com progresso salvo, marca d'água com o e-mail e bloqueio de cópia
+- `/admin` painel do autor: leads, quiz, pedidos, clientes, acessos (liberar/revogar), livros, CSV
+
+Sem Supabase configurado, tudo roda em **modo demonstração local** (localStorage):
+cliente entra sem senha e o Volume 1 vem liberado para testar o leitor; o admin libera
+acessos localmente. Para valer de verdade, conecte o Supabase (abaixo).
+
+## Conectar o Supabase (uma vez)
+1. Crie um projeto em supabase.com (plano gratuito serve para começar).
+2. SQL Editor → cole e rode `supabase/schema.sql`, depois `supabase/seed.sql` (31 livros + ofertas).
+3. Authentication → Providers → Email: deixe ativado (magic link). Em
+   Authentication → URL Configuration, cadastre a URL do site e
+   `https://SEU-SITE.vercel.app/minha-biblioteca` como Redirect URL.
+4. Authentication → Users → Add user: crie seu e-mail de admin com senha.
+   Depois, no SQL Editor, torne-se admin (troque o e-mail):
+   `insert into public.app_admins(user_id,email) select id,email from auth.users where email='SEU-EMAIL';`
+5. Project Settings → API: copie **Project URL** e a chave **anon public**
+   (nunca a service_role no site).
+
+## Variáveis na Vercel
+Settings → Environment Variables (Production e Preview), depois Redeploy:
+- `VITE_SUPABASE_URL` = Project URL
+- `VITE_SUPABASE_ANON_KEY` = chave anon public
+
+Local: copie `.env.example` para `.env` e preencha. Rodar: `npm install && npm run dev`.
+Publicar: commit no GitHub → a Vercel republica sozinha.
+
+## Como entregar um livro vendido
+1. Cliente paga (WhatsApp/Pix, como hoje) → marque o pedido como **pago** no `/admin`.
+2. Aba **Acessos** → e-mail do cliente + livro, coleção ou catálogo completo → **Liberar acesso**.
+3. Avise o cliente: entrar em `/minha-biblioteca` com aquele e-mail e tocar no link que chega.
+4. Revogar: aba Acessos → **Revogar** (o livro some da biblioteca dele na hora).
+
+## Conteúdo completo dos livros (importante)
+Hoje o leitor mostra capítulos de **demonstração** gerados dos metadados. Para o livro
+inteiro, cadastre o texto na tabela `book_chapters` (book_id, position, title, body) —
+pelo SQL Editor, importação CSV no Table Editor ou script com a chave service_role
+**fora do site**. O RLS só entrega capítulo para quem tem acesso liberado àquele livro.
+Não coloque PDF em pasta pública nem no GitHub: PDF público = link compartilhável.
+Se um dia usar arquivos, use bucket **privado** do Supabase Storage com URL assinada curta.
+
+Limites honestos: bloqueio de cópia e marca d'água dificultam, não impedem foto da tela.
+A proteção real é: sem arquivo, acesso por e-mail, revogação imediata e conteúdo no banco.

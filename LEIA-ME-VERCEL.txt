@@ -142,3 +142,7 @@ PERGUNTAS RÁPIDAS
 
 Boas vendas! 📚
 Série AppFácil — Negócios Digitais na Prática
+
+
+=== NOVO: MINHA BIBLIOTECA (leitura sem PDF) ===
+Veja o README.md: cliente entra por link no e-mail em /minha-biblioteca, admin libera acesso na aba Acessos do /admin, leitura em /ler/:id com progresso e marca dagua. Conteudo completo vai na tabela book_chapters do Supabase, nunca PDF publico.
