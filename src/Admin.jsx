@@ -475,7 +475,7 @@ export default function Admin() {
     return (
       <div className="page admin-page admin-login-page">
         <div className="quiz-box admin-login">
-          <img draggable={false} className="footer-logo footer-logo-light admin-login-logo" src="/logo-appfacil-livros.png" alt="AppFácil Livros" />
+          <img draggable={false} width="1000" height="272" loading="eager" decoding="async" className="footer-logo footer-logo-light admin-login-logo" src="/logo-appfacil-livros.png" alt="AppFácil Livros" />
           <p className="badge">Painel de gestão</p>
           <h2>{modoAuth === 'criar' ? '🆕 Criar minha conta de admin' : '🔐 Entrar no painel'}</h2>
           <p className="section-sub">{modoAuth === 'criar'
@@ -532,7 +532,7 @@ export default function Admin() {
   return (
     <div className="page admin-page admin-shell">
       <header className="topbar admin-topbar">
-        <a className="brand" href="/"><img draggable={false} src="/logo-appfacil-livros.png" alt="AppFácil Livros — Painel de gestão" /></a>
+        <a className="brand" href="/"><img draggable={false} width="1000" height="272" loading="eager" decoding="async" src="/logo-appfacil-livros.png" alt="AppFácil Livros — Painel de gestão" /></a>
         <div className="admin-top-actions">
           <span className={modoLocal ? 'admin-mode local' : 'admin-mode online'}>
             {modoLocal ? '⚠️ Modo local' : '✅ Supabase conectado'}
@@ -1284,7 +1284,7 @@ function Livros({ books, modoLocal, dizer, salvar, criar, excluir, verificarExcl
                      onChange={(e) => setForm({ ...form, active: e.target.checked })} /> Ativo na loja
             </label>
             {form.cover && (
-              <img draggable={false} className="admin-cover-preview" src={coverSrc(form)}
+              <img draggable={false} width="800" height="1280" loading="lazy" decoding="async" className="admin-cover-preview" src={coverSrc(form)}
                    onError={coverFallback} alt="Prévia da capa" />
             )}
           </div>
@@ -1302,7 +1302,7 @@ function Livros({ books, modoLocal, dizer, salvar, criar, excluir, verificarExcl
           <tbody>
             {lista.map((b) => (
               <tr key={b.id}>
-                <td><img draggable={false} className="admin-thumb" src={coverSrc(b)} onError={coverFallback} alt="" /></td>
+                <td><img draggable={false} width="800" height="1280" loading="lazy" decoding="async" className="admin-thumb" src={coverSrc(b)} onError={coverFallback} alt="" /></td>
                 <td>{b.id}</td><td><strong>{b.title}</strong></td>
                 <td>{colecaoNome(b.collection)}</td><td>{b.pages || '—'}</td>
                 <td>{fmtBRL(b.price)}</td>
@@ -1317,7 +1317,7 @@ function Livros({ books, modoLocal, dizer, salvar, criar, excluir, verificarExcl
       <div className="admin-book-cards" aria-label="Livros">
         {lista.map((b) => (
           <article key={b.id} className="card admin-book-card">
-            <img draggable={false} className="admin-book-cover" src={coverSrc(b)} onError={coverFallback} alt="" />
+            <img draggable={false} width="800" height="1280" loading="lazy" decoding="async" className="admin-book-cover" src={coverSrc(b)} onError={coverFallback} alt="" />
             <div className="admin-book-info">
               <div className="admin-card-head">
                 <strong>Vol. {b.id} — {b.title}</strong>
