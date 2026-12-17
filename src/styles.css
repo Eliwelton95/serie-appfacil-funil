@@ -138,6 +138,8 @@ a{color:var(--blue)}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:120;background:#12325e;color:#fff;
  padding:14px 22px;border-radius:16px;box-shadow:var(--shadow);max-width:min(92vw,540px);text-align:center;font-weight:700}
 .admin-page{padding-top:10px}.admin-login{margin-top:60px}
+.admin-login .admin-link-msg{margin:0;text-align:left;line-height:1.55}
+.admin-link-help{color:var(--muted);font-size:.92rem;line-height:1.55;margin:0;text-align:left}
 .admin-section h2,.admin-section .section-sub{text-align:left;margin-left:0}
 .admin-tabs{justify-content:flex-start;margin-bottom:22px}
 .notice{border:1px solid #bfe8d2;background:#eafff5;border-radius:16px;padding:16px 20px;margin-bottom:22px}

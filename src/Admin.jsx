@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import catalogo from './catalogo.json';
 import {
   fmtBRL, supabaseConfigured, readLocal, writeLocal, signIn,
+  sendMagicLink, consumeMagicLinkSession, fetchAuthUser,
   adminSelect, adminCount, adminPatch, adminInsert, adminDelete, uuid, downloadCSV,
   coverSrc, coverFallback, getCachedStoreSettings, fetchStoreSettings, saveStoreSettings,
 } from './lib.js';
@@ -23,7 +24,10 @@ export default function Admin() {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState('');
+  const [mensagemLink, setMensagemLink] = useState('');
   const [entrando, setEntrando] = useState(false);
+  const [enviandoLink, setEnviandoLink] = useState(false);
+  const processandoLinkRef = useRef(false);
   const [aba, setAba] = useState('dashboard');
   const [dados, setDados] = useState(null);
   const [carregando, setCarregando] = useState(false);
@@ -51,7 +55,10 @@ export default function Admin() {
       const token = sess.access_token;
       const admins = await adminSelect('app_admins', token, `select=user_id&user_id=eq.${sess.user.id}`);
       if (!admins.length) {
-        setErro('Você entrou, mas este e-mail ainda não é administrador. Inclua seu usuário na tabela app_admins do Supabase (passo a passo no LEIA-ME-VERCEL.txt).');
+        sessionStorage.removeItem('appfacil_admin');
+        setSession(null);
+        setMensagemLink('');
+        setErro(`Você entrou com ${sess.user.email || 'este e-mail'}, mas ele ainda não está autorizado como administrador. Use o e-mail de administrador ou inclua este usuário na tabela app_admins do Supabase.`);
         setDados(null); return;
       }
       const [leads, quiz, orders, books, offers, clicks, clicksCount, entitlements, profiles, settingsRows] = await Promise.all([
@@ -78,19 +85,65 @@ export default function Admin() {
   };
 
   useEffect(() => {
-    if (modoLocal) carregarLocal();
-    else if (session) carregarSupabase(session);
+    if (modoLocal) { carregarLocal(); return; }
+    if (processandoLinkRef.current) return;
+    let sessaoLink = null;
+    try {
+      sessaoLink = consumeMagicLinkSession();
+    } catch (err) {
+      setErro(err.message);
+    }
+    if (!sessaoLink) {
+      if (session) carregarSupabase(session);
+      return;
+    }
+    // Voltou do link enviado por e-mail: completa a sessão com o usuário e
+    // entra direto no painel (a autorização de admin é conferida no banco).
+    processandoLinkRef.current = true;
+    setEntrando(true); setErro(''); setMensagemLink('✅ Link confirmado. Entrando no painel...');
+    (async () => {
+      try {
+        const user = await fetchAuthUser(sessaoLink.access_token);
+        if (!user?.id) throw new Error('Não foi possível confirmar seu acesso pelo link. Peça um novo link abaixo.');
+        const sess = { ...sessaoLink, user };
+        sessionStorage.setItem('appfacil_admin', JSON.stringify(sess));
+        setSession(sess);
+        await carregarSupabase(sess);
+      } catch (err) {
+        sessionStorage.removeItem('appfacil_admin');
+        setSession(null);
+        setMensagemLink('');
+        setErro(err.message);
+      } finally {
+        setEntrando(false);
+        processandoLinkRef.current = false;
+      }
+    })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const entrar = async (e) => {
-    e.preventDefault(); setEntrando(true); setErro('');
+    e.preventDefault(); setEntrando(true); setErro(''); setMensagemLink('');
     try {
       const sess = await signIn(email.trim(), senha);
       sessionStorage.setItem('appfacil_admin', JSON.stringify(sess));
       setSession(sess);
       await carregarSupabase(sess);
     } catch (err) { setErro(err.message); } finally { setEntrando(false); }
+  };
+
+  const receberLink = async () => {
+    const em = email.trim().toLowerCase();
+    setErro(''); setMensagemLink('');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
+      setErro('Digite seu e-mail de administrador no campo acima e toque de novo em “Receber link de acesso por e-mail”.');
+      return;
+    }
+    setEnviandoLink(true);
+    try {
+      await sendMagicLink(em, '/admin');
+      setMensagemLink(`✅ Enviamos um link de acesso para ${em}. Abra seu e-mail, toque no link e você entra direto neste painel — sem precisar de senha. Se não achar, confira o spam/lixo eletrônico.`);
+    } catch (err) { setErro(err.message); } finally { setEnviandoLink(false); }
   };
   const sair = () => { sessionStorage.removeItem('appfacil_admin'); setSession(null); setDados(null); };
   const atualizar = () => (modoLocal ? carregarLocal() : carregarSupabase(session));
@@ -219,16 +272,30 @@ export default function Admin() {
           <img draggable={false} className="footer-logo footer-logo-light" src="/logo-appfacil-livros.png" alt="AppFácil Livros" />
           <p className="badge">Painel de gestão</p>
           <h2>🔐 Entrar no painel</h2>
-          <p className="section-sub">Use o e-mail e a senha criados no Supabase (Authentication → Users).</p>
+          <p className="section-sub">Entre com e-mail e senha ou receba um link de acesso por e-mail — sem precisar lembrar a senha.</p>
           <form onSubmit={entrar} className="form">
-            <label>E-mail
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="voce@email.com" />
+            <label>E-mail de administrador
+              <input type="email" inputMode="email" autoComplete="email" value={email}
+                onChange={(e) => setEmail(e.target.value)} required placeholder="voce@email.com" />
             </label>
             <label>Senha
-              <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} required placeholder="Sua senha" />
+              <input type="password" autoComplete="current-password" value={senha}
+                onChange={(e) => setSenha(e.target.value)} required placeholder="Sua senha" />
             </label>
-            {erro && <p className="erro">{erro}</p>}
-            <button className="btn btn-gold btn-big" disabled={entrando}>{entrando ? 'Entrando...' : 'Entrar'}</button>
+            {erro && <p className="erro" role="alert">{erro}</p>}
+            {mensagemLink && <p className="notice admin-link-msg" role="status">{mensagemLink}</p>}
+            <button className="btn btn-gold btn-big" disabled={entrando || enviandoLink}>
+              {entrando ? 'Entrando...' : 'Entrar com senha'}
+            </button>
+            <button type="button" className="btn btn-ghost btn-big" onClick={receberLink}
+              disabled={entrando || enviandoLink}>
+              {enviandoLink ? 'Enviando link...' : '✉️ Receber link de acesso por e-mail'}
+            </button>
+            <p className="admin-link-help">
+              Não sabe ou esqueceu a senha? Digite seu e-mail de administrador acima e toque em
+              “Receber link de acesso por e-mail”. Depois abra o e-mail e toque no link para
+              entrar direto aqui no painel.
+            </p>
           </form>
           <p className="fineprint"><a href="/">← Voltar à loja</a></p>
         </div>

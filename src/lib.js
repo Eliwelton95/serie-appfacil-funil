@@ -168,20 +168,41 @@ export function getCustomerSession() {
 export function saveCustomerSession(s) { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); }
 export function clearCustomerSession() { localStorage.removeItem(SESSION_KEY); }
 
-export async function sendMagicLink(email) {
+export async function sendMagicLink(email, redirectPath = '/minha-biblioteca') {
+  const path = redirectPath.startsWith('/') ? redirectPath : `/${redirectPath}`;
   const res = await fetch(`${SUPABASE_URL}/auth/v1/otp`, {
     method: 'POST',
     headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, create_user: true, options: { email_redirect_to: `${window.location.origin}/minha-biblioteca` } }),
+    body: JSON.stringify({ email, create_user: true, options: { email_redirect_to: `${window.location.origin}${path}` } }),
   });
   if (!res.ok) throw new Error('Não foi possível enviar o link agora. Confira o e-mail e tente de novo.');
   return true;
 }
-export async function fetchMyEmail(token) {
+// Retorno de magic link (ex.: /admin): lê os tokens do hash, limpa a URL e
+// devolve a sessão parcial; quem chama busca o usuário com fetchAuthUser.
+export function consumeMagicLinkSession() {
+  const hash = window.location.hash.slice(1);
+  if (!hash.includes('access_token=') && !hash.includes('error=')) return null;
+  const p = new URLSearchParams(hash);
+  history.replaceState(null, '', window.location.pathname + window.location.search);
+  if (p.get('error')) {
+    throw new Error('O link de acesso expirou ou já foi usado. Peça um novo link abaixo.');
+  }
+  return {
+    access_token: p.get('access_token'),
+    refresh_token: p.get('refresh_token'),
+    expires_in: Number(p.get('expires_in')) || null,
+    token_type: p.get('token_type') || 'bearer',
+  };
+}
+export async function fetchAuthUser(token) {
   const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: headers(token) });
   if (!res.ok) return null;
-  const u = await res.json().catch(() => ({}));
-  return u.email || null;
+  return res.json().catch(() => null);
+}
+export async function fetchMyEmail(token) {
+  const u = await fetchAuthUser(token);
+  return u?.email || null;
 }
 export async function fetchMyEntitlements(email, token) {
   if (!supabaseConfigured || !token) return readLocal('entitlements').filter(e => e.user_email === email && e.active !== false);
