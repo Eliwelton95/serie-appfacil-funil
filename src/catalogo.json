@@ -1,715 +1,1131 @@
 {
-  "serie": "Série AppFácil — Negócios Digitais na Prática",
-  "autor": "Eliwelton Severino dos Santos",
-  "whatsapp": "5581982680294",
-  "whatsapp_display": "(81) 98268-0294",
-  "collections": [
-    {
-      "id": "vendas",
-      "icone": "📣",
-      "nome": "Vendas e Marketing Digital",
-      "desc": "Atrair, atender e vender com processo.",
-      "imagem": "/categorias/vendas.jpg"
-    },
-    {
-      "id": "gestao",
-      "icone": "💰",
-      "nome": "Gestão e Finanças",
-      "desc": "Organizar o negócio e fazer o lucro sobrar.",
-      "imagem": "/categorias/gestao.jpg"
-    },
-    {
-      "id": "tecnologia",
-      "icone": "🤖",
-      "nome": "Tecnologia e Inteligência Artificial",
-      "desc": "Automatizar, vender online e usar IA a seu favor.",
-      "imagem": "/categorias/tecnologia.jpg"
-    },
-    {
-      "id": "desenvolvimento",
-      "icone": "🌱",
-      "nome": "Desenvolvimento e Crescimento",
-      "desc": "Foco, marca e escala sem perder o controle.",
-      "imagem": "/categorias/desenvolvimento.jpg"
-    }
-  ],
-  "books": [
-    {
-      "id": 1,
-      "slug": "facebook-ads",
-      "title": "Facebook Ads na Prática",
-      "collection": "vendas",
-      "collection_name": "Vendas e Marketing Digital",
-      "pages": 87,
-      "description": "Do zero à primeira campanha que chama clientes no WhatsApp, com prints reais das telas da Meta.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/01-facebook-ads.jpg",
-      "synopsis": "Do zero à primeira campanha que chama clientes no WhatsApp, com prints reais das telas da Meta. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Configurar a estrutura da conta e da campanha sem se perder nas telas da Meta",
-        "Escolher público, orçamento e criativo pensando em conversa no WhatsApp",
-        "Ler as métricas que importam e decidir o que pausar, manter ou escalar"
-      ],
-      "audience": "Quem quer anunciar no Facebook e Instagram e transformar clique em conversa e venda, mesmo começando do zero."
-    },
-    {
-      "id": 2,
-      "slug": "chave-api-whatsapp",
-      "title": "Chave de API do WhatsApp",
-      "collection": "vendas",
-      "collection_name": "Vendas e Marketing Digital",
-      "pages": 89,
-      "description": "Do zero à chave permanente da API oficial, com segurança, custos e prints reais passo a passo.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/02-chave-api-whatsapp.jpg",
-      "synopsis": "Do zero à chave permanente da API oficial, com segurança, custos e prints reais passo a passo. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Entender o que é a API oficial do WhatsApp e quando ela vale a pena",
-        "Criar o aplicativo na Meta e gerar a chave permanente com segurança",
-        "Organizar custos, permissões e boas práticas para não perder o número"
-      ],
-      "audience": "Quem atende ou vende pelo WhatsApp e quer automatizar com a API oficial sem depender de atalhos arriscados."
-    },
-    {
-      "id": 3,
-      "slug": "marketing-digital-funil-vendas",
-      "title": "Marketing Digital e Funil de Vendas",
-      "collection": "vendas",
-      "collection_name": "Vendas e Marketing Digital",
-      "pages": 73,
-      "description": "O funil completo: isca, captura, página de vendas, upsell, downsell, copy e plano de 30 dias.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/03-marketing-digital-funil-vendas.jpg",
-      "synopsis": "O funil completo: isca, captura, página de vendas, upsell, downsell, copy e plano de 30 dias. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Montar a jornada completa: isca, captura, página de vendas e oferta",
-        "Usar upsell e downsell para aumentar o valor de cada cliente",
-        "Executar um plano de 30 dias com copy e acompanhamento simples"
-      ],
-      "audience": "Quem vende produto ou serviço e quer um funil organizado em vez de postagens soltas sem processo."
-    },
-    {
-      "id": 4,
-      "slug": "vendas-whatsapp",
-      "title": "Vendas pelo WhatsApp",
-      "collection": "vendas",
-      "collection_name": "Vendas e Marketing Digital",
-      "pages": 70,
-      "description": "Atendimento que responde rápido, quebra objeção e fecha venda sem virar spam.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/04-vendas-whatsapp.jpg",
-      "synopsis": "Atendimento que responde rápido, quebra objeção e fecha venda sem virar spam. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Responder rápido sem parecer robô e conduzir a conversa até o fechamento",
-        "Quebrar objeções de preço, prazo e confiança com mensagens prontas",
-        "Fazer follow-up e pós-venda sem virar spam"
-      ],
-      "audience": "Quem recebe pedidos no WhatsApp e perde venda por demora, resposta fraca ou falta de acompanhamento."
-    },
-    {
-      "id": 5,
-      "slug": "habitos-quem-vende",
-      "title": "Hábitos de Quem Vende",
-      "collection": "vendas",
-      "collection_name": "Vendas e Marketing Digital",
-      "pages": 73,
-      "description": "Rotina, prospecção e constância: os hábitos diários de quem vende toda semana.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/05-habitos-quem-vende.jpg",
-      "synopsis": "Rotina, prospecção e constância: os hábitos diários de quem vende toda semana. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Criar uma rotina diária de prospecção que cabe na agenda real",
-        "Manter constância mesmo nos dias sem resposta",
-        "Medir atividades e ajustar a semana para vender toda semana"
-      ],
-      "audience": "Vendedores, autônomos e donos de negócio que dependem de indicação e querem previsibilidade."
-    },
-    {
-      "id": 6,
-      "slug": "atendimento-fideliza",
-      "title": "Atendimento que Fideliza",
-      "collection": "vendas",
-      "collection_name": "Vendas e Marketing Digital",
-      "pages": 80,
-      "description": "Transforme cliente atendido em cliente que volta, indica e compra de novo.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/06-atendimento-fideliza.jpg",
-      "synopsis": "Transforme cliente atendido em cliente que volta, indica e compra de novo. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Atender de um jeito que o cliente lembra e indica",
-        "Recuperar cliente sumido e transformar compra única em recorrência",
-        "Criar padrão de atendimento para você e sua equipe"
-      ],
-      "audience": "Quem já tem clientes, mas sente que eles compram uma vez e não voltam."
-    },
-    {
-      "id": 7,
-      "slug": "instagram-profissional",
-      "title": "Instagram Profissional e Estratégias de Crescimento",
-      "collection": "vendas",
-      "collection_name": "Vendas e Marketing Digital",
-      "pages": 80,
-      "description": "Perfil que vende, conteúdo com estratégia e crescimento sem depender de sorte.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/07-instagram-profissional.jpg",
-      "synopsis": "Perfil que vende, conteúdo com estratégia e crescimento sem depender de sorte. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Arrumar perfil, bio e destaques para o visitante entender e comprar",
-        "Planejar conteúdo que atrai, prova valor e chama para o WhatsApp",
-        "Crescer com estratégia, constância e leitura simples dos resultados"
-      ],
-      "audience": "Negócios locais e prestadores que usam Instagram, mas postam sem direção."
-    },
-    {
-      "id": 8,
-      "slug": "copywriting",
-      "title": "Copywriting: Como Escrever para Vender",
-      "collection": "vendas",
-      "collection_name": "Vendas e Marketing Digital",
-      "pages": 70,
-      "description": "Textos de anúncio, página e mensagem que fazem o cliente agir — sem exagero.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/08-copywriting.jpg",
-      "synopsis": "Textos de anúncio, página e mensagem que fazem o cliente agir — sem exagero. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Escrever títulos e chamadas que fazem a pessoa parar e ler",
-        "Transformar benefício em desejo sem promessa exagerada",
-        "Criar textos de anúncio, página e mensagem com chamada clara"
-      ],
-      "audience": "Quem trava na hora de escrever para vender ou sente que o texto não convence."
-    },
-    {
-      "id": 9,
-      "slug": "trafego-organico",
-      "title": "Tráfego Orgânico: Como Atrair Clientes sem Anúncios",
-      "collection": "vendas",
-      "collection_name": "Vendas e Marketing Digital",
-      "pages": 81,
-      "description": "SEO local, vídeo curto, parcerias e conteúdo para atrair clientes sem pagar anúncio.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/09-trafego-organico.jpg",
-      "synopsis": "SEO local, vídeo curto, parcerias e conteúdo para atrair clientes sem pagar anúncio. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Ser encontrado no Google e nas buscas locais da sua cidade",
-        "Usar vídeo curto, conteúdo e parcerias para atrair sem anúncio",
-        "Criar uma rotina orgânica sustentável de captação"
-      ],
-      "audience": "Quem tem pouco orçamento e precisa de clientes sem depender só de tráfego pago."
-    },
-    {
-      "id": 10,
-      "slug": "gatilhos-mentais",
-      "title": "Gatilhos Mentais e Psicologia das Vendas",
-      "collection": "vendas",
-      "collection_name": "Vendas e Marketing Digital",
-      "pages": 104,
-      "description": "Como o cliente decide — e como vender com ética usando essa psicologia a seu favor.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/10-gatilhos-mentais.jpg",
-      "synopsis": "Como o cliente decide — e como vender com ética usando essa psicologia a seu favor. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Entender como o cliente decide antes de comprar",
-        "Usar prova, escassez honesta, autoridade e reciprocidade com ética",
-        "Aplicar gatilhos em anúncio, página e conversa sem manipular"
-      ],
-      "audience": "Quem quer vender mais entendendo a cabeça do cliente, sem truque sujo."
-    },
-    {
-      "id": 11,
-      "slug": "administracao-pequeno-negocio",
-      "title": "Administração do Pequeno Negócio",
-      "collection": "gestao",
-      "collection_name": "Gestão e Finanças",
-      "pages": 74,
-      "description": "Rotina, processos e organização para o negócio funcionar sem depender só de você.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/11-administracao-pequeno-negocio.jpg",
-      "synopsis": "Rotina, processos e organização para o negócio funcionar sem depender só de você. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Organizar rotina, tarefas e processos do dia a dia",
-        "Delegar sem perder o controle da qualidade",
-        "Criar controles simples para o negócio não depender só de você"
-      ],
-      "audience": "Donos de pequeno negócio que fazem tudo e vivem apagando incêndio."
-    },
-    {
-      "id": 12,
-      "slug": "lucro-markup-precificacao",
-      "title": "Lucro, Markup e Precificação na Prática",
-      "collection": "gestao",
-      "collection_name": "Gestão e Finanças",
-      "pages": 76,
-      "description": "A conta completa para precificar produto, serviço e assinatura sem achismo.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/12-lucro-markup-precificacao.jpg",
-      "synopsis": "A conta completa para precificar produto, serviço e assinatura sem achismo. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Calcular custo completo, margem, markup e preço final sem achismo",
-        "Precificar produto, serviço e assinatura com a conta certa",
-        "Saber até onde pode dar desconto sem trabalhar de graça"
-      ],
-      "audience": "Quem vende, mas no fim do mês não sabe se realmente lucrou."
-    },
-    {
-      "id": 13,
-      "slug": "controle-financeiro",
-      "title": "Controle Financeiro para Empreendedores",
-      "collection": "gestao",
-      "collection_name": "Gestão e Finanças",
-      "pages": 74,
-      "description": "Separe o pessoal da empresa e saiba exatamente para onde vai cada real.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/13-controle-financeiro.jpg",
-      "synopsis": "Separe o pessoal da empresa e saiba exatamente para onde vai cada real. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Separar dinheiro pessoal e da empresa de uma vez",
-        "Registrar entradas e saídas sem planilha complicada",
-        "Enxergar para onde vai cada real e cortar vazamento"
-      ],
-      "audience": "Empreendedores que misturam contas e perdem o controle do caixa."
-    },
-    {
-      "id": 14,
-      "slug": "fluxo-caixa",
-      "title": "Fluxo de Caixa na Prática",
-      "collection": "gestao",
-      "collection_name": "Gestão e Finanças",
-      "pages": 73,
-      "description": "Projeção de caixa, contas a pagar e receber e cobrança sem constrangimento.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/14-fluxo-caixa.jpg",
-      "synopsis": "Projeção de caixa, contas a pagar e receber e cobrança sem constrangimento. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Projetar o caixa das próximas semanas antes do aperto chegar",
-        "Organizar contas a pagar e receber com datas e responsáveis",
-        "Cobrar cliente atrasado sem constrangimento e sem perder a relação"
-      ],
-      "audience": "Quem vende a prazo, recebe parcelado ou vive com medo do vencimento."
-    },
-    {
-      "id": 15,
-      "slug": "estoque-inteligente",
-      "title": "Estoque Inteligente e Compras",
-      "collection": "gestao",
-      "collection_name": "Gestão e Finanças",
-      "pages": 71,
-      "description": "Comprar certo, girar o estoque e parar de deixar dinheiro parado na prateleira.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/15-estoque-inteligente.jpg",
-      "synopsis": "Comprar certo, girar o estoque e parar de deixar dinheiro parado na prateleira. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Comprar na quantidade certa e negociar melhor com fornecedor",
-        "Girar estoque parado e liberar dinheiro preso na prateleira",
-        "Controlar mínimo, máximo e ponto de reposição"
-      ],
-      "audience": "Lojas e negócios com produto físico que compram no impulso ou ficam sem mercadoria."
-    },
-    {
-      "id": 16,
-      "slug": "indicadores-desempenho",
-      "title": "Indicadores de Desempenho para Pequenas Empresas",
-      "collection": "gestao",
-      "collection_name": "Gestão e Finanças",
-      "pages": 76,
-      "description": "Os números que mostram, todo mês, se o negócio está saudável ou vazando.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/16-indicadores-desempenho.jpg",
-      "synopsis": "Os números que mostram, todo mês, se o negócio está saudável ou vazando. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Escolher poucos indicadores que mostram a saúde do negócio",
-        "Acompanhar vendas, margem, caixa e clientes todo mês",
-        "Transformar número em decisão prática, não relatório bonito"
-      ],
-      "audience": "Quem quer parar de decidir no feeling e enxergar o negócio com clareza."
-    },
-    {
-      "id": 17,
-      "slug": "formalizar-empresa",
-      "title": "Como Formalizar e Organizar sua Empresa",
-      "collection": "gestao",
-      "collection_name": "Gestão e Finanças",
-      "pages": 85,
-      "description": "MEI, CNPJ, nota fiscal e organização para crescer dentro das regras.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/17-formalizar-empresa.jpg",
-      "synopsis": "MEI, CNPJ, nota fiscal e organização para crescer dentro das regras. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Entender MEI, CNPJ, nota fiscal e obrigações sem juridiquês",
-        "Organizar documentos e rotina para crescer dentro das regras",
-        "Saber quando formalizar e o que muda na prática"
-      ],
-      "audience": "Quem está informal ou formalizou, mas continua desorganizado."
-    },
-    {
-      "id": 18,
-      "slug": "ia-pequenos-negocios",
-      "title": "Inteligência Artificial para Pequenos Negócios",
-      "collection": "tecnologia",
-      "collection_name": "Tecnologia e Inteligência Artificial",
-      "pages": 89,
-      "description": "Onde a IA realmente ajuda no dia a dia — com prompts prontos para aplicar.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/18-ia-pequenos-negocios.jpg",
-      "synopsis": "Onde a IA realmente ajuda no dia a dia — com prompts prontos para aplicar. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Descobrir onde a IA realmente economiza tempo no seu negócio",
-        "Usar prompts prontos para marketing, atendimento e gestão",
-        "Evitar erro, exagero e dependência cega da ferramenta"
-      ],
-      "audience": "Pequenos negócios curiosos com IA, mas sem saber por onde começar."
-    },
-    {
-      "id": 19,
-      "slug": "chatgpt-empreendedores",
-      "title": "ChatGPT para Empreendedores",
-      "collection": "tecnologia",
-      "collection_name": "Tecnologia e Inteligência Artificial",
-      "pages": 76,
-      "description": "Prompts práticos para marketing, atendimento, gestão e conteúdo do seu nicho.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/19-chatgpt-empreendedores.jpg",
-      "synopsis": "Prompts práticos para marketing, atendimento, gestão e conteúdo do seu nicho. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Criar prompts que geram texto útil para o seu nicho",
-        "Produzir conteúdo, respostas e ideias em minutos",
-        "Revisar a saída do ChatGPT para manter sua voz e verdade"
-      ],
-      "audience": "Empreendedores que querem usar ChatGPT como assistente diário de trabalho."
-    },
-    {
-      "id": 20,
-      "slug": "automacao-vendas",
-      "title": "Automação de Vendas e Atendimento",
-      "collection": "tecnologia",
-      "collection_name": "Tecnologia e Inteligência Artificial",
-      "pages": 94,
-      "description": "CRM, chatbots e funis automáticos para vender mesmo fora do horário comercial.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/20-automacao-vendas.jpg",
-      "synopsis": "CRM, chatbots e funis automáticos para vender mesmo fora do horário comercial. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Organizar leads e clientes em um CRM simples",
-        "Automatizar respostas, lembretes e funis sem perder o toque humano",
-        "Vender e atender mesmo fora do horário comercial"
-      ],
-      "audience": "Quem perde lead por demora e quer processo automático de vendas."
-    },
-    {
-      "id": 21,
-      "slug": "sites-lojas-virtuais",
-      "title": "Criação de Sites e Lojas Virtuais",
-      "collection": "tecnologia",
-      "collection_name": "Tecnologia e Inteligência Artificial",
-      "pages": 88,
-      "description": "Site e loja que vendem: checkout com Pix, SEO local e página que converte.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/21-sites-lojas-virtuais.jpg",
-      "synopsis": "Site e loja que vendem: checkout com Pix, SEO local e página que converte. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Planejar site e loja virtual pensando em venda, não só beleza",
-        "Configurar checkout com Pix e página que converte",
-        "Usar SEO local para ser encontrado por quem quer comprar"
-      ],
-      "audience": "Quem quer vender online com estrutura própria e profissional."
-    },
-    {
-      "id": 22,
-      "slug": "apis-iniciantes",
-      "title": "APIs na Prática para Iniciantes",
-      "collection": "tecnologia",
-      "collection_name": "Tecnologia e Inteligência Artificial",
-      "pages": 76,
-      "description": "O que é uma API, como conectar sistemas e parar de depender de copiar e colar.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/22-apis-iniciantes.jpg",
-      "synopsis": "O que é uma API, como conectar sistemas e parar de depender de copiar e colar. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Entender o que é uma API com exemplos do dia a dia",
-        "Conectar sistemas e automatizar tarefas repetidas",
-        "Falar com desenvolvedor e fornecedor sem ficar refém do copiar e colar"
-      ],
-      "audience": "Iniciantes e donos de negócio que usam várias ferramentas desconectadas."
-    },
-    {
-      "id": 23,
-      "slug": "produtos-digitais-ia",
-      "title": "Como Criar Produtos Digitais com IA",
-      "collection": "tecnologia",
-      "collection_name": "Tecnologia e Inteligência Artificial",
-      "pages": 75,
-      "description": "Da ideia validada ao e-book, curso ou planilha vendendo, com IA e revisão humana.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/23-produtos-digitais-ia.jpg",
-      "synopsis": "Da ideia validada ao e-book, curso ou planilha vendendo, com IA e revisão humana. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Validar a ideia antes de produzir o produto digital",
-        "Criar e-book, curso ou planilha com IA e revisão humana",
-        "Precificar, lançar e vender o primeiro produto digital"
-      ],
-      "audience": "Quem quer criar renda com conhecimento, sem começar do zero absoluto."
-    },
-    {
-      "id": 24,
-      "slug": "foco-produtividade-empreendedor",
-      "title": "Foco e Produtividade do Empreendedor",
-      "collection": "desenvolvimento",
-      "collection_name": "Desenvolvimento e Crescimento",
-      "pages": 74,
-      "description": "Prioridade, rotina e energia para fazer o negócio andar sem se esgotar.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/24-foco-produtividade-empreendedor.jpg",
-      "synopsis": "Prioridade, rotina e energia para fazer o negócio andar sem se esgotar. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Escolher prioridade e proteger o foco do dia",
-        "Criar rotina produtiva sem se esgotar",
-        "Dizer não ao que rouba tempo e energia do negócio"
-      ],
-      "audience": "Empreendedores sobrecarregados que trabalham muito e avançam pouco."
-    },
-    {
-      "id": 25,
-      "slug": "negociacao-lideranca",
-      "title": "Negociação e Liderança",
-      "collection": "desenvolvimento",
-      "collection_name": "Desenvolvimento e Crescimento",
-      "pages": 80,
-      "description": "Negociar com cliente, fornecedor e equipe — e liderar sem perder a mão.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/25-negociacao-lideranca.jpg",
-      "synopsis": "Negociar com cliente, fornecedor e equipe — e liderar sem perder a mão. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Negociar preço, prazo e condição sem perder cliente nem margem",
-        "Lidar com fornecedor e equipe com firmeza e respeito",
-        "Liderar pessoas mantendo padrão e clima"
-      ],
-      "audience": "Quem negocia todo dia e quer resultado sem desgaste."
-    },
-    {
-      "id": 26,
-      "slug": "mentalidade-empreendedora",
-      "title": "Mentalidade Empreendedora",
-      "collection": "desenvolvimento",
-      "collection_name": "Desenvolvimento e Crescimento",
-      "pages": 71,
-      "description": "Decisão, risco calculado e constância: a cabeça de quem constrói negócio de verdade.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/26-mentalidade-empreendedora.jpg",
-      "synopsis": "Decisão, risco calculado e constância: a cabeça de quem constrói negócio de verdade. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Decidir com risco calculado em vez de medo ou impulso",
-        "Manter constância quando o resultado demora",
-        "Pensar como dono: caixa, cliente e longo prazo"
-      ],
-      "audience": "Quem está construindo negócio e precisa de cabeça forte para continuar."
-    },
-    {
-      "id": 27,
-      "slug": "comecar-pouco-dinheiro",
-      "title": "Como Começar um Negócio com Pouco Dinheiro",
-      "collection": "desenvolvimento",
-      "collection_name": "Desenvolvimento e Crescimento",
-      "pages": 76,
-      "description": "Validação, MVP e primeiros clientes sem se endividar para começar.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/27-comecar-pouco-dinheiro.jpg",
-      "synopsis": "Validação, MVP e primeiros clientes sem se endividar para começar. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Validar a ideia com pouco dinheiro antes de investir pesado",
-        "Montar um MVP simples e conseguir os primeiros clientes",
-        "Evitar dívida e gasto que mata o negócio no começo"
-      ],
-      "audience": "Quem quer empreender, mas tem pouco capital para começar."
-    },
-    {
-      "id": 28,
-      "slug": "planejamento-estrategico",
-      "title": "Planejamento Estratégico para Pequenas Empresas",
-      "collection": "desenvolvimento",
-      "collection_name": "Desenvolvimento e Crescimento",
-      "pages": 80,
-      "description": "Meta, plano e acompanhamento para sair do improviso e crescer com direção.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/28-planejamento-estrategico.jpg",
-      "synopsis": "Meta, plano e acompanhamento para sair do improviso e crescer com direção. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Transformar meta vaga em plano com prazo e responsável",
-        "Acompanhar o plano e corrigir a rota sem abandonar tudo",
-        "Sair do improviso e crescer com direção"
-      ],
-      "audience": "Pequenas empresas que crescem no susto e querem previsibilidade."
-    },
-    {
-      "id": 29,
-      "slug": "marca-forte",
-      "title": "Marca Forte: Como Construir uma Identidade que Vende",
-      "collection": "desenvolvimento",
-      "collection_name": "Desenvolvimento e Crescimento",
-      "pages": 71,
-      "description": "Nome, visual e posicionamento para ser lembrado — e escolhido — no seu mercado.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/29-marca-forte.jpg",
-      "synopsis": "Nome, visual e posicionamento para ser lembrado — e escolhido — no seu mercado. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Escolher nome, visual e posicionamento que o cliente lembra",
-        "Ser percebido como a opção certa, não a mais barata",
-        "Aplicar a marca em rede social, embalagem e atendimento"
-      ],
-      "audience": "Negócios que parecem iguais aos concorrentes e competem só por preço."
-    },
-    {
-      "id": 30,
-      "slug": "escalar-negocio",
-      "title": "Como Escalar um Negócio e Aumentar o Lucro",
-      "collection": "desenvolvimento",
-      "collection_name": "Desenvolvimento e Crescimento",
-      "pages": 71,
-      "description": "Gargalos, margem, processos e recorrência: crescer sem perder qualidade nem caixa.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/30-escalar-negocio.jpg",
-      "synopsis": "Gargalos, margem, processos e recorrência: crescer sem perder qualidade nem caixa. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Encontrar o gargalo que trava o crescimento",
-        "Escalar margem, processo e recorrência sem perder qualidade",
-        "Crescer sem quebrar caixa, equipe ou atendimento"
-      ],
-      "audience": "Negócios que já vendem e querem dar o próximo salto com lucro."
-    },
-    {
-      "id": 31,
-      "slug": "github-vercel",
-      "title": "GitHub e Vercel na Prática: do Repositório ao Site no Ar",
-      "collection": "tecnologia",
-      "collection_name": "Tecnologia e Inteligência Artificial",
-      "pages": 52,
-      "description": "O processo real: criar o repositório, subir os arquivos, conectar a Vercel, fazer o deploy e atualizar o site a cada commit.",
-      "price": 29.9,
-      "amazon_url": "",
-      "active": true,
-      "cover": "/capas/31-github-vercel.jpg",
-      "synopsis": "O processo real: criar o repositório, subir os arquivos, conectar a Vercel, fazer o deploy e atualizar o site a cada commit. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
-      "learn": [
-        "Criar repositório no GitHub e subir os arquivos do aplicativo",
-        "Conectar a Vercel, autorizar o acesso e fazer o deploy",
-        "Atualizar o site a cada commit, com segurança de senhas e chaves"
-      ],
-      "audience": "Quem quer colocar site ou aplicativo no ar e atualizar sem depender de terceiros."
-    }
-  ],
-  "offers": [
-    {
-      "id": "avulso",
-      "title": "Livro avulso",
-      "kind": "book",
-      "collection": null,
-      "price": 29.9,
-      "compare_at": null,
-      "active": true
-    },
-    {
-      "id": "colecao-vendas",
-      "title": "Coleção Vendas e Marketing Digital (10 livros)",
-      "kind": "collection",
-      "collection": "vendas",
-      "price": 199.9,
-      "compare_at": 299.0,
-      "active": true
-    },
-    {
-      "id": "colecao-gestao",
-      "title": "Coleção Gestão e Finanças (7 livros)",
-      "kind": "collection",
-      "collection": "gestao",
-      "price": 139.9,
-      "compare_at": 209.3,
-      "active": true
-    },
-    {
-      "id": "colecao-tecnologia",
-      "title": "Coleção Tecnologia e Inteligência Artificial (7 livros)",
-      "kind": "collection",
-      "collection": "tecnologia",
-      "price": 119.9,
-      "compare_at": 179.4,
-      "active": true
-    },
-    {
-      "id": "colecao-desenvolvimento",
-      "title": "Coleção Desenvolvimento e Crescimento (7 livros)",
-      "kind": "collection",
-      "collection": "desenvolvimento",
-      "price": 139.9,
-      "compare_at": 209.3,
-      "active": true
-    },
-    {
-      "id": "catalogo-completo",
-      "title": "Catálogo completo — 31 livros",
-      "kind": "bundle",
-      "collection": null,
-      "price": 497.0,
-      "compare_at": 897.0,
-      "active": true
-    }
-  ],
-  "note": "Preços sugeridos/editáveis no painel. amazon_url vazio até publicar no KDP."
+ "serie": "Série AppFácil — Negócios Digitais na Prática",
+ "autor": "Eliwelton Severino dos Santos",
+ "whatsapp": "5581982680294",
+ "whatsapp_display": "(81) 98268-0294",
+ "collections": [
+  {
+   "id": "vendas",
+   "icone": "📣",
+   "nome": "Vendas e Marketing Digital",
+   "desc": "Atrair, atender e vender com processo.",
+   "imagem": "/categorias/vendas.jpg"
+  },
+  {
+   "id": "gestao",
+   "icone": "💰",
+   "nome": "Gestão e Finanças",
+   "desc": "Organizar o negócio e fazer o lucro sobrar.",
+   "imagem": "/categorias/gestao.jpg"
+  },
+  {
+   "id": "tecnologia",
+   "icone": "🤖",
+   "nome": "Tecnologia e Inteligência Artificial",
+   "desc": "Automatizar, vender online e usar IA a seu favor.",
+   "imagem": "/categorias/tecnologia.jpg"
+  },
+  {
+   "id": "desenvolvimento",
+   "icone": "🌱",
+   "nome": "Desenvolvimento e Crescimento",
+   "desc": "Foco, marca e escala sem perder o controle.",
+   "imagem": "/categorias/desenvolvimento.jpg"
+  },
+  {
+   "id": "fe-vida-sucesso",
+   "icone": "🙏",
+   "nome": "Fé, Vida e Sucesso",
+   "desc": "Fé, família, hábitos e sucesso com propósito.",
+   "imagem": "/categorias/fe-vida-sucesso.jpg"
+  }
+ ],
+ "books": [
+  {
+   "id": 1,
+   "slug": "facebook-ads",
+   "title": "Facebook Ads na Prática",
+   "collection": "vendas",
+   "collection_name": "Vendas e Marketing Digital",
+   "pages": 87,
+   "description": "Do zero à primeira campanha que chama clientes no WhatsApp, com prints reais das telas da Meta.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/01-facebook-ads.jpg",
+   "synopsis": "Do zero à primeira campanha que chama clientes no WhatsApp, com prints reais das telas da Meta. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Configurar a estrutura da conta e da campanha sem se perder nas telas da Meta",
+    "Escolher público, orçamento e criativo pensando em conversa no WhatsApp",
+    "Ler as métricas que importam e decidir o que pausar, manter ou escalar"
+   ],
+   "audience": "Quem quer anunciar no Facebook e Instagram e transformar clique em conversa e venda, mesmo começando do zero."
+  },
+  {
+   "id": 2,
+   "slug": "chave-api-whatsapp",
+   "title": "Chave de API do WhatsApp",
+   "collection": "vendas",
+   "collection_name": "Vendas e Marketing Digital",
+   "pages": 89,
+   "description": "Do zero à chave permanente da API oficial, com segurança, custos e prints reais passo a passo.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/02-chave-api-whatsapp.jpg",
+   "synopsis": "Do zero à chave permanente da API oficial, com segurança, custos e prints reais passo a passo. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Entender o que é a API oficial do WhatsApp e quando ela vale a pena",
+    "Criar o aplicativo na Meta e gerar a chave permanente com segurança",
+    "Organizar custos, permissões e boas práticas para não perder o número"
+   ],
+   "audience": "Quem atende ou vende pelo WhatsApp e quer automatizar com a API oficial sem depender de atalhos arriscados."
+  },
+  {
+   "id": 3,
+   "slug": "marketing-digital-funil-vendas",
+   "title": "Marketing Digital e Funil de Vendas",
+   "collection": "vendas",
+   "collection_name": "Vendas e Marketing Digital",
+   "pages": 73,
+   "description": "O funil completo: isca, captura, página de vendas, upsell, downsell, copy e plano de 30 dias.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/03-marketing-digital-funil-vendas.jpg",
+   "synopsis": "O funil completo: isca, captura, página de vendas, upsell, downsell, copy e plano de 30 dias. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Montar a jornada completa: isca, captura, página de vendas e oferta",
+    "Usar upsell e downsell para aumentar o valor de cada cliente",
+    "Executar um plano de 30 dias com copy e acompanhamento simples"
+   ],
+   "audience": "Quem vende produto ou serviço e quer um funil organizado em vez de postagens soltas sem processo."
+  },
+  {
+   "id": 4,
+   "slug": "vendas-whatsapp",
+   "title": "Vendas pelo WhatsApp",
+   "collection": "vendas",
+   "collection_name": "Vendas e Marketing Digital",
+   "pages": 70,
+   "description": "Atendimento que responde rápido, quebra objeção e fecha venda sem virar spam.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/04-vendas-whatsapp.jpg",
+   "synopsis": "Atendimento que responde rápido, quebra objeção e fecha venda sem virar spam. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Responder rápido sem parecer robô e conduzir a conversa até o fechamento",
+    "Quebrar objeções de preço, prazo e confiança com mensagens prontas",
+    "Fazer follow-up e pós-venda sem virar spam"
+   ],
+   "audience": "Quem recebe pedidos no WhatsApp e perde venda por demora, resposta fraca ou falta de acompanhamento."
+  },
+  {
+   "id": 5,
+   "slug": "habitos-quem-vende",
+   "title": "Hábitos de Quem Vende",
+   "collection": "vendas",
+   "collection_name": "Vendas e Marketing Digital",
+   "pages": 73,
+   "description": "Rotina, prospecção e constância: os hábitos diários de quem vende toda semana.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/05-habitos-quem-vende.jpg",
+   "synopsis": "Rotina, prospecção e constância: os hábitos diários de quem vende toda semana. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Criar uma rotina diária de prospecção que cabe na agenda real",
+    "Manter constância mesmo nos dias sem resposta",
+    "Medir atividades e ajustar a semana para vender toda semana"
+   ],
+   "audience": "Vendedores, autônomos e donos de negócio que dependem de indicação e querem previsibilidade."
+  },
+  {
+   "id": 6,
+   "slug": "atendimento-fideliza",
+   "title": "Atendimento que Fideliza",
+   "collection": "vendas",
+   "collection_name": "Vendas e Marketing Digital",
+   "pages": 80,
+   "description": "Transforme cliente atendido em cliente que volta, indica e compra de novo.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/06-atendimento-fideliza.jpg",
+   "synopsis": "Transforme cliente atendido em cliente que volta, indica e compra de novo. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Atender de um jeito que o cliente lembra e indica",
+    "Recuperar cliente sumido e transformar compra única em recorrência",
+    "Criar padrão de atendimento para você e sua equipe"
+   ],
+   "audience": "Quem já tem clientes, mas sente que eles compram uma vez e não voltam."
+  },
+  {
+   "id": 7,
+   "slug": "instagram-profissional",
+   "title": "Instagram Profissional e Estratégias de Crescimento",
+   "collection": "vendas",
+   "collection_name": "Vendas e Marketing Digital",
+   "pages": 80,
+   "description": "Perfil que vende, conteúdo com estratégia e crescimento sem depender de sorte.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/07-instagram-profissional.jpg",
+   "synopsis": "Perfil que vende, conteúdo com estratégia e crescimento sem depender de sorte. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Arrumar perfil, bio e destaques para o visitante entender e comprar",
+    "Planejar conteúdo que atrai, prova valor e chama para o WhatsApp",
+    "Crescer com estratégia, constância e leitura simples dos resultados"
+   ],
+   "audience": "Negócios locais e prestadores que usam Instagram, mas postam sem direção."
+  },
+  {
+   "id": 8,
+   "slug": "copywriting",
+   "title": "Copywriting: Como Escrever para Vender",
+   "collection": "vendas",
+   "collection_name": "Vendas e Marketing Digital",
+   "pages": 70,
+   "description": "Textos de anúncio, página e mensagem que fazem o cliente agir — sem exagero.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/08-copywriting.jpg",
+   "synopsis": "Textos de anúncio, página e mensagem que fazem o cliente agir — sem exagero. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Escrever títulos e chamadas que fazem a pessoa parar e ler",
+    "Transformar benefício em desejo sem promessa exagerada",
+    "Criar textos de anúncio, página e mensagem com chamada clara"
+   ],
+   "audience": "Quem trava na hora de escrever para vender ou sente que o texto não convence."
+  },
+  {
+   "id": 9,
+   "slug": "trafego-organico",
+   "title": "Tráfego Orgânico: Como Atrair Clientes sem Anúncios",
+   "collection": "vendas",
+   "collection_name": "Vendas e Marketing Digital",
+   "pages": 81,
+   "description": "SEO local, vídeo curto, parcerias e conteúdo para atrair clientes sem pagar anúncio.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/09-trafego-organico.jpg",
+   "synopsis": "SEO local, vídeo curto, parcerias e conteúdo para atrair clientes sem pagar anúncio. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Ser encontrado no Google e nas buscas locais da sua cidade",
+    "Usar vídeo curto, conteúdo e parcerias para atrair sem anúncio",
+    "Criar uma rotina orgânica sustentável de captação"
+   ],
+   "audience": "Quem tem pouco orçamento e precisa de clientes sem depender só de tráfego pago."
+  },
+  {
+   "id": 10,
+   "slug": "gatilhos-mentais",
+   "title": "Gatilhos Mentais e Psicologia das Vendas",
+   "collection": "vendas",
+   "collection_name": "Vendas e Marketing Digital",
+   "pages": 104,
+   "description": "Como o cliente decide — e como vender com ética usando essa psicologia a seu favor.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/10-gatilhos-mentais.jpg",
+   "synopsis": "Como o cliente decide — e como vender com ética usando essa psicologia a seu favor. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Entender como o cliente decide antes de comprar",
+    "Usar prova, escassez honesta, autoridade e reciprocidade com ética",
+    "Aplicar gatilhos em anúncio, página e conversa sem manipular"
+   ],
+   "audience": "Quem quer vender mais entendendo a cabeça do cliente, sem truque sujo."
+  },
+  {
+   "id": 11,
+   "slug": "administracao-pequeno-negocio",
+   "title": "Administração do Pequeno Negócio",
+   "collection": "gestao",
+   "collection_name": "Gestão e Finanças",
+   "pages": 74,
+   "description": "Rotina, processos e organização para o negócio funcionar sem depender só de você.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/11-administracao-pequeno-negocio.jpg",
+   "synopsis": "Rotina, processos e organização para o negócio funcionar sem depender só de você. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Organizar rotina, tarefas e processos do dia a dia",
+    "Delegar sem perder o controle da qualidade",
+    "Criar controles simples para o negócio não depender só de você"
+   ],
+   "audience": "Donos de pequeno negócio que fazem tudo e vivem apagando incêndio."
+  },
+  {
+   "id": 12,
+   "slug": "lucro-markup-precificacao",
+   "title": "Lucro, Markup e Precificação na Prática",
+   "collection": "gestao",
+   "collection_name": "Gestão e Finanças",
+   "pages": 76,
+   "description": "A conta completa para precificar produto, serviço e assinatura sem achismo.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/12-lucro-markup-precificacao.jpg",
+   "synopsis": "A conta completa para precificar produto, serviço e assinatura sem achismo. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Calcular custo completo, margem, markup e preço final sem achismo",
+    "Precificar produto, serviço e assinatura com a conta certa",
+    "Saber até onde pode dar desconto sem trabalhar de graça"
+   ],
+   "audience": "Quem vende, mas no fim do mês não sabe se realmente lucrou."
+  },
+  {
+   "id": 13,
+   "slug": "controle-financeiro",
+   "title": "Controle Financeiro para Empreendedores",
+   "collection": "gestao",
+   "collection_name": "Gestão e Finanças",
+   "pages": 74,
+   "description": "Separe o pessoal da empresa e saiba exatamente para onde vai cada real.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/13-controle-financeiro.jpg",
+   "synopsis": "Separe o pessoal da empresa e saiba exatamente para onde vai cada real. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Separar dinheiro pessoal e da empresa de uma vez",
+    "Registrar entradas e saídas sem planilha complicada",
+    "Enxergar para onde vai cada real e cortar vazamento"
+   ],
+   "audience": "Empreendedores que misturam contas e perdem o controle do caixa."
+  },
+  {
+   "id": 14,
+   "slug": "fluxo-caixa",
+   "title": "Fluxo de Caixa na Prática",
+   "collection": "gestao",
+   "collection_name": "Gestão e Finanças",
+   "pages": 73,
+   "description": "Projeção de caixa, contas a pagar e receber e cobrança sem constrangimento.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/14-fluxo-caixa.jpg",
+   "synopsis": "Projeção de caixa, contas a pagar e receber e cobrança sem constrangimento. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Projetar o caixa das próximas semanas antes do aperto chegar",
+    "Organizar contas a pagar e receber com datas e responsáveis",
+    "Cobrar cliente atrasado sem constrangimento e sem perder a relação"
+   ],
+   "audience": "Quem vende a prazo, recebe parcelado ou vive com medo do vencimento."
+  },
+  {
+   "id": 15,
+   "slug": "estoque-inteligente",
+   "title": "Estoque Inteligente e Compras",
+   "collection": "gestao",
+   "collection_name": "Gestão e Finanças",
+   "pages": 71,
+   "description": "Comprar certo, girar o estoque e parar de deixar dinheiro parado na prateleira.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/15-estoque-inteligente.jpg",
+   "synopsis": "Comprar certo, girar o estoque e parar de deixar dinheiro parado na prateleira. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Comprar na quantidade certa e negociar melhor com fornecedor",
+    "Girar estoque parado e liberar dinheiro preso na prateleira",
+    "Controlar mínimo, máximo e ponto de reposição"
+   ],
+   "audience": "Lojas e negócios com produto físico que compram no impulso ou ficam sem mercadoria."
+  },
+  {
+   "id": 16,
+   "slug": "indicadores-desempenho",
+   "title": "Indicadores de Desempenho para Pequenas Empresas",
+   "collection": "gestao",
+   "collection_name": "Gestão e Finanças",
+   "pages": 76,
+   "description": "Os números que mostram, todo mês, se o negócio está saudável ou vazando.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/16-indicadores-desempenho.jpg",
+   "synopsis": "Os números que mostram, todo mês, se o negócio está saudável ou vazando. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Escolher poucos indicadores que mostram a saúde do negócio",
+    "Acompanhar vendas, margem, caixa e clientes todo mês",
+    "Transformar número em decisão prática, não relatório bonito"
+   ],
+   "audience": "Quem quer parar de decidir no feeling e enxergar o negócio com clareza."
+  },
+  {
+   "id": 17,
+   "slug": "formalizar-empresa",
+   "title": "Como Formalizar e Organizar sua Empresa",
+   "collection": "gestao",
+   "collection_name": "Gestão e Finanças",
+   "pages": 85,
+   "description": "MEI, CNPJ, nota fiscal e organização para crescer dentro das regras.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/17-formalizar-empresa.jpg",
+   "synopsis": "MEI, CNPJ, nota fiscal e organização para crescer dentro das regras. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Entender MEI, CNPJ, nota fiscal e obrigações sem juridiquês",
+    "Organizar documentos e rotina para crescer dentro das regras",
+    "Saber quando formalizar e o que muda na prática"
+   ],
+   "audience": "Quem está informal ou formalizou, mas continua desorganizado."
+  },
+  {
+   "id": 18,
+   "slug": "ia-pequenos-negocios",
+   "title": "Inteligência Artificial para Pequenos Negócios",
+   "collection": "tecnologia",
+   "collection_name": "Tecnologia e Inteligência Artificial",
+   "pages": 89,
+   "description": "Onde a IA realmente ajuda no dia a dia — com prompts prontos para aplicar.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/18-ia-pequenos-negocios.jpg",
+   "synopsis": "Onde a IA realmente ajuda no dia a dia — com prompts prontos para aplicar. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Descobrir onde a IA realmente economiza tempo no seu negócio",
+    "Usar prompts prontos para marketing, atendimento e gestão",
+    "Evitar erro, exagero e dependência cega da ferramenta"
+   ],
+   "audience": "Pequenos negócios curiosos com IA, mas sem saber por onde começar."
+  },
+  {
+   "id": 19,
+   "slug": "chatgpt-empreendedores",
+   "title": "ChatGPT para Empreendedores",
+   "collection": "tecnologia",
+   "collection_name": "Tecnologia e Inteligência Artificial",
+   "pages": 76,
+   "description": "Prompts práticos para marketing, atendimento, gestão e conteúdo do seu nicho.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/19-chatgpt-empreendedores.jpg",
+   "synopsis": "Prompts práticos para marketing, atendimento, gestão e conteúdo do seu nicho. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Criar prompts que geram texto útil para o seu nicho",
+    "Produzir conteúdo, respostas e ideias em minutos",
+    "Revisar a saída do ChatGPT para manter sua voz e verdade"
+   ],
+   "audience": "Empreendedores que querem usar ChatGPT como assistente diário de trabalho."
+  },
+  {
+   "id": 20,
+   "slug": "automacao-vendas",
+   "title": "Automação de Vendas e Atendimento",
+   "collection": "tecnologia",
+   "collection_name": "Tecnologia e Inteligência Artificial",
+   "pages": 94,
+   "description": "CRM, chatbots e funis automáticos para vender mesmo fora do horário comercial.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/20-automacao-vendas.jpg",
+   "synopsis": "CRM, chatbots e funis automáticos para vender mesmo fora do horário comercial. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Organizar leads e clientes em um CRM simples",
+    "Automatizar respostas, lembretes e funis sem perder o toque humano",
+    "Vender e atender mesmo fora do horário comercial"
+   ],
+   "audience": "Quem perde lead por demora e quer processo automático de vendas."
+  },
+  {
+   "id": 21,
+   "slug": "sites-lojas-virtuais",
+   "title": "Criação de Sites e Lojas Virtuais",
+   "collection": "tecnologia",
+   "collection_name": "Tecnologia e Inteligência Artificial",
+   "pages": 88,
+   "description": "Site e loja que vendem: checkout com Pix, SEO local e página que converte.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/21-sites-lojas-virtuais.jpg",
+   "synopsis": "Site e loja que vendem: checkout com Pix, SEO local e página que converte. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Planejar site e loja virtual pensando em venda, não só beleza",
+    "Configurar checkout com Pix e página que converte",
+    "Usar SEO local para ser encontrado por quem quer comprar"
+   ],
+   "audience": "Quem quer vender online com estrutura própria e profissional."
+  },
+  {
+   "id": 22,
+   "slug": "apis-iniciantes",
+   "title": "APIs na Prática para Iniciantes",
+   "collection": "tecnologia",
+   "collection_name": "Tecnologia e Inteligência Artificial",
+   "pages": 76,
+   "description": "O que é uma API, como conectar sistemas e parar de depender de copiar e colar.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/22-apis-iniciantes.jpg",
+   "synopsis": "O que é uma API, como conectar sistemas e parar de depender de copiar e colar. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Entender o que é uma API com exemplos do dia a dia",
+    "Conectar sistemas e automatizar tarefas repetidas",
+    "Falar com desenvolvedor e fornecedor sem ficar refém do copiar e colar"
+   ],
+   "audience": "Iniciantes e donos de negócio que usam várias ferramentas desconectadas."
+  },
+  {
+   "id": 23,
+   "slug": "produtos-digitais-ia",
+   "title": "Como Criar Produtos Digitais com IA",
+   "collection": "tecnologia",
+   "collection_name": "Tecnologia e Inteligência Artificial",
+   "pages": 75,
+   "description": "Da ideia validada ao e-book, curso ou planilha vendendo, com IA e revisão humana.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/23-produtos-digitais-ia.jpg",
+   "synopsis": "Da ideia validada ao e-book, curso ou planilha vendendo, com IA e revisão humana. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Validar a ideia antes de produzir o produto digital",
+    "Criar e-book, curso ou planilha com IA e revisão humana",
+    "Precificar, lançar e vender o primeiro produto digital"
+   ],
+   "audience": "Quem quer criar renda com conhecimento, sem começar do zero absoluto."
+  },
+  {
+   "id": 24,
+   "slug": "foco-produtividade-empreendedor",
+   "title": "Foco e Produtividade do Empreendedor",
+   "collection": "desenvolvimento",
+   "collection_name": "Desenvolvimento e Crescimento",
+   "pages": 74,
+   "description": "Prioridade, rotina e energia para fazer o negócio andar sem se esgotar.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/24-foco-produtividade-empreendedor.jpg",
+   "synopsis": "Prioridade, rotina e energia para fazer o negócio andar sem se esgotar. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Escolher prioridade e proteger o foco do dia",
+    "Criar rotina produtiva sem se esgotar",
+    "Dizer não ao que rouba tempo e energia do negócio"
+   ],
+   "audience": "Empreendedores sobrecarregados que trabalham muito e avançam pouco."
+  },
+  {
+   "id": 25,
+   "slug": "negociacao-lideranca",
+   "title": "Negociação e Liderança",
+   "collection": "desenvolvimento",
+   "collection_name": "Desenvolvimento e Crescimento",
+   "pages": 80,
+   "description": "Negociar com cliente, fornecedor e equipe — e liderar sem perder a mão.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/25-negociacao-lideranca.jpg",
+   "synopsis": "Negociar com cliente, fornecedor e equipe — e liderar sem perder a mão. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Negociar preço, prazo e condição sem perder cliente nem margem",
+    "Lidar com fornecedor e equipe com firmeza e respeito",
+    "Liderar pessoas mantendo padrão e clima"
+   ],
+   "audience": "Quem negocia todo dia e quer resultado sem desgaste."
+  },
+  {
+   "id": 26,
+   "slug": "mentalidade-empreendedora",
+   "title": "Mentalidade Empreendedora",
+   "collection": "desenvolvimento",
+   "collection_name": "Desenvolvimento e Crescimento",
+   "pages": 71,
+   "description": "Decisão, risco calculado e constância: a cabeça de quem constrói negócio de verdade.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/26-mentalidade-empreendedora.jpg",
+   "synopsis": "Decisão, risco calculado e constância: a cabeça de quem constrói negócio de verdade. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Decidir com risco calculado em vez de medo ou impulso",
+    "Manter constância quando o resultado demora",
+    "Pensar como dono: caixa, cliente e longo prazo"
+   ],
+   "audience": "Quem está construindo negócio e precisa de cabeça forte para continuar."
+  },
+  {
+   "id": 27,
+   "slug": "comecar-pouco-dinheiro",
+   "title": "Como Começar um Negócio com Pouco Dinheiro",
+   "collection": "desenvolvimento",
+   "collection_name": "Desenvolvimento e Crescimento",
+   "pages": 76,
+   "description": "Validação, MVP e primeiros clientes sem se endividar para começar.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/27-comecar-pouco-dinheiro.jpg",
+   "synopsis": "Validação, MVP e primeiros clientes sem se endividar para começar. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Validar a ideia com pouco dinheiro antes de investir pesado",
+    "Montar um MVP simples e conseguir os primeiros clientes",
+    "Evitar dívida e gasto que mata o negócio no começo"
+   ],
+   "audience": "Quem quer empreender, mas tem pouco capital para começar."
+  },
+  {
+   "id": 28,
+   "slug": "planejamento-estrategico",
+   "title": "Planejamento Estratégico para Pequenas Empresas",
+   "collection": "desenvolvimento",
+   "collection_name": "Desenvolvimento e Crescimento",
+   "pages": 80,
+   "description": "Meta, plano e acompanhamento para sair do improviso e crescer com direção.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/28-planejamento-estrategico.jpg",
+   "synopsis": "Meta, plano e acompanhamento para sair do improviso e crescer com direção. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Transformar meta vaga em plano com prazo e responsável",
+    "Acompanhar o plano e corrigir a rota sem abandonar tudo",
+    "Sair do improviso e crescer com direção"
+   ],
+   "audience": "Pequenas empresas que crescem no susto e querem previsibilidade."
+  },
+  {
+   "id": 29,
+   "slug": "marca-forte",
+   "title": "Marca Forte: Como Construir uma Identidade que Vende",
+   "collection": "desenvolvimento",
+   "collection_name": "Desenvolvimento e Crescimento",
+   "pages": 71,
+   "description": "Nome, visual e posicionamento para ser lembrado — e escolhido — no seu mercado.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/29-marca-forte.jpg",
+   "synopsis": "Nome, visual e posicionamento para ser lembrado — e escolhido — no seu mercado. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Escolher nome, visual e posicionamento que o cliente lembra",
+    "Ser percebido como a opção certa, não a mais barata",
+    "Aplicar a marca em rede social, embalagem e atendimento"
+   ],
+   "audience": "Negócios que parecem iguais aos concorrentes e competem só por preço."
+  },
+  {
+   "id": 30,
+   "slug": "escalar-negocio",
+   "title": "Como Escalar um Negócio e Aumentar o Lucro",
+   "collection": "desenvolvimento",
+   "collection_name": "Desenvolvimento e Crescimento",
+   "pages": 71,
+   "description": "Gargalos, margem, processos e recorrência: crescer sem perder qualidade nem caixa.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/30-escalar-negocio.jpg",
+   "synopsis": "Gargalos, margem, processos e recorrência: crescer sem perder qualidade nem caixa. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Encontrar o gargalo que trava o crescimento",
+    "Escalar margem, processo e recorrência sem perder qualidade",
+    "Crescer sem quebrar caixa, equipe ou atendimento"
+   ],
+   "audience": "Negócios que já vendem e querem dar o próximo salto com lucro."
+  },
+  {
+   "id": 31,
+   "slug": "github-vercel",
+   "title": "GitHub e Vercel na Prática: do Repositório ao Site no Ar",
+   "collection": "tecnologia",
+   "collection_name": "Tecnologia e Inteligência Artificial",
+   "pages": 52,
+   "description": "O processo real: criar o repositório, subir os arquivos, conectar a Vercel, fazer o deploy e atualizar o site a cada commit.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/31-github-vercel.jpg",
+   "synopsis": "O processo real: criar o repositório, subir os arquivos, conectar a Vercel, fazer o deploy e atualizar o site a cada commit. Neste volume, você vai do entendimento à aplicação prática, com linguagem simples, passos organizados e foco no pequeno negócio: nada de teoria solta — cada parte aponta para uma decisão ou ação que você pode executar e conferir no seu dia a dia.",
+   "learn": [
+    "Criar repositório no GitHub e subir os arquivos do aplicativo",
+    "Conectar a Vercel, autorizar o acesso e fazer o deploy",
+    "Atualizar o site a cada commit, com segurança de senhas e chaves"
+   ],
+   "audience": "Quem quer colocar site ou aplicativo no ar e atualizar sem depender de terceiros."
+  },
+  {
+   "id": 32,
+   "slug": "andar-com-deus",
+   "title": "Andar com Deus Todos os Dias",
+   "collection": "fe-vida-sucesso",
+   "collection_name": "Fé, Vida e Sucesso",
+   "pages": 47,
+   "description": "Aprenda a caminhar com Deus na rotina, com passos simples de oração, Palavra e obediência.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/32-andar-com-deus.jpg",
+   "synopsis": "Este livro mostra, em linguagem simples, como viver perto de Deus todos os dias, e não só nos momentos de culto. Com reflexões curtas, referências bíblicas e exercícios práticos, você vai aprender a começar o dia com Deus, guardar o coração, descansar e recomeçar quando falhar. É um convite para uma fé constante, humilde e cheia de paz.",
+   "learn": [
+    "Criar uma rotina simples de oração e leitura da Bíblia",
+    "Ouvir a Deus e obedecer um passo de cada vez",
+    "Viver a fé em casa, no trabalho e nos dias difíceis"
+   ],
+   "audience": "Para quem quer se aproximar de Deus no dia a dia, mesmo com pouco tempo e muita correria."
+  },
+  {
+   "id": 33,
+   "slug": "oracao-move-ceu",
+   "title": "Oração que Move o Céu",
+   "collection": "fe-vida-sucesso",
+   "collection_name": "Fé, Vida e Sucesso",
+   "pages": 47,
+   "description": "Um guia simples e bíblico para orar com o coração sincero em todas as estações da vida.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/33-oracao-move-ceu.jpg",
+   "synopsis": "Orar não é repetir palavras bonitas nem tentar convencer Deus com força; é abrir o coração diante de um Pai que ouve. Neste livro você aprende a adorar, confessar, pedir, interceder, esperar e agradecer, com exercícios práticos para cada capítulo. Uma caminhada para quem quer uma vida de oração verdadeira, perseverante e cheia de confiança.",
+   "learn": [
+    "Orar com adoração, confissão, pedidos e gratidão",
+    "Interceder pela família e por outras pessoas",
+    "Perseverar na oração mesmo na espera e no silêncio"
+   ],
+   "audience": "Para quem quer orar melhor, com mais fé e constância, mesmo sem saber por onde começar."
+  },
+  {
+   "id": 34,
+   "slug": "fe-tempos-dificeis",
+   "title": "Fé em Tempos Difíceis",
+   "collection": "fe-vida-sucesso",
+   "collection_name": "Fé, Vida e Sucesso",
+   "pages": 47,
+   "description": "Reflexões e práticas para manter a fé viva na dor, na espera, na perda e no recomeço.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/34-fe-tempos-dificeis.jpg",
+   "synopsis": "Ninguém escolhe passar por tempos difíceis, mas todos nós, em algum momento, enfrentamos dor, medo e incerteza. Este livro caminha com você nesses dias, mostrando que fé não é negar o sofrimento, e sim segurar na mão de Deus dentro dele. Com linguagem simples e exercícios de cuidado, você vai encontrar força para continuar um dia de cada vez.",
+   "learn": [
+    "Enfrentar a dor sem perder a esperança em Deus",
+    "Cuidar da mente, do corpo e da família na crise",
+    "Recomeçar depois da perda com fé e humildade"
+   ],
+   "audience": "Para quem está atravessando uma fase difícil e precisa de força, consolo e direção prática."
+  },
+  {
+   "id": 35,
+   "slug": "gratidao-poder-agradecer",
+   "title": "Gratidão: O Poder de Agradecer",
+   "collection": "fe-vida-sucesso",
+   "collection_name": "Fé, Vida e Sucesso",
+   "pages": 47,
+   "description": "Aprenda a enxergar o bem, reclamar menos e viver agradecendo a Deus e às pessoas.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/35-gratidao-poder-agradecer.jpg",
+   "synopsis": "A gratidão não apaga os problemas, mas muda o jeito de olhar para a vida. Neste livro, em linguagem simples e prática, você aprende a perceber o cuidado de Deus nas pequenas coisas, agradecer pelas pessoas, ser generoso e manter o coração leve mesmo na espera. Pequenos hábitos de agradecimento podem transformar dias comuns em dias de paz.",
+   "learn": [
+    "Perceber o cuidado de Deus nas pequenas coisas",
+    "Reclamar menos e agradecer com atitudes concretas",
+    "Transformar gratidão em generosidade e alegria em família"
+   ],
+   "audience": "Para quem quer viver com mais leveza, paz e alegria, aprendendo a agradecer todos os dias."
+  },
+  {
+   "id": 36,
+   "slug": "proposito-vida-deus",
+   "title": "Propósito de Vida com Deus",
+   "collection": "fe-vida-sucesso",
+   "collection_name": "Fé, Vida e Sucesso",
+   "pages": 47,
+   "description": "Um caminho simples para entender seu chamado e viver com direção, fé e frutos.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/36-proposito-vida-deus.jpg",
+   "synopsis": "Você não nasceu por acaso. Neste livro, em linguagem simples, você vai refletir sobre sua história, seus dons, sua família, seu trabalho e seus sonhos à luz da vontade de Deus. Com exercícios práticos em cada capítulo, o objetivo é ajudar você a sair da confusão, dar passos concretos e construir uma vida que serve pessoas e glorifica a Deus.",
+   "learn": [
+    "Reconhecer dons, história e chamado pessoal",
+    "Alinhar sonhos, trabalho e família com Deus",
+    "Viver com disciplina, frutos e sentido duradouro"
+   ],
+   "audience": "Para quem busca direção de vida e quer alinhar sonhos e trabalho com a vontade de Deus."
+  },
+  {
+   "id": 37,
+   "slug": "familia-abencoada",
+   "title": "Família Abençoada",
+   "collection": "fe-vida-sucesso",
+   "collection_name": "Fé, Vida e Sucesso",
+   "pages": 47,
+   "description": "Um guia simples e prático para cuidar do clima da casa, melhorar a conversa, organizar a rotina e viver a fé em família, sem perfeccionismo e sem fórmulas mágicas.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/37-familia-abencoada.jpg",
+   "synopsis": "Família abençoada não é família perfeita. É uma família que aprende a conversar, a pedir perdão, a colocar limites com amor e a cuidar um do outro na vida real, com cansaço, contas e diferenças. Neste livro, Eliwelton Severino dos Santos apresenta passos simples para fortalecer o lar: ouvir antes de responder, criar tempo de qualidade sem gastar muito, falar de dinheiro sem briga, viver a fé com exemplo e montar um plano de 30 dias. Cada capítulo termina com uma reflexão e uma ação pequena para começar hoje, no ritmo da sua casa.",
+   "learn": [
+    "Melhorar a conversa e reduzir conflitos dentro de casa",
+    "Criar rotina, limites e tempo de qualidade com a família",
+    "Viver a fé em casa com exemplo, perdão e cuidado mútuo"
+   ],
+   "audience": "Casais, pais, mães e qualquer pessoa que quer fortalecer a vida em família com passos simples e possíveis."
+  },
+  {
+   "id": 38,
+   "slug": "vencendo-ansiedade-fe",
+   "title": "Vencendo a Ansiedade com Fé",
+   "collection": "fe-vida-sucesso",
+   "collection_name": "Fé, Vida e Sucesso",
+   "pages": 47,
+   "description": "Um livro acolhedor sobre ansiedade, com orientações simples de rotina, respiração, sono e fé, sem promessas de cura e com incentivo claro a buscar ajuda profissional quando necessário.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/38-vencendo-ansiedade-fe.jpg",
+   "synopsis": "A ansiedade pode apertar o peito, acelerar os pensamentos e roubar o sono, mas você não precisa enfrentar isso com culpa nem sozinho. Neste livro, Eliwelton Severino dos Santos fala da ansiedade com linguagem simples e respeito: como o corpo e a mente conversam, como respirar e desacelerar, como cuidar do sono, da rotina e do celular, e como a fé pode ser apoio e consolo, nunca cobrança. O livro não promete cura e não substitui acompanhamento profissional. Quando os sintomas são intensos ou atrapalham a vida, buscar psicólogo, médico ou outro profissional de saúde é um passo de sabedoria e coragem.",
+   "learn": [
+    "Entender a ansiedade sem culpa e reconhecer seus sinais",
+    "Criar rotina, sono e hábitos que reduzem o peso do dia",
+    "Usar a fé como apoio e saber quando buscar ajuda profissional"
+   ],
+   "audience": "Pessoas que convivem com ansiedade, familiares que querem apoiar e quem busca fé e cuidado emocional sem promessas milagrosas."
+  },
+  {
+   "id": 39,
+   "slug": "devocional-30-dias-vitoria",
+   "title": "Devocional 30 Dias de Vitória",
+   "collection": "fe-vida-sucesso",
+   "collection_name": "Fé, Vida e Sucesso",
+   "pages": 47,
+   "description": "Um devocional simples de 30 dias, agrupado em temas de três dias, com plano de leitura, reflexão e uma ação prática para viver a fé no cotidiano.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/39-devocional-30-dias-vitoria.jpg",
+   "synopsis": "Vitória, neste devocional, não é promessa de vida sem problemas. É a força de continuar firme, com fé, gratidão e boas escolhas, um dia de cada vez. Ao longo de 30 dias, agrupados em temas como gratidão, confiança, coragem, paciência, perdão, família, trabalho, sabedoria, esperança e generosidade, você encontra um caminho simples: ler um trecho da Bíblia, refletir com calma, orar com sinceridade e praticar uma ação pequena. O livro traz ainda um plano semanal, orientação para quando você falhar um dia e um caminho para continuar depois dos 30 dias, sem culpa e sem pressa.",
+   "learn": [
+    "Criar o hábito diário de leitura, reflexão e oração",
+    "Aplicar temas da fé à família, ao trabalho e às decisões",
+    "Continuar o devocional mesmo falhando um dia, sem culpa"
+   ],
+   "audience": "Quem quer começar ou retomar a vida devocional com um plano simples de 30 dias, mesmo com pouco tempo por dia."
+  },
+  {
+   "id": 40,
+   "slug": "mente-milionaria-pratica",
+   "title": "Mente Milionária na Prática",
+   "collection": "fe-vida-sucesso",
+   "collection_name": "Fé, Vida e Sucesso",
+   "pages": 47,
+   "description": "Um livro direto sobre mentalidade, dinheiro e trabalho: organizar as finanças, gerar valor, vender com honestidade e investir com responsabilidade, sem promessas de riqueza.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/40-mente-milionaria-pratica.jpg",
+   "synopsis": "Mente milionária, neste livro, não é pensamento mágico nem promessa de ficar rico rápido. É um jeito de pensar e agir: conhecer o próprio dinheiro, gastar com consciência, sair das dívidas, criar reserva, aprender habilidades que geram valor, trabalhar com reputação, vender sem enganar e investir estudando os riscos. Eliwelton Severino dos Santos apresenta esses temas em linguagem simples, com passos práticos para quem trabalha, empreende ou quer organizar a vida financeira. Nenhum capítulo promete riqueza; todos apontam para responsabilidade, constância e decisões bem pensadas, no ritmo da vida real.",
+   "learn": [
+    "Organizar o dinheiro, controlar gastos e lidar com dívidas",
+    "Gerar valor com habilidade, trabalho bem feito e venda honesta",
+    "Investir e empreender com estudo, cautela e responsabilidade"
+   ],
+   "audience": "Trabalhadores, autônomos e pequenos empreendedores que querem pensar melhor sobre dinheiro e construir renda com responsabilidade."
+  },
+  {
+   "id": 41,
+   "slug": "disciplina-que-vence",
+   "title": "Disciplina que Vence",
+   "collection": "fe-vida-sucesso",
+   "collection_name": "Fé, Vida e Sucesso",
+   "pages": 47,
+   "description": "Um guia simples de disciplina para a vida real: começar pequeno, criar rotina possível, lidar com distrações e recomeçar sem culpa quando falhar.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/41-disciplina-que-vence.jpg",
+   "synopsis": "Disciplina que vence não é rigidez nem castigo. É a capacidade de fazer o que precisa ser feito, em passos pequenos, mesmo nos dias sem vontade. Neste livro, Eliwelton Severino dos Santos mostra como sair da procrastinação com clareza, rotina que cabe na vida real, ambiente favorável, cuidado com sono e energia, e revisão semanal sem culpa. Você vai aprender a começar pequeno, dizer não com respeito, errar sem desistir e montar um plano de 30 dias de disciplina leve para a família, o trabalho, a saúde e a fé. Sem promessas mágicas: constância construída dia após dia.",
+   "learn": [
+    "Vencer a procrastinação começando com passos pequenos",
+    "Criar rotina e ambiente que facilitam a constância",
+    "Recomeçar depois de falhar, sem culpa e sem desistir"
+   ],
+   "audience": "Quem procrastina, começa e para, ou quer mais constância na saúde, no trabalho, nos estudos e na vida espiritual."
+  },
+  {
+   "id": 42,
+   "slug": "habitos-mudam-vida",
+   "title": "Hábitos que Mudam a Vida",
+   "collection": "fe-vida-sucesso",
+   "collection_name": "Fé, Vida e Sucesso",
+   "pages": 47,
+   "description": "Um guia simples e prático para criar bons hábitos, abandonar rotinas que atrapalham e manter constância mesmo nos dias difíceis, sem depender apenas de motivação.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/42-habitos-mudam-vida.jpg",
+   "synopsis": "Este livro mostra, em linguagem simples, como hábitos nascem, por que a força de vontade sozinha costuma falhar e como desenhar uma rotina possível para a vida real. Você vai aprender a começar pequeno, organizar o ambiente, acompanhar o progresso e recomeçar sem culpa depois de uma falha. Não há promessa de mudança rápida: há um caminho prático, passo a passo, para construir constância com paciência e responsabilidade.",
+   "learn": [
+    "Criar hábitos pequenos que cabem na sua rotina real",
+    "Organizar ambiente, horários e lembretes para facilitar o acerto",
+    "Recomeçar depois de falhas sem abandonar o plano"
+   ],
+   "audience": "Para quem quer melhorar a rotina, a saúde, os estudos, o trabalho ou a vida espiritual, mas já tentou mudar tudo de uma vez e desistiu no caminho."
+  },
+  {
+   "id": 43,
+   "slug": "sair-das-dividas",
+   "title": "Como Sair das Dívidas",
+   "collection": "fe-vida-sucesso",
+   "collection_name": "Fé, Vida e Sucesso",
+   "pages": 47,
+   "description": "Guia prático e educativo para listar dívidas, montar um orçamento possível, priorizar pagamentos, negociar com credores e criar uma reserva, sem promessas milagrosas.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/43-sair-das-dividas.jpg",
+   "synopsis": "Sair das dívidas exige clareza, ordem e constância, não sorte. Este livro ensina a encarar os números sem vergonha, separar o essencial do supérfluo, escolher uma estratégia de pagamento, negociar com respeito e evitar novas dívidas enquanto quita as antigas. É conteúdo educativo: não garante quitação, desconto ou resultado financeiro, e situações graves devem ser avaliadas com profissionais e órgãos de defesa do consumidor.",
+   "learn": [
+    "Listar todas as dívidas e entender quanto você realmente deve",
+    "Montar um orçamento simples e uma ordem inteligente de pagamento",
+    "Negociar com credores e evitar cair em novas armadilhas de crédito"
+   ],
+   "audience": "Para quem está com contas atrasadas, cartão estourado ou empréstimos acumulados e quer um plano claro, passo a passo, para recuperar o controle financeiro."
+  },
+  {
+   "id": 44,
+   "slug": "inteligencia-emocional",
+   "title": "Inteligência Emocional",
+   "collection": "fe-vida-sucesso",
+   "collection_name": "Fé, Vida e Sucesso",
+   "pages": 47,
+   "description": "Um guia simples para reconhecer emoções, lidar com raiva, medo e ansiedade do dia a dia e melhorar a comunicação, sem substituir acompanhamento profissional.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/44-inteligencia-emocional.jpg",
+   "synopsis": "Inteligência emocional é a capacidade de perceber o que você sente, entender o porquê e escolher como responder, em vez de reagir no impulso. Este livro apresenta práticas simples de autoconhecimento, pausa, escuta e comunicação respeitosa para a família, o trabalho e a vida pessoal. É conteúdo educativo e não substitui psicoterapia ou atendimento de saúde; sofrimento intenso ou persistente pede ajuda profissional.",
+   "learn": [
+    "Reconhecer e nomear emoções antes de reagir no impulso",
+    "Lidar com raiva, medo, frustração e críticas com mais calma",
+    "Escutar melhor e se comunicar sem ferir nem se calar"
+   ],
+   "audience": "Para quem quer se entender melhor, reduzir conflitos, melhorar relacionamentos e tomar decisões com mais equilíbrio emocional no dia a dia."
+  },
+  {
+   "id": 45,
+   "slug": "comunicacao-que-conquista",
+   "title": "Comunicação que Conquista",
+   "collection": "fe-vida-sucesso",
+   "collection_name": "Fé, Vida e Sucesso",
+   "pages": 47,
+   "description": "Guia prático de comunicação para família, trabalho, vendas e liderança: clareza, escuta, linguagem corporal, persuasão ética e resolução de conflitos.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/45-comunicacao-que-conquista.jpg",
+   "synopsis": "Comunicar bem não é falar bonito: é ser entendido, gerar confiança e construir pontes. Este livro ensina a organizar ideias, escutar de verdade, adaptar a mensagem a cada pessoa, apresentar propostas, negociar e lidar com conflitos sem perder o respeito. Com exemplos do dia a dia e exercícios simples, você desenvolve uma comunicação clara e ética, sem manipulação e sem promessas de resultado garantido.",
+   "learn": [
+    "Falar com clareza e organizar ideias antes de conversar",
+    "Escutar, perguntar e criar confiança em qualquer relação",
+    "Apresentar ideias, vender e negociar com ética e respeito"
+   ],
+   "audience": "Para profissionais, empreendedores, líderes, vendedores e qualquer pessoa que queira ser melhor compreendida e construir relações de confiança."
+  },
+  {
+   "id": 46,
+   "slug": "gestao-do-tempo",
+   "title": "Gestão do Tempo",
+   "collection": "fe-vida-sucesso",
+   "collection_name": "Fé, Vida e Sucesso",
+   "pages": 47,
+   "description": "Método simples de organização pessoal: prioridades, planejamento semanal, foco, agenda, delegação e descanso, para produzir mais sem viver correndo.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/46-gestao-do-tempo.jpg",
+   "synopsis": "Tempo não se cria: se escolhe. Este livro ensina a enxergar para onde suas horas estão indo, separar o urgente do importante, planejar a semana, proteger blocos de foco, dizer não ao que rouba energia e encerrar o dia com revisão e descanso. Com práticas simples e realistas, você troca a correria constante por uma rotina com direção, sem promessas milagrosas de produtividade.",
+   "learn": [
+    "Descobrir para onde seu tempo realmente está indo",
+    "Priorizar o importante e planejar a semana com realismo",
+    "Criar foco, reduzir distrações e descansar sem culpa"
+   ],
+   "audience": "Para quem vive ocupado, mas sente que não avança no que importa, e quer organizar trabalho, família, estudos e descanso com equilíbrio."
+  },
+  {
+   "id": 47,
+   "slug": "autoestima-confianca",
+   "title": "Autoestima e Confiança",
+   "collection": "fe-vida-sucesso",
+   "collection_name": "Fé, Vida e Sucesso",
+   "pages": 47,
+   "description": "Um guia simples e prático para fortalecer a autoestima, parar de se comparar, cuidar da conversa interior e construir confiança verdadeira passo a passo, sem arrogância e sem fingimento.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/47-autoestima-confianca.jpg",
+   "synopsis": "Muita gente capaz trava por insegurança: não fala, não tenta, não cobra o preço justo e não acredita no próprio valor. Este livro mostra, em linguagem simples, como reconhecer suas qualidades, lidar com críticas, dizer não com respeito, desenvolver habilidades e celebrar pequenas vitórias. Com exercícios curtos para cada capítulo, você aprende a se enxergar com mais verdade, agir com coragem e viver com propósito e fé.",
+   "learn": [
+    "Reconhecer seu valor sem depender da aprovação dos outros",
+    "Trocar a comparação e a autocrítica por atitudes práticas de confiança",
+    "Agir com segurança no trabalho, na família e nos seus projetos"
+   ],
+   "audience": "Para quem se sente inseguro, se compara demais, tem medo de errar ou quer fortalecer a confiança para a vida pessoal, o trabalho e os negócios."
+  },
+  {
+   "id": 48,
+   "slug": "casamento-forte",
+   "title": "Casamento Forte",
+   "collection": "fe-vida-sucesso",
+   "collection_name": "Fé, Vida e Sucesso",
+   "pages": 47,
+   "description": "Um guia simples e respeitoso para fortalecer o casamento no dia a dia: conversar melhor, ouvir de verdade, resolver conflitos sem ferir, cuidar do dinheiro em casal e renovar o amor com atitudes práticas.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/48-casamento-forte.jpg",
+   "synopsis": "Casamento forte não nasce pronto; ele é construído com pequenas atitudes repetidas todos os dias. Este livro apresenta caminhos práticos para melhorar a comunicação, demonstrar carinho, perdoar, organizar as finanças a dois, colocar limites saudáveis com a família e sonhar junto. Com linguagem simples e exercícios para o casal, você aprende a transformar a rotina em parceria, respeito e amor que dura.",
+   "learn": [
+    "Conversar e ouvir com respeito, mesmo nos assuntos difíceis",
+    "Resolver conflitos, perdoar e recomeçar sem guardar mágoa",
+    "Cuidar do dinheiro, do tempo e dos sonhos como uma verdadeira equipe"
+   ],
+   "audience": "Para casais que querem fortalecer a relação, noivos que se preparam para casar e pessoas que desejam construir um lar com respeito, fé e parceria."
+  },
+  {
+   "id": 49,
+   "slug": "criando-filhos-valores",
+   "title": "Criando Filhos com Valores",
+   "collection": "fe-vida-sucesso",
+   "collection_name": "Fé, Vida e Sucesso",
+   "pages": 47,
+   "description": "Um guia simples e respeitoso para pais e mães criarem filhos com respeito, honestidade, responsabilidade e fé, usando presença, conversa, limites claros e disciplina sem violência.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/49-criando-filhos-valores.jpg",
+   "synopsis": "Criar filhos é uma das missões mais bonitas e desafiadoras da vida. Este livro ajuda pais e mães a ensinarem valores com exemplo, presença e limites firmes e amorosos. Você vai aprender a conversar sobre respeito, honestidade, estudo, telas, amizades e escolhas difíceis, sempre com linguagem simples e atitudes práticas para cada idade, preparando seus filhos para uma vida de caráter e autonomia.",
+   "learn": [
+    "Ensinar valores pelo exemplo, pela presença e pela conversa diária",
+    "Colocar limites firmes com amor, sem gritos e sem violência",
+    "Preparar os filhos para estudo, amizades, telas e escolhas da vida"
+   ],
+   "audience": "Para pais, mães, avós e responsáveis que querem criar filhos com caráter, respeito e fé, em qualquer idade, do pequeno ao adolescente."
+  },
+  {
+   "id": 50,
+   "slug": "saude-energia-qualidade-vida",
+   "title": "Saúde, Energia e Qualidade de Vida",
+   "collection": "fe-vida-sucesso",
+   "collection_name": "Fé, Vida e Sucesso",
+   "pages": 47,
+   "description": "Um guia simples de hábitos saudáveis para o dia a dia: sono, alimentação equilibrada, movimento, descanso e cuidado com a mente. Não substitui consulta médica; incentive sempre o acompanhamento de profissionais de saúde.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/50-saude-energia-qualidade-vida.jpg",
+   "synopsis": "Saúde se constrói com hábitos pequenos repetidos todos os dias: dormir bem, comer com equilíbrio, se movimentar, descansar e cuidar da mente. Este livro apresenta passos simples e possíveis para ganhar energia e qualidade de vida, sem dietas milagrosas e sem promessas falsas. É um material educativo: não faz diagnóstico nem prescrição, e incentiva você a buscar profissionais de saúde para orientação pessoal.",
+   "learn": [
+    "Criar uma rotina simples de sono, alimentação e movimento",
+    "Ganhar energia no dia a dia com hábitos possíveis e constantes",
+    "Cuidar do corpo e da mente com prevenção e acompanhamento profissional"
+   ],
+   "audience": "Para quem quer mais disposição e qualidade de vida com hábitos simples. Conteúdo educativo, que não substitui avaliação, diagnóstico ou tratamento com profissionais de saúde."
+  },
+  {
+   "id": 51,
+   "slug": "nunca-desista-perseveranca",
+   "title": "Nunca Desista: Perseverança",
+   "collection": "fe-vida-sucesso",
+   "collection_name": "Fé, Vida e Sucesso",
+   "pages": 47,
+   "description": "Um guia simples e encorajador para quem pensa em desistir: começar pequeno, criar disciplina, aprender com erros, vencer críticas e recomeçar quantas vezes for preciso, com fé e constância.",
+   "price": 29.9,
+   "amazon_url": "",
+   "active": true,
+   "cover": "/capas/51-nunca-desista-perseveranca.jpg",
+   "synopsis": "Todo sonho grande passa por dias difíceis, erros, críticas e vontade de parar. Este livro mostra como perseverar com direção: definir um propósito, começar pequeno, manter disciplina quando falta vontade, aprender com as quedas e pedir ajuda na hora certa. Com exercícios práticos em cada capítulo, você aprende a transformar dificuldade em aprendizado e a continuar, passo a passo, até ver o resultado.",
+   "learn": [
+    "Continuar mesmo sem vontade, com disciplina e passos pequenos",
+    "Aprender com erros, críticas e rejeições sem perder o rumo",
+    "Recomeçar depois de cair e manter constância no trabalho e na vida"
+   ],
+   "audience": "Para quem está cansado, desanimado ou pensando em desistir de um sonho, de um negócio, dos estudos ou de uma mudança importante de vida."
+  }
+ ],
+ "offers": [
+  {
+   "id": "avulso",
+   "title": "Livro avulso",
+   "kind": "book",
+   "collection": null,
+   "price": 29.9,
+   "compare_at": null,
+   "active": true
+  },
+  {
+   "id": "colecao-vendas",
+   "title": "Coleção Vendas e Marketing Digital (10 livros)",
+   "kind": "collection",
+   "collection": "vendas",
+   "price": 199.9,
+   "compare_at": 299.0,
+   "active": true
+  },
+  {
+   "id": "colecao-gestao",
+   "title": "Coleção Gestão e Finanças (7 livros)",
+   "kind": "collection",
+   "collection": "gestao",
+   "price": 139.9,
+   "compare_at": 209.3,
+   "active": true
+  },
+  {
+   "id": "colecao-tecnologia",
+   "title": "Coleção Tecnologia e Inteligência Artificial (7 livros)",
+   "kind": "collection",
+   "collection": "tecnologia",
+   "price": 119.9,
+   "compare_at": 179.4,
+   "active": true
+  },
+  {
+   "id": "colecao-desenvolvimento",
+   "title": "Coleção Desenvolvimento e Crescimento (7 livros)",
+   "kind": "collection",
+   "collection": "desenvolvimento",
+   "price": 139.9,
+   "compare_at": 209.3,
+   "active": true
+  },
+  {
+   "id": "colecao-fe-vida-sucesso",
+   "title": "Coleção Fé, Vida e Sucesso (20 livros)",
+   "kind": "collection",
+   "collection": "fe-vida-sucesso",
+   "price": 299.9,
+   "compare_at": 598.0,
+   "active": true
+  },
+  {
+   "id": "catalogo-completo",
+   "title": "Catálogo completo — 51 livros",
+   "kind": "bundle",
+   "collection": null,
+   "price": 697.0,
+   "compare_at": 1524.9,
+   "active": true
+  }
+ ],
+ "note": "51 livros em 5 coleções. Preços: avulso R$ 29,90; Fé, Vida e Sucesso R$ 299,90; catálogo completo R$ 697,00."
 }

@@ -1182,7 +1182,7 @@ function Livros({ books, modoLocal, dizer, salvar, criar, excluir, verificarExcl
       }
       setEditando(null);
     } catch {
-      dizer('⚠️ Não consegui salvar. Se for livro novo (id acima de 31), rode o supabase/schema.sql atualizado no Supabase e tente de novo.', 7000);
+      dizer('⚠️ Não consegui salvar. Se for livro novo (id acima de 51), rode o supabase/schema.sql atualizado no Supabase e tente de novo.', 7000);
     } finally { setSalvando(false); }
   };
   const arquivar = async (book) => {
@@ -1406,7 +1406,7 @@ function Ofertas({ offers, modoLocal, dizer, salvar, criar, excluir }) {
         💡 O preço editado aqui muda na loja na hora. No checkout InfinitePay, o servidor lê o
         preço do Supabase <strong>se</strong> a variável secreta <code>SUPABASE_SERVICE_ROLE_KEY</code> estiver
         cadastrada na Vercel; sem ela, o checkout cobra o preço do catálogo do código
-        (avulso R$ 29,90 · coleções R$ 119,90–199,90 · catálogo R$ 497,00). Nunca coloque essa chave no site.
+        (avulso R$ 29,90 · coleções R$ 119,90–299,90 · catálogo R$ 697,00). Nunca coloque essa chave no site.
       </div>
       <div className="admin-toolbar">
         <strong>{offers.length} ofertas</strong>
@@ -1977,7 +1977,7 @@ function Configuracoes({ settings, fonte, modoLocal, dizer, salvar, adminEmail, 
             <input value={form.aviso_loja} placeholder="Ex.: Semana do empreendedor: catálogo completo em oferta"
                    onChange={(e) => setForm({ ...form, aviso_loja: e.target.value })} />
           </label>
-          <label className="admin-span2">Texto abaixo do “31” no topo (vazio = texto atual)
+          <label className="admin-span2">Texto do topo da loja (vazio = texto atual)
             <textarea rows="3" value={form.hero_texto}
                       placeholder="Deixe vazio para manter a copy atual de venda."
                       onChange={(e) => setForm({ ...form, hero_texto: e.target.value })} />

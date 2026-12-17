@@ -149,6 +149,7 @@ const QUIZ = [
       { texto: 'Organizar o dinheiro e sobrar lucro', colecao: 'gestao' },
       { texto: 'Usar tecnologia e IA a meu favor', colecao: 'tecnologia' },
       { texto: 'Ter foco, marca forte e crescer', colecao: 'desenvolvimento' },
+      { texto: 'Fortalecer a fé, a família e a vida pessoal', colecao: 'fe-vida-sucesso' },
     ],
   },
   {
@@ -159,6 +160,7 @@ const QUIZ = [
       { texto: 'Já vendo, mas quero vender muito mais', colecao: 'vendas' },
       { texto: 'Vendo bem, mas no fim sobra pouco', colecao: 'gestao' },
       { texto: 'Quero vender online e automatizar', colecao: 'tecnologia' },
+      { texto: 'Preciso de direção, equilíbrio e propósito', colecao: 'fe-vida-sucesso' },
     ],
   },
   {
@@ -169,6 +171,7 @@ const QUIZ = [
       { texto: 'Preço certo, lucro e controle financeiro', colecao: 'gestao' },
       { texto: 'ChatGPT, automação e loja virtual', colecao: 'tecnologia' },
       { texto: 'Produtividade, negociação e escala', colecao: 'desenvolvimento' },
+      { texto: 'Deus, oração, hábitos e sucesso com propósito', colecao: 'fe-vida-sucesso' },
     ],
   },
   {
@@ -276,20 +279,21 @@ function Funil() {
       <section className="hero store-hero hero-v2">
         <div className="hero-glow" aria-hidden="true" />
         <div className="hero-copy">
-          <p className="badge">📚 Biblioteca completa para o seu negócio</p>
+          <p className="badge">📚 Biblioteca completa para negócio, fé e vida</p>
           <h1>Pare de trabalhar muito e <span className="gold">lucrar pouco.</span></h1>
-          <p className="hero-sub">{settings?.hero_texto || 'Livros práticos para vender mais, organizar o dinheiro e usar a tecnologia a seu favor. Linguagem simples, leitura no celular e um passo para aplicar hoje.'}</p>
+          <p className="hero-sub">{settings?.hero_texto || 'Livros práticos para vender mais, organizar o dinheiro, fortalecer a fé, cuidar da família e crescer com propósito. Linguagem simples e um passo para aplicar hoje.'}</p>
           <ul className="hero-points" aria-label="Assuntos da biblioteca">
             <li>💰 Vendas e lucro</li>
             <li>📱 Marketing digital</li>
             <li>🤖 IA e automação</li>
             <li>🚀 Crescimento</li>
+            <li>🙏 Fé e família</li>
           </ul>
           <div className="hero-price" aria-label="Preço do catálogo completo">
             <span>Catálogo completo</span>
             <strong>{fmtBRL(bundle.price)}</strong>
             {bundle.compare_at ? <s>de {fmtBRL(bundle.compare_at)}</s> : null}
-            <em>menos de {fmtBRL(bundle.price / 31)} por livro</em>
+            <em>menos de {fmtBRL(bundle.price / 51)} por livro</em>
           </div>
           <div className="hero-ctas">
             <button className="btn btn-gold btn-big" onClick={() => abrirPedido(bundle)}>
@@ -314,8 +318,8 @@ function Funil() {
 {catalogo.collections.map(c=><Shelf key={c.id} titulo={c.nome} sub={c.desc} books={livrosDaColecao(c.id)} onBuy={(b)=>abrirPedido({...avulso,price:Number(b.price)},b)} onCartAdd={(b)=>{addToCart(b.id);mostrarAviso('🛒 '+b.title+' entrou no carrinho')}} />)}
       {/* ---------- COLEÇÕES ---------- */}
       <section className="section">
-        <h2>As 4 coleções</h2>
-        <p className="section-sub">Cada coleção resolve um lado do seu negócio. Comece pela que mais dói hoje.</p>
+        <h2>As 5 coleções</h2>
+        <p className="section-sub">Negócio, fé, família e vida pessoal: comece pela coleção que mais fala com você hoje. Comece pela que mais dói hoje.</p>
         <div className="grid grid-4">
           {catalogo.collections.map((c) => {
             const oferta = offerById('colecao-' + c.id);
@@ -344,7 +348,7 @@ function Funil() {
           <input id="busca-catalogo" className="search" type="search" placeholder="🔎 Buscar: WhatsApp, lucro, Instagram, IA..."
                  value={busca} onChange={(e) => setBusca(e.target.value)} />
           <div className="chips">
-            <button className={filtro === 'todas' ? 'chip active' : 'chip'} onClick={() => setFiltro('todas')}>Todas (31)</button>
+            <button className={filtro === 'todas' ? 'chip active' : 'chip'} onClick={() => setFiltro('todas')}>Todas (51)</button>
             {catalogo.collections.map((c) => (
               <button key={c.id} className={filtro === c.id ? 'chip active' : 'chip'} onClick={() => setFiltro(c.id)}>
                 {c.icone} {c.nome} ({livrosDaColecao(c.id).length})
@@ -353,7 +357,7 @@ function Funil() {
           </div>
         </div>
         {livrosFiltrados.length > 0 && <p className="results-count" role="status">{livrosFiltrados.length} {livrosFiltrados.length===1?'livro encontrado':'livros encontrados'}{busca.trim()?` para “${busca.trim()}”`:''}</p>}
-        {livrosFiltrados.length === 0 && <div className="empty-state"><span className="empty-icon" aria-hidden="true">🔎</span><h3>Nenhum livro encontrado</h3><p>Não achamos nada com esse termo nessa coleção. Tente outra palavra ou limpe a busca para ver os 31 livros.</p><button className="btn btn-gold" onClick={()=>{setBusca('');setFiltro('todas')}}>Limpar busca e ver tudo</button></div>}
+        {livrosFiltrados.length === 0 && <div className="empty-state"><span className="empty-icon" aria-hidden="true">🔎</span><h3>Nenhum livro encontrado</h3><p>Não achamos nada com esse termo nessa coleção. Tente outra palavra ou limpe a busca para ver os 51 livros.</p><button className="btn btn-gold" onClick={()=>{setBusca('');setFiltro('todas')}}>Limpar busca e ver tudo</button></div>}
         <div className="grid grid-books">
           {livrosFiltrados.map((b) => (
             <article key={b.id} className="card book-card">
@@ -379,13 +383,13 @@ function Funil() {
 
         <div className="bundle-card">
           <div className="bundle-badge">MAIS VANTAJOSO</div>
-          <h3>🏆 Catálogo completo — os 31 livros</h3>
-          <p>Todas as 4 coleções: vendas, gestão, tecnologia e crescimento. A biblioteca completa do pequeno negócio.</p>
+          <h3>🏆 Catálogo completo — os 51 livros</h3>
+          <p>Todas as 5 coleções: vendas, gestão, tecnologia, crescimento e Fé, Vida e Sucesso. A biblioteca completa para o negócio e para a vida.</p>
           <p className="price-line">
             <s>{fmtBRL(bundle.compare_at)}</s> <strong className="price-big">{fmtBRL(bundle.price)}</strong>
           </p>
-          <p className="economia">Você economiza {fmtBRL(bundle.compare_at - bundle.price)} — sai por {fmtBRL(bundle.price / 31)} por livro.</p>
-          <button className="btn btn-gold btn-big" onClick={() => abrirPedido(bundle)}>Quero os 31 livros</button>
+          <p className="economia">Você economiza {fmtBRL(bundle.compare_at - bundle.price)} — sai por {fmtBRL(bundle.price / 51)} por livro.</p>
+          <button className="btn btn-gold btn-big" onClick={() => abrirPedido(bundle)}>Quero os 51 livros</button>
         </div>
 
         <div className="grid grid-4">
@@ -587,7 +591,7 @@ function BookPage({ bookId }) {
 
       <section className="card product-details"><h2>Detalhes do produto</h2><dl>
         <div><dt>Título</dt><dd>{book.title}</dd></div><div><dt>Autor</dt><dd>{catalogo.autor}</dd></div>
-        <div><dt>Coleção</dt><dd>{book.collection_name}</dd></div><div><dt>Volume</dt><dd>{book.id} de 31</dd></div>
+        <div><dt>Coleção</dt><dd>{book.collection_name}</dd></div><div><dt>Volume</dt><dd>{book.id} de 51</dd></div>
         <div><dt>Páginas</dt><dd>{book.pages}</dd></div><div><dt>Formato</dt><dd>Livro digital · leitura na Minha Biblioteca</dd></div>
         <div><dt>Pagamento</dt><dd>InfinitePay · Pix ou cartão em até 12x</dd></div><div><dt>Entrega</dt><dd>Digital, após confirmação do pagamento</dd></div>
       </dl></section>
