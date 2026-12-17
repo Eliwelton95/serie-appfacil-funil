@@ -13,7 +13,7 @@
     "build": "vite build",
     "dev": "vite",
     "preview": "vite preview",
-    "test": "node src/discovery.test.mjs"
+    "test": "node src/discovery.test.mjs && node src/chatbot.test.mjs"
   },
   "type": "module",
   "version": "1.0.0"
