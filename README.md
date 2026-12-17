@@ -84,7 +84,7 @@ Checkout integrado da InfinitePay, brasileiro:
 Se a InfiniteTag padrão/env estiver errada ou o checkout integrado não estiver habilitado, o checkout mostra aviso honesto e oferece WhatsApp.
 
 ## Painel de gestão (/admin)
-Dashboard (livros, pedidos, receita, clientes, acessos, leads, conversão) e abas
+Dashboard, BI Executivo (período 7/30/90/tudo, KPIs, receita por dia/semana em barras/linha, vendas por coleção/oferta/livro, funil, top clientes, status, insights, CSV e imprimir/PDF) e abas
 Livros (criar/editar), Ofertas/Preços, Pedidos (status/pago/liberar acesso),
 Clientes/Acessos (liberar/revogar), Leads/Quiz, Relatórios/CSV e Configurações
 (WhatsApp, aviso, texto do topo, InfiniteTag informativa).
