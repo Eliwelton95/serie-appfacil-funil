@@ -1,7 +1,7 @@
 // POST /api/infinitepay/create — cria pedido + link de checkout InfinitePay.
 // Body: { offer_id, book_id?, name, email, whatsapp? }  (preço é do servidor)
 import { randomUUID } from 'node:crypto';
-import { handle, json, readBody, origin, resolveOffer, resolveCart, infinitepay, insertOrder } from './_lib.js';
+import { handle, json, readBody, origin, resolveOfferAsync, resolveCartAsync, infinitepay, insertOrder } from './_lib.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return json(res, 405, { error: 'Método não permitido.' });
@@ -18,7 +18,7 @@ export default async function handler(req, res) {
   if (name.length < 2) return json(res, 400, { error: 'Informe seu nome.' });
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json(res, 400, { error: 'Informe um e-mail válido para receber o acesso.' });
 
-  const offer = body.offer_id==='carrinho' ? resolveCart(body.book_ids) : resolveOffer(body.offer_id, body.book_id);
+  const offer = body.offer_id==='carrinho' ? await resolveCartAsync(body.book_ids) : await resolveOfferAsync(body.offer_id, body.book_id);
   if (!offer) return json(res, 400, { error: 'Oferta ou livro inválido.' });
 
   const order_nsu = randomUUID();

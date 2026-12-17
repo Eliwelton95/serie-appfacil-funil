@@ -96,3 +96,55 @@ export async function markOrderPaid(orderNsu) {
       { status: 'pago', updated_at: new Date().toISOString() });
   } catch { return false; }
 }
+
+
+// Preço editado no /admin: se o servidor tiver service role, o checkout lê
+// oferta/livro do Supabase (preço atual). Sem service role, vale o catálogo
+// do código (_catalog.js) — o painel avisa isso na aba Ofertas.
+async function supabaseSelect(path) {
+  if (!supabaseServerConfigured()) return null;
+  try {
+    const key = serviceKey();
+    const res = await fetch(`${supabaseUrl()}/rest/v1/${path}`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+    });
+    if (!res.ok) return null;
+    const rows = await res.json();
+    return Array.isArray(rows) && rows.length ? rows : null;
+  } catch { return null; }
+}
+const cents = (v) => Math.round(Number(v || 0) * 100);
+
+export async function resolveOfferAsync(offerId, bookId) {
+  const fallback = resolveOffer(offerId, bookId);
+  const rows = await supabaseSelect(`offers?select=*&id=eq.${encodeURIComponent(String(offerId || ''))}&active=eq.true`);
+  const dbOffer = rows?.[0];
+  if (!dbOffer || !(cents(dbOffer.price) > 0)) return fallback;
+  if (dbOffer.kind === 'book') {
+    const bookRows = await supabaseSelect(`books?select=*&id=eq.${Number(bookId)}&active=eq.true`);
+    const dbBook = bookRows?.[0];
+    const known = BOOKS[Number(bookId)];
+    // Livro conhecido: exige slug coerente com o catálogo p/ não cobrar livro trocado.
+    if (!dbBook || (known && dbBook.collection !== known.collection)) return fallback;
+    const price = cents(dbBook.price) > 0 ? cents(dbBook.price) : cents(dbOffer.price);
+    return { id: dbOffer.id, title: dbOffer.title, kind: 'book', collection: dbOffer.collection,
+      price_cents: price, book_id: Number(bookId),
+      description: `${dbBook.title} — Série AppFácil (livro digital)` };
+  }
+  return { id: dbOffer.id, title: dbOffer.title, kind: dbOffer.kind, collection: dbOffer.collection,
+    price_cents: cents(dbOffer.price), book_id: null,
+    description: `${dbOffer.title} — Série AppFácil (livros digitais)` };
+}
+
+export async function resolveCartAsync(bookIds) {
+  const fallback = resolveCart(bookIds);
+  const ids = [...new Set((Array.isArray(bookIds) ? bookIds : []).map(Number))].filter((id) => id > 0);
+  if (ids.length < 2 || ids.length > 60) return fallback;
+  const rows = await supabaseSelect(`books?select=id,title,price&active=eq.true&id=in.(${ids.join(',')})`);
+  if (!rows || rows.length !== ids.length) return fallback;
+  const items = rows.map((b) => ({ quantity: 1, price: cents(b.price) > 0 ? cents(b.price) : 2990,
+    description: `${b.title} — Série AppFácil (livro digital)` }));
+  return { id: 'carrinho', title: `${ids.length} livros da Série AppFácil`, book_id: null, book_ids: ids,
+    price_cents: items.reduce((a, i) => a + i.price, 0), items,
+    description: rows.map((b) => b.title).join(' + ') };
+}
