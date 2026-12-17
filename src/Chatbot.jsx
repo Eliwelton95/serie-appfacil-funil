@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import catalogo from './catalogo.json';
 import { BookCover } from './BookCover.jsx';
-import { answerChat, CHAT_CHIPS, fmtChatBRL } from './chatbot.js';
-import { fetchCatalogFromSupabase, fetchStoreSettings, getCachedStoreSettings, mergeBooks, mergeOffers, track } from './lib.js';
+import { answerChat, createChatState, CHAT_CHIPS, fmtChatBRL } from './chatbot.js';
+import { fetchCatalogFromSupabase, fetchStoreSettings, getCachedStoreSettings, mergeBooks, mergeOffers, saveChatLead, saveChatMessage, track, uuid } from './lib.js';
 
 // Chatbot da loja: botão flutuante + conversa em português simples.
 // Responde só com o catálogo real (mesclado com o Supabase, igual à vitrine)
@@ -23,12 +23,25 @@ const welcome = (book) => ({
   chips: CHAT_CHIPS,
 });
 
+const CHAT_STORAGE_KEY = 'appfacil_chat_conversa_v2';
+function restoreChat(bookId) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY) || 'null');
+    if (saved?.sessionId && Array.isArray(saved.messages) && saved.messages.length
+      && Date.now() - (saved.savedAt || 0) < 7 * 24 * 60 * 60 * 1000) return saved;
+  } catch { /* conversa nova */ }
+  return { sessionId: uuid(), messages: null, state: createChatState({ bookId }), savedAt: Date.now() };
+}
+
 export function Chatbot({ bookId = null }) {
+  const [restored] = useState(() => restoreChat(bookId));
+  const [sessionId, setSessionId] = useState(restored.sessionId);
+  const [chatState, setChatState] = useState(restored.state || createChatState({ bookId }));
   const [open, setOpen] = useState(false);
   const [data, setData] = useState({ books: catalogo.books, offers: catalogo.offers, collections: catalogo.collections, autor: catalogo.autor });
   const [settings, setSettings] = useState(() => getCachedStoreSettings());
   const currentBook = data.books.find((b) => b.id === Number(bookId));
-  const [messages, setMessages] = useState(() => [welcome(catalogo.books.find((b) => b.id === Number(bookId)))]);
+  const [messages, setMessages] = useState(() => restored.messages || [welcome(catalogo.books.find((b) => b.id === Number(bookId)))]);
   const [draft, setDraft] = useState('');
   const [typing, setTyping] = useState(false);
   const [unread, setUnread] = useState(false);
@@ -83,25 +96,60 @@ export function Chatbot({ bookId = null }) {
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages, typing, open]);
 
+  useEffect(() => {
+    try {
+      const slim = messages.slice(-40).map((m) => ({
+        from: m.from, text: m.text, actions: m.actions || [], chips: m.chips || [],
+        books: (m.books || []).map((b) => data.books.find((x) => x.id === b.id) || b),
+      }));
+      localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify({ sessionId, messages: slim, state: chatState, savedAt: Date.now() }));
+    } catch { /* armazenamento indisponível */ }
+  }, [messages, chatState, sessionId, data.books]);
+
+  const resetChat = () => {
+    const id = uuid();
+    setSessionId(id); setChatState(createChatState({ bookId }));
+    setMessages([welcome(currentBook)]); setDraft('');
+    try { localStorage.removeItem(CHAT_STORAGE_KEY); } catch { /* ignora */ }
+    saveChatMessage({ session_id: id, role: 'system', message: 'Conversa reiniciada pelo cliente', intent: 'reset', book_id: currentBook?.id || null }).catch(() => {});
+  };
+
   const send = (raw) => {
     const text = String(raw || '').trim();
     if (!text || typing) return;
     setDraft('');
     setMessages((prev) => [...prev, { from: 'user', text, books: [], actions: [], chips: [] }]);
     setTyping(true);
-    track('chatbot_message', { book_id: currentBook?.id || null, source: 'chatbot' });
+    track('chatbot_message', { book_id: currentBook?.id || chatState.selectedBookId || null, source: 'chatbot' });
+    saveChatMessage({ session_id: sessionId, role: 'user', message: text, book_id: currentBook?.id || chatState.selectedBookId || null,
+      metadata: { stage: chatState.stage, pain: chatState.pain || null } }).catch(() => {});
     timerRef.current = setTimeout(() => {
-      const reply = answerChat(text, data, { bookId });
+      const reply = answerChat(text, data, { bookId }, chatState);
+      setChatState(reply.state);
       setMessages((prev) => [...prev, { from: 'bot', ...reply }]);
       setTyping(false);
+      saveChatMessage({ session_id: sessionId, role: 'bot', message: reply.text, intent: reply.intent,
+        book_id: reply.books?.[0]?.id || reply.state.selectedBookId || null,
+        metadata: { recommendedIds: reply.state.recommendedIds, objections: reply.state.objections,
+          leadCaptured: reply.state.leadCaptured, stage: reply.state.stage,
+          ...(reply.lead ? { lead: { name: reply.lead.name, email: reply.lead.email, whatsapp: reply.lead.whatsapp } } : {}) } }).catch(() => {});
+      if (reply.lead) {
+        saveChatLead(reply.lead).catch(() => {});
+        track('chatbot_lead', { book_id: reply.lead.selectedBookId || null, source: 'chatbot' });
+      }
     }, 450);
   };
 
-  const actionHref = (action) => (action.href === '__WHATSAPP__'
-    ? waHref(settings, currentBook
-      ? `Olá! Vim pelo chatbot da AppFácil Livros e quero ajuda com o livro "${currentBook.title}" (Vol. ${currentBook.id}).`
-      : 'Olá! Vim pelo chatbot da AppFácil Livros e quero ajuda para escolher um livro.')
-    : action.href);
+  const humanText = () => {
+    const book = data.books.find((b) => b.id === Number(chatState.selectedBookId)) || currentBook;
+    const parts = ['Olá! Vim pelo chatbot da AppFácil Livros e quero falar com um humano.'];
+    if (chatState.name) parts.push(`Meu nome é ${chatState.name}.`);
+    if (chatState.pain) parts.push(`Minha dor: ${chatState.pain}.`);
+    if (book) parts.push(`Estava vendo "${book.title}" (Vol. ${book.id}).`);
+    if (chatState.objections?.length) parts.push(`Minha dúvida: ${chatState.objections.join(', ')}.`);
+    return parts.join(' ');
+  };
+  const actionHref = (action) => (action.href === '__WHATSAPP__' ? waHref(settings, humanText()) : action.href);
 
   return (
     <div className="chatbot">
@@ -113,9 +161,10 @@ export function Chatbot({ bookId = null }) {
               <strong>Assistente AppFácil</strong>
               <small><i aria-hidden="true" /> Online · responde na hora</small>
             </div>
-            <a className="chat-head-whats" href={waHref(settings, 'Olá! Vim pela AppFácil Livros e quero falar com um humano.')}
+            <a className="chat-head-whats" href={waHref(settings, humanText())}
               target="_blank" rel="noreferrer" aria-label="Falar com humano no WhatsApp"
               onClick={() => track('whatsapp_click', { source: 'chatbot-cabecalho' })}>💬 Humano</a>
+            <button type="button" className="chat-reset" onClick={resetChat} aria-label="Começar conversa nova">↺</button>
             <button type="button" className="chat-close" onClick={() => setOpen(false)} aria-label="Fechar chat">✕</button>
           </header>
 
@@ -173,10 +222,10 @@ export function Chatbot({ bookId = null }) {
           <form className="chat-form" onSubmit={(e) => { e.preventDefault(); send(draft); }}>
             <label className="chat-sr" htmlFor="chat-input">Escreva sua dúvida ou sua maior dor</label>
             <input id="chat-input" ref={inputRef} value={draft} onChange={(e) => setDraft(e.target.value)}
-              placeholder="Ex.: preciso vender mais…" autoComplete="off" enterKeyHint="send" maxLength={240} />
+              placeholder={chatState.awaiting === 'contato' ? 'Nome e WhatsApp ou e-mail…' : chatState.awaiting === 'consentimento' ? 'Sim, autorizo / Não quero…' : 'Ex.: preciso vender mais…'} autoComplete="off" enterKeyHint="send" maxLength={240} />
             <button type="submit" disabled={!draft.trim() || typing} aria-label="Enviar mensagem">➤</button>
           </form>
-          <p className="chat-foot">Respostas do catálogo real da loja · humano no WhatsApp quando precisar</p>
+          <p className="chat-foot">Conversa guardada neste aparelho · contato só com sua autorização · humano no WhatsApp</p>
         </section>
       )}
 

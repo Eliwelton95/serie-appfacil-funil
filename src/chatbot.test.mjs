@@ -58,3 +58,22 @@ assert.equal(r.books.length, 0);
 assert.ok(r.actions.some((a) => a.kind === 'whatsapp'));
 
 console.log('chatbot.test.mjs: todos os testes passaram ✅');
+
+// Conversa com memória, objeção e lead com consentimento
+let conversa = answerChat('Meu nome é Maria', data);
+assert.equal(conversa.state.name, 'Maria');
+conversa = answerChat('Preciso sair das dívidas', data, {}, conversa.state);
+assert.equal(conversa.state.selectedBookId, 43);
+conversa = answerChat('Achei caro', data, {}, conversa.state);
+assert.match(conversa.text, /Maria/);
+assert.ok(conversa.state.objections.includes('preco'));
+conversa = answerChat('Salvar recomendação', data, {}, conversa.state);
+assert.equal(conversa.state.awaiting, 'contato');
+conversa = answerChat('Maria Silva (81) 99999-8888', data, {}, conversa.state);
+assert.equal(conversa.state.awaiting, 'consentimento');
+assert.equal(conversa.lead, undefined, 'não captura antes do consentimento');
+conversa = answerChat('Sim, autorizo guardar', data, {}, conversa.state);
+assert.equal(conversa.lead.whatsapp, '81999998888');
+assert.equal(conversa.lead.consent, true);
+conversa = answerChat('Ver prévia do primeiro', data, {}, conversa.state);
+assert.ok(conversa.actions.some((a) => a.href === '/livro/43?previa=1'));
