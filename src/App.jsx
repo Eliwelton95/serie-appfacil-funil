@@ -253,17 +253,20 @@ function Funil() {
         <div className="hero-glow" />
         <p className="badge">AppFácil Livros · especialista em livros</p>
         <div className="hero-30">31</div>
-        <h1>livros práticos para o seu negócio <span className="gold">vender mais, lucrar mais</span> e crescer</h1>
+        <h1>livros para quem trabalha duro, mas sente que o negócio <span className="gold">não sai do lugar</span></h1>
         <p className="hero-sub">
-          Quatro coleções diretas ao ponto — vendas, gestão, tecnologia e crescimento —
-          escritas para quem tem pequeno negócio e pouco tempo. Sem enrolação: leia, aplique, veja resultado.
+          Você não precisa de mais teoria. Precisa de clareza para vender melhor, controlar o dinheiro,
+          usar a tecnologia a seu favor e parar de apagar incêndio todo dia. São <strong>31 livros práticos em 4 coleções</strong>,
+          escritos em linguagem simples para você ler rápido, escolher um passo e <strong>aplicar hoje</strong> — no seu ritmo, sem promessa milagrosa.
         </p>
+        <p className="hero-proof">Catálogo completo por <strong>{fmtBRL(bundle.price)}</strong> <s>de {fmtBRL(bundle.compare_at)}</s> · menos de {fmtBRL(bundle.price / 31)} por livro · acesso digital na sua biblioteca após a confirmação do pagamento.</p>
         <div className="hero-ctas">
-          <button className="btn btn-gold btn-big" onClick={() => irPara(ofertasRef)}>
-            Quero o catálogo completo — {fmtBRL(bundle.price)}
+          <button className="btn btn-gold btn-big" onClick={() => abrirPedido(bundle)}>
+            Quero os 31 livros agora — {fmtBRL(bundle.price)}
           </button>
-          <button className="btn btn-ghost btn-big" onClick={() => irPara(quizRef)}>Não sei por onde começar →</button>
+          <button className="btn btn-ghost btn-big" onClick={() => irPara(quizRef)}>Me ajuda a escolher por onde começar →</button>
         </div>
+        <p className="hero-trust">Pix ou cartão em até 12x pela InfinitePay · leitura protegida no app, sem baixar PDF · comece pelo livro que resolve a sua dor de hoje.</p>
         <div className="hero-stats">
           <div><strong>31</strong><span>livros</span></div>
           <div><strong>4</strong><span>coleções</span></div>
