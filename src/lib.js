@@ -524,6 +524,30 @@ export function mergeBooks(localBooks, dbBooks) {
   return [...merged, ...novos].sort((a, b) => a.id - b.id);
 }
 
+// Ofertas do banco com trava de sanidade: preço muito abaixo do catálogo
+// embutido (ex.: coleções a R$ 59,90 por seed errado) é ignorado e vale o
+// preço oficial. Edição legítima no admin dentro de uma faixa razoável passa.
+export function mergeOffers(localOffers, dbOffers) {
+  if (!Array.isArray(dbOffers) || !dbOffers.length) return localOffers;
+  const localById = Object.fromEntries(localOffers.map((o) => [o.id, o]));
+  const merged = localOffers.map((local) => {
+    const db = dbOffers.find((o) => o.id === local.id);
+    if (!db) return local;
+    const price = Number(db.price);
+    const sane = Number.isFinite(price) && price >= Number(local.price) * 0.6 && price <= Number(local.price) * 2;
+    return {
+      ...local, ...db,
+      title: db.title || local.title,
+      kind: local.kind, collection: local.collection,
+      price: sane ? price : local.price,
+      compare_at: sane && Number(db.compare_at) > price ? Number(db.compare_at) : local.compare_at,
+      active: db.active !== false,
+    };
+  });
+  const novas = dbOffers.filter((o) => !localById[o.id] && o.active !== false && Number(o.price) > 0);
+  return [...merged, ...novas];
+}
+
 // Configurações da loja (WhatsApp, textos): cache local + tabela store_settings.
 // A tabela é criada pelo supabase/schema.sql atualizado; sem ela, salva só local.
 const SETTINGS_KEY = 'appfacil_store_settings';

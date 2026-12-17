@@ -4,7 +4,7 @@ import previas from './previas.json';
 const Admin = lazy(() => import('./Admin.jsx'));
 import { Biblioteca, Leitor } from './Library.jsx';
 import { InstallBanner } from './pwa.jsx';
-import { fmtBRL, uuid, insertRow, track, fetchCatalogFromSupabase, supabaseConfigured, coverSrc, coverFallback, getCustomerSession, fetchMyEmail, fetchMyEntitlements, entitledBookIds, mergeBooks, getCachedStoreSettings, fetchStoreSettings, parseAuthCallback, authCallbackIntent } from './lib.js';
+import { fmtBRL, uuid, insertRow, track, fetchCatalogFromSupabase, supabaseConfigured, coverSrc, coverFallback, getCustomerSession, fetchMyEmail, fetchMyEntitlements, entitledBookIds, mergeBooks, mergeOffers, getCachedStoreSettings, fetchStoreSettings, parseAuthCallback, authCallbackIntent } from './lib.js';
 
 // WhatsApp editável no /admin (Configurações); padrão: número comercial AppFácil.
 const waNumber = () => String(getCachedStoreSettings()?.whatsapp || catalogo.whatsapp).replace(/\D/g, '');
@@ -241,7 +241,7 @@ function Funil() {
       if (data) {
         // Livros editados no /admin entram na loja (mescla segura por slug).
         const nextBooks=mergeBooks(catalogo.books, data.books).filter((b) => b.active !== false);
-        const nextOffers=data.offers.filter((o) => o.active !== false);
+        const nextOffers=mergeOffers(catalogo.offers, data.offers).filter((o) => o.active !== false);
         setBooks((prev)=>(sameJson(prev,nextBooks)?prev:nextBooks));
         setOffers((prev)=>(sameJson(prev,nextOffers)?prev:nextOffers));
       }
@@ -330,7 +330,7 @@ function Funil() {
             const qtd = livrosDaColecao(c.id).length;
             return (
               <article key={c.id} className="card collection-card">
-                <div className="collection-icon">{c.icone}</div>
+                <img draggable={false} width="1200" height="571" loading="lazy" decoding="async" className="collection-img" src={c.imagem} alt={c.nome} />
                 <h3>{c.nome}</h3>
                 <p>{c.desc}</p>
                 <p className="collection-meta">{qtd} livros{oferta ? <> · coleção por <strong className="gold">{fmtBRL(oferta.price)}</strong></> : null}</p>
@@ -403,7 +403,7 @@ function Funil() {
             const qtd = livrosDaColecao(c.id).length;
             return (
               <article key={c.id} className="card offer-card">
-                <div className="collection-icon">{c.icone}</div>
+                <img draggable={false} width="1200" height="571" loading="lazy" decoding="async" className="collection-img" src={c.imagem} alt={c.nome} />
                 <h3>{c.nome}</h3>
                 <p>{qtd} livros da coleção</p>
                 <p className="price-line"><s>{fmtBRL(oferta.compare_at)}</s> <strong className="gold">{fmtBRL(oferta.price)}</strong></p>
@@ -471,7 +471,7 @@ function BookPage({ bookId }) {
       if (data) {
         // Mantém sinopse/aprendizados do catálogo embutido se o banco não tiver esses campos.
         const nextBooks=mergeBooks(catalogo.books, data.books);
-        const nextOffers=data.offers.filter((o) => o.active !== false);
+        const nextOffers=mergeOffers(catalogo.offers, data.offers).filter((o) => o.active !== false);
         setBooks((prev)=>(sameJson(prev,nextBooks)?prev:nextBooks));
         setOffers((prev)=>(sameJson(prev,nextOffers)?prev:nextOffers));
       }
@@ -761,7 +761,7 @@ function Quiz({ books, offerById, colecaoInfo, onQueroColecao, onReceber, coverS
     const oferta = offerById('colecao-' + resultado.colecao);
     return (
       <div className="quiz-box">
-        <p className="badge">Sua recomendação</p>
+        <p className="badge">Sua recomendação</p>{info?.imagem && <img draggable={false} width="1200" height="571" loading="lazy" decoding="async" className="quiz-collection-img" src={info.imagem} alt={info.nome} />}
         <h2>{info?.icone} Comece por: {info?.nome}</h2>
         <p className="section-sub">{info?.desc} Sua trilha de leitura, na ordem:</p>
         <ol className="trail">

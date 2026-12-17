@@ -8,25 +8,29 @@
       "id": "vendas",
       "icone": "📣",
       "nome": "Vendas e Marketing Digital",
-      "desc": "Atrair, atender e vender com processo."
+      "desc": "Atrair, atender e vender com processo.",
+      "imagem": "/categorias/vendas.jpg"
     },
     {
       "id": "gestao",
       "icone": "💰",
       "nome": "Gestão e Finanças",
-      "desc": "Organizar o negócio e fazer o lucro sobrar."
+      "desc": "Organizar o negócio e fazer o lucro sobrar.",
+      "imagem": "/categorias/gestao.jpg"
     },
     {
       "id": "tecnologia",
       "icone": "🤖",
       "nome": "Tecnologia e Inteligência Artificial",
-      "desc": "Automatizar, vender online e usar IA a seu favor."
+      "desc": "Automatizar, vender online e usar IA a seu favor.",
+      "imagem": "/categorias/tecnologia.jpg"
     },
     {
       "id": "desenvolvimento",
       "icone": "🌱",
       "nome": "Desenvolvimento e Crescimento",
-      "desc": "Foco, marca e escala sem perder o controle."
+      "desc": "Foco, marca e escala sem perder o controle.",
+      "imagem": "/categorias/desenvolvimento.jpg"
     }
   ],
   "books": [
