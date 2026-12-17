@@ -79,7 +79,7 @@ function StoreHeader({busca,setBusca,onCategoria,cartCount,onCart}){
     <button className="cart-btn" onClick={onCart} aria-label={`Abrir carrinho, ${cartCount} ${cartCount===1?'item':'itens'}`}>🛒<b>{cartCount}</b><span>Carrinho</span></button>
   </nav></header>
   <nav className="cat-nav" aria-label="Categorias"><button type="button" onClick={()=>setMenuOpen(true)} aria-expanded={menuOpen} aria-controls="menu-lateral">☰ Todas as categorias</button>{catalogo.collections.map(c=><button key={c.id} onClick={()=>onCategoria?onCategoria(c.id):window.location.href='/?cat='+c.id}>{c.icone} {c.nome}</button>)}<a href="/#ofertas">Ofertas do dia</a><a href="/#quiz">Quiz de leitura</a><a href="/minha-biblioteca">Minha Biblioteca</a></nav>
-  <div className="benefits" aria-label="Benefícios da loja"><span>⚡ Acesso digital após confirmação</span><span>💳 Pix ou cartão em até 12x · InfinitePay</span><span>📚 31 livros práticos</span><span>🔒 Leitura protegida, sem baixar PDF</span></div>
+  <div className="benefits" aria-label="Benefícios da loja"><span>⚡ Acesso digital após o pagamento</span><span>💳 Pix ou cartão em até 12x</span></div>
   {menuOpen&&<div className="menu-backdrop" onClick={closeMenu}>
    <aside id="menu-lateral" ref={drawerRef} className="menu-drawer" onClick={e=>e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Menu de seções e categorias">
     <div className="menu-drawer-head">
@@ -121,13 +121,13 @@ function CartDrawer({open,onClose,onCheckout}){
 }
 function Shelf({titulo,sub,books,onBuy,onCartAdd}){
  const rowRef=useRef(null); const rolar=(d)=>rowRef.current?.scrollBy({left:d*460,behavior:'smooth'});
- return <section className="shelf"><div className="shelf-head"><div><h2>{titulo}</h2>{sub&&<p>{sub}</p>}</div><div className="shelf-nav"><a href="#catalogo">Ver todos</a><button className="shelf-arrow" onClick={()=>rolar(-1)} aria-label={'Voltar prateleira '+titulo}>‹</button><button className="shelf-arrow" onClick={()=>rolar(1)} aria-label={'Avançar prateleira '+titulo}>›</button></div></div>
+ return <section className="shelf"><div className="shelf-head"><div className="shelf-title"><h2>{titulo}</h2>{sub&&<p>{sub}</p>}</div><div className="shelf-nav"><a href="#catalogo">Ver todos</a><button className="shelf-arrow" onClick={()=>rolar(-1)} aria-label={'Voltar prateleira '+titulo}>‹</button><button className="shelf-arrow" onClick={()=>rolar(1)} aria-label={'Avançar prateleira '+titulo}>›</button></div></div>
  <div className="shelf-row" ref={rowRef}>{books.map(b=><article className="shelf-card" key={b.id}>
-  <a href={`/livro/${b.id}`}><span className="seal">Destaque Série AppFácil</span><img src={coverSrc(b)} onError={coverFallback} alt={`Capa de ${b.title}`} loading="lazy"/>
-  <h3>{b.title}</h3></a><p className="stars" aria-label="Selo de qualidade Série AppFácil">★★★★★ <span>Série AppFácil</span></p>
-  <p className="book-meta">Vol. {b.id} · {b.pages} páginas · digital</p>
-  <p className="price-store"><small>R$</small>{Number(b.price).toFixed(2).replace('.',',')}</p><p className="install">Pix ou cartão em até 12x</p>
-  <div className="card-actions"><button className="btn btn-gold btn-small" onClick={()=>onBuy(b)}>Comprar agora</button><button className="btn btn-ghost btn-small" onClick={()=>onCartAdd(b)}>＋ Carrinho</button></div>
+  <a href={`/livro/${b.id}`}><img src={coverSrc(b)} onError={coverFallback} alt={`Capa de ${b.title}`} loading="lazy"/>
+  <h3>{b.title}</h3></a>
+  <p className="book-meta">Vol. {b.id} · {b.pages} páginas</p>
+  <p className="price-store"><small>R$</small>{Number(b.price).toFixed(2).replace('.',',')}</p>
+  <div className="card-actions"><button className="btn btn-gold btn-small" onClick={()=>onBuy(b)}>Comprar</button><button className="btn btn-ghost btn-small" aria-label={'Adicionar '+b.title+' ao carrinho'} onClick={()=>onCartAdd(b)}>＋ Carrinho</button></div>
  </article>)}</div></section>
 }
 
@@ -280,7 +280,7 @@ function Funil() {
         </div>
       </section>
 
-{catalogo.collections.map(c=><Shelf key={c.id} titulo={c.icone+' '+c.nome} sub={c.desc} books={livrosDaColecao(c.id)} onBuy={(b)=>abrirPedido({...avulso,price:Number(b.price)},b)} onCartAdd={(b)=>{addToCart(b.id);mostrarAviso('🛒 '+b.title+' entrou no carrinho')}} />)}
+{catalogo.collections.map(c=><Shelf key={c.id} titulo={c.nome} sub={c.desc} books={livrosDaColecao(c.id)} onBuy={(b)=>abrirPedido({...avulso,price:Number(b.price)},b)} onCartAdd={(b)=>{addToCart(b.id);mostrarAviso('🛒 '+b.title+' entrou no carrinho')}} />)}
       {/* ---------- COLEÇÕES ---------- */}
       <section className="section">
         <h2>As 4 coleções</h2>
@@ -333,7 +333,7 @@ function Funil() {
                   <h3>{b.title}</h3>
                   <p className="book-meta">Vol. {b.id} · {b.pages} páginas</p>
                   <p className="book-price">{fmtBRL(b.price)}</p>
-                  <span className="seal inline-seal">Destaque Série AppFácil</span><span className="stars">★★★★★ <span>Série AppFácil</span></span><span className="btn btn-gold btn-small">Ver sinopse e comprar</span>
+                  <span className="stars" aria-hidden="true">★★★★★</span><span className="btn btn-gold btn-small">Ver sinopse e comprar</span>
                 </div>
               </a>
             </article>
@@ -482,7 +482,7 @@ function BookPage({ bookId }) {
         <div className="book-hero-info">
           <span className="book-collection">{colecao?.icone} {book.collection_name}</span>
           <h1>{book.title}</h1>
-          <p className="book-meta">Volume {book.id} da Série AppFácil · {book.pages} páginas · leitura na Minha Biblioteca</p><p className="stars big-stars">★★★★★ <span>Selo Série AppFácil · Destaque da coleção</span></p><div className="detail-pills"><span>Formato digital</span><span>{book.pages} páginas</span><span>Autor: {catalogo.autor}</span><span>{book.collection_name}</span></div>
+          <p className="book-meta">Volume {book.id} da Série AppFácil · {book.pages} páginas · leitura na Minha Biblioteca</p><p className="stars big-stars" aria-hidden="true">★★★★★</p><div className="detail-pills"><span>Formato digital</span><span>{book.pages} páginas</span><span>Autor: {catalogo.autor}</span><span>{book.collection_name}</span></div>
           <p className="book-synopsis-lead">{book.description}</p>
           <div className="book-buy-box">
             <div><span className="book-price-label">Livro avulso</span><strong className="price-big">{fmtBRL(book.price)}</strong>
@@ -543,7 +543,7 @@ function BookPage({ bookId }) {
                     <h3>{b.title}</h3>
                     <p className="book-meta">Vol. {b.id} · {b.pages} páginas</p>
                     <p className="book-price">{fmtBRL(b.price)}</p>
-                    <span className="seal inline-seal">Destaque Série AppFácil</span><span className="stars">★★★★★ <span>Série AppFácil</span></span><span className="btn btn-gold btn-small">Ver sinopse e comprar</span>
+                    <span className="stars" aria-hidden="true">★★★★★</span><span className="btn btn-gold btn-small">Ver sinopse e comprar</span>
                   </div>
                 </a>
               </article>
