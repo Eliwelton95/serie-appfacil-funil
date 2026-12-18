@@ -60,6 +60,8 @@ export function Chatbot({ bookId = null, autoOpen = false }) {
   const [unread, setUnread] = useState(false);
   const listRef = useRef(null);
   const inputRef = useRef(null);
+  const fabRef = useRef(null);
+  const [viewport, setViewport] = useState({ height: null, keyboardOffset: 0 });
   const timerRef = useRef(null);
 
   // Preços/ofertas iguais aos da vitrine (admin pode editar no Supabase).
@@ -79,6 +81,7 @@ export function Chatbot({ bookId = null, autoOpen = false }) {
 
   const closeChat = (dismissed = true) => {
     setOpen(false);
+    requestAnimationFrame(() => fabRef.current?.focus({ preventScroll: true }));
     try {
       sessionStorage.setItem(AUTO_OPEN_SESSION_KEY, '1');
       if (dismissed) localStorage.setItem(AUTO_OPEN_DISMISSED_KEY, String(Date.now()));
@@ -109,16 +112,28 @@ export function Chatbot({ bookId = null, autoOpen = false }) {
   useEffect(() => {
     if (!open) return;
     setUnread(false);
-    const prev = document.body.style.overflow;
-    if (window.innerWidth <= 640) document.body.style.overflow = 'hidden';
     const t = setTimeout(() => { if (window.matchMedia('(min-width: 641px) and (pointer: fine)').matches) inputRef.current?.focus(); }, 60);
     const onKey = (e) => { if (e.key === 'Escape') closeChat(); };
     window.addEventListener('keydown', onKey);
     return () => {
       clearTimeout(t);
-      document.body.style.overflow = prev;
       window.removeEventListener('keydown', onKey);
     };
+  }, [open]);
+
+  // iOS/Android: acompanha a área realmente visível quando o teclado abre,
+  // para o campo de escrita nunca ficar escondido atrás do teclado.
+  useEffect(() => {
+    if (!open || !window.visualViewport) return undefined;
+    const vv = window.visualViewport;
+    const update = () => setViewport({
+      height: Math.round(vv.height),
+      keyboardOffset: Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)),
+    });
+    update();
+    vv.addEventListener('resize', update);
+    vv.addEventListener('scroll', update);
+    return () => { vv.removeEventListener('resize', update); vv.removeEventListener('scroll', update); };
   }, [open]);
 
   useEffect(() => {
@@ -187,11 +202,12 @@ export function Chatbot({ bookId = null, autoOpen = false }) {
   const actionHref = (action) => (action.href === '__WHATSAPP__' ? waHref(settings, humanText()) : action.href);
 
   return (
-    <div className="chatbot">
+    <div className={`chatbot${open ? ' is-open' : ''}`}
+      style={open ? { '--chat-vv-height': viewport.height ? `${viewport.height}px` : '100dvh', transform: viewport.keyboardOffset ? `translateY(-${viewport.keyboardOffset}px)` : undefined } : undefined}>
       {open && (
-        <section className="chat-panel" role="dialog" aria-modal="false" aria-label="Chat de ajuda da AppFácil Livros">
+        <section id="appfacil-chat-panel" className="chat-panel" role="dialog" aria-modal="false" aria-label="Chat de ajuda da AppFácil Livros">
           <header className="chat-head">
-            <span className="chat-avatar" aria-hidden="true">📚</span>
+            <span className="chat-avatar" aria-hidden="true"><img src="/favicon.png" alt="" draggable="false" /></span>
             <div>
               <strong>Assistente AppFácil</strong>
               <small><i aria-hidden="true" /> Online · responde na hora</small>
@@ -199,11 +215,12 @@ export function Chatbot({ bookId = null, autoOpen = false }) {
             <a className="chat-head-whats" href={waHref(settings, humanText())}
               target="_blank" rel="noreferrer" aria-label="Falar com humano no WhatsApp"
               onClick={() => track('whatsapp_click', { source: 'chatbot-cabecalho' })}>💬 Humano</a>
-            <button type="button" className="chat-reset" onClick={resetChat} aria-label="Começar conversa nova">↺</button>
+            <button type="button" className="chat-reset" onClick={resetChat} aria-label="Começar conversa nova" title="Nova conversa">↺</button>
+            <button type="button" className="chat-minimize" onClick={() => closeChat(false)} aria-label="Minimizar chat" title="Minimizar">—</button>
             <button type="button" className="chat-close" onClick={() => closeChat()} aria-label="Fechar chat" title="Fechar">✕</button>
           </header>
 
-          <div className="chat-messages" ref={listRef} aria-live="polite">
+          <div className="chat-messages" ref={listRef} role="log" aria-live="polite" aria-label="Conversa com o assistente">
             {messages.map((m, i) => (
               <div key={i} className={`chat-row ${m.from}`}>
                 <div className="chat-bubble">
@@ -264,8 +281,8 @@ export function Chatbot({ bookId = null, autoOpen = false }) {
         </section>
       )}
 
-      <button type="button" className={`chat-fab${open ? ' open' : ''}`} onClick={() => (open ? closeChat() : setOpen(true))}
-        aria-expanded={open} aria-label={open ? 'Fechar chat de ajuda' : 'Abrir chat de ajuda para escolher um livro'}>
+      <button ref={fabRef} type="button" className={`chat-fab${open ? ' open' : ''}`} onClick={() => (open ? closeChat() : setOpen(true))}
+        aria-expanded={open} aria-controls="appfacil-chat-panel" aria-label={open ? 'Fechar chat de ajuda' : 'Abrir chat de ajuda para escolher um livro'}>
         <span aria-hidden="true">{open ? '✕' : '💬'}</span>
         {!open && <strong>Ajuda para escolher</strong>}
         {!open && unread && <b className="chat-badge" aria-label="Nova mensagem">1</b>}
