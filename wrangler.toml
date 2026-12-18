@@ -1,0 +1,20 @@
+# Cloudflare Pages — AppFácil Livros
+# Build: npm run build | Saída: dist | Functions: functions/
+# Guia completo: GUIA-CLOUDFLARE.md
+name = "appfacil-livros"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-12-17"
+compatibility_flags = ["nodejs_compat"]
+
+# Variáveis NÃO secretas (valem para produção e preview neste arquivo).
+# Segredos (SUPABASE_SERVICE_ROLE_KEY, CRON_SECRET, VAPID_PRIVATE_KEY,
+# INFINITEPAY_API_KEY, RESEND_API_KEY, WHATSAPP_CLOUD_TOKEN) NUNCA vão aqui:
+# cadastre como Secret no painel ou com `wrangler pages secret put NOME`.
+# VITE_* são de build (entram no site) e também ficam disponíveis nas
+# Functions; cadastre no painel em Production e Preview antes do build.
+[vars]
+INFINITEPAY_HANDLE = "pagamentos_sa-wuw"
+WHATSAPP_REMINDER_TEMPLATE = "lembrete_leitura"
+# Depois de publicar, troque pelo endereço real (pages.dev ou domínio próprio)
+# e faça um novo deploy: é ele que monta retorno e webhook da InfinitePay.
+SITE_URL = "https://appfacil-livros.pages.dev"
